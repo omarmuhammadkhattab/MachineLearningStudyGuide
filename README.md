@@ -1,72 +1,56 @@
 # Machine Learning Handbook
 
-An interactive, single-file study guide covering the core concepts of machine learning. Built for beginners and practitioners who want a rigorous but approachable reference — from first principles through ensemble methods.
+Twelve short chapters on core machine learning, from what a model is to ensembles. Each chapter builds on the ones before it, checks your understanding as you go, and has Python you can run in the page.
 
 **Open it here: [omarmuhammadkhattab.github.io/MachineLearningStudyGuide](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/)**
 
 ## Contents
 
-The guide is structured as a narrative arc rather than an isolated list of algorithms. Each chapter builds on the previous one.
+| Chapter | Topic | Builds on |
+|---------|-------|-----------|
+| 01 | [What is Machine Learning?](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/what-is-ml.html) | |
+| 02 | [Linear Regression](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/linear-regression.html) | 1 |
+| 03 | [Logistic Regression](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/logistic-regression.html) | 2 |
+| 04 | [Model Evaluation](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/model-evaluation.html) | 2, 3 |
+| 05 | [Overfitting and Regularization](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/overfitting.html) | 2, 4 |
+| 06 | [Decision Trees and Random Forest](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/decision-trees.html) | 4, 5 |
+| 07 | [Distance and Similarity](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/distances.html) | 1, 6 |
+| 08 | [K-Nearest Neighbors](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/knn.html) | 4, 5, 7 |
+| 09 | [Clustering](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/clustering.html) | 1, 4, 7, 8 |
+| 10 | [Naive Bayes](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/naive-bayes.html) | 3, 4, 5 |
+| 11 | [Support Vector Machines](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/svm.html) | 3, 4, 5, 7 |
+| 12 | [Ensemble Methods](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/ensemble.html) | 2, 4, 5, 6 |
 
-| Chapter | Topic |
-|---------|-------|
-| 01 | What is Machine Learning? |
-| 02 | Linear Regression |
-| 03 | Logistic Regression |
-| 04 | Model Evaluation |
-| 05 | Overfitting and Regularization |
-| 06 | Decision Trees and Random Forest |
-| 07 | Distance and Similarity |
-| 08 | K-Nearest Neighbors |
-| 09 | Clustering |
-| 10 | Naive Bayes |
-| 11 | Support Vector Machines |
-| 12 | Ensemble Methods |
+## How a chapter works
 
-Every chapter has a direct link, for example [`#knn`](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/#knn) or [`#knn/practice`](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/#knn/practice).
+1. **Start with the goal.** Each chapter opens with what you will be able to do, which earlier chapters it builds on (with a line on why), and how long reading, coding and the quiz take.
+2. **Read in short sections**, each starting from intuition before the maths.
+3. **Answer a quick check** after the main sections, so you know an idea landed before you build on it.
+4. **Play with a figure** in six chapters: fit a line by hand, bend the logistic curve, watch a polynomial overfit, measure distances, ask KNN's neighbours and step through K-means.
+5. **Step through a worked example** one step at a time, with real numbers you can check by hand.
+6. **Write some Python** in the page. **Run** shows your output, **Check** runs tests on your code, and **Solution** shows a worked answer.
+7. **Take the review quiz.** It mixes in two questions from earlier chapters so they stay fresh. Score 80% to mark the chapter done.
 
-## Features
+Progress (sections read, code passed, quiz score and where you stopped) is saved in your own browser, and the contents page shows it with a Continue button. Nothing is sent anywhere.
 
-Each chapter is a short guided path of up to five steps. A button at the end of each step takes you to the next one, and finished steps get a check mark:
+Why it is built this way, and what we learned from other learning sites, is in [DESIGN-NOTES.md](DESIGN-NOTES.md).
 
-1. **Learn** — The full explanation, open on one page with an outline at the top. Every chapter starts with the intuition, works through an example with real numbers you can check by hand, and ends by showing how the idea connects to earlier and later chapters
-2. **See it** — Interactive visualizations (gradient descent, decision boundaries, bias and variance, KNN, K-Means and more)
-3. **Recap** — Condensed key-point cards and a "watch out" note for quick revision
-4. **Quiz** — An 8-question quiz with explanations. Answer options are shuffled on every attempt, and the results page shows your answer next to the correct one
-5. **Code** — A Python exercise with TODOs to fill in. **Run** shows your output, **Check** runs automatic checks on your code, and **Solution** shows a worked answer
+## Building the site
 
-All code runs directly in the browser via [Skulpt](https://skulpt.org). No installation, no server, no account. Python loads only when you open a Code step, so the handbook opens quickly on a phone, and a program that loops forever is stopped after 10 seconds without freezing the page.
-
-Your finished steps, best quiz scores, passed exercises, code drafts and last open chapter are saved in your own browser (`localStorage`), so you can close the tab and pick up where you left off: the home page shows every chapter with your progress and a Continue button. Nothing is sent anywhere.
-
-The site also works from the keyboard: Tab through chapters, sections, quiz options and buttons, use the arrow keys to move between steps, and press Escape to close the chapter menu on mobile.
-
-## Usage
-
-Use the [live site](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/), or download `index.html` and open it in any modern browser. That is the entire application. An internet connection is needed, because fonts and the libraries (CodeMirror, Skulpt, KaTeX, Chart.js) load from public CDNs.
-
-Alternatively, serve it with any static file server:
+The pages are generated. Edit the source in `src/`, then rebuild:
 
 ```bash
-python3 -m http.server 8000
+npm install          # installs jsdom, used by the build and the tests
+npm run build        # writes index.html and one page per chapter to the repo root
+npm test             # loads every page and exercises quizzes, figures and code
 ```
 
-Then open `http://localhost:8000` in your browser.
+- `src/chapters.json` holds the text, quiz questions and exercises for all twelve chapters.
+- `src/build.js` turns it into static pages.
+- `src/style.css`, `src/chapter.js`, `src/fig-kit.js` and `src/fig-*.js` are inlined into each page.
 
-## Design Decisions
-
-**Single file.** Everything — HTML, CSS, JavaScript, and all content — lives in one file. No build step and no framework. The only network requests are for fonts and the CodeMirror, Skulpt, KaTeX and Chart.js libraries from public CDNs.
-
-**No backend.** Code execution uses Skulpt, a Python-to-JavaScript compiler. This means pure Python only — no NumPy, Pandas, or scikit-learn. All challenges are implemented from scratch, which is intentional: building KNN or K-Means by hand is a better learning exercise than calling `.fit()`.
-
-**Narrative ordering.** Topics are sequenced so each chapter provides context for the next. Model Evaluation (Ch. 04) comes immediately after seeing two algorithms — so the question "but is it any good?" feels real. Overfitting (Ch. 05) is covered before introducing additional algorithms, so every algorithm after it is taught with that lens already in place.
-
-## Browser Compatibility
-
-Tested in Chrome, Firefox, Safari, and Edge. Requires JavaScript enabled. Mobile-responsive with a collapsible sidebar.
+Python runs in the browser with [Skulpt](https://skulpt.org), so exercises use plain Python (no NumPy or scikit-learn). Building KNN or K-means by hand is the point. Maths is pre-rendered with KaTeX, whose stylesheet loads from a CDN.
 
 ## Contributing
 
-Content corrections, additional quiz questions, and improved coding challenges are welcome. Open an issue or submit a pull request.
-
-For structural changes to chapters or the addition of new topics, please open an issue first to discuss the approach.
+Corrections, better questions and new exercises are welcome. Open an issue or a pull request.

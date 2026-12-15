@@ -4,7 +4,7 @@ const fig=document.getElementById('fig-overfit');if(!fig||!window.FigKit) return
 const K=FigKit,out=fig.querySelector('.readout');
 // A smooth curve plus noise. Filled dots train the model; hollow dots are held out to test it.
 const f=x=>Math.sin(2.6*x)*.6+.15*x;
-const noise=[.12,-.18,.09,-.05,.2,-.14,.03,-.21,.16,-.08,.11,-.02,.19,-.16,.06,-.11,.14,-.19,.04,.17];
+const noise=[.12,-.18,-.09,.05,.2,.14,-.03,-.21,.16,.08,-.11,-.02,.19,-.16,-.06,.11,.14,.19,-.04,-.17];
 const ALL=noise.map((e,i)=>{const x=-1+2*(i+.5)/noise.length;return [x,f(x)+e];});
 const TR=ALL.filter((_,i)=>i%2===0),TE=ALL.filter((_,i)=>i%2===1);
 function fit(deg){
