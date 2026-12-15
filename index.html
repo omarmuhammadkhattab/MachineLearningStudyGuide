@@ -504,14 +504,181 @@ h1.topic-title{margin-top:0;}
 .output-box.ok{box-shadow:inset 3px 0 0 #50FA7B;}
 @media(max-width:768px){.chapter-nav{padding:0 20px 32px;}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+
+/* ===== Handbook v2: visual refresh (last layer, wins over the rules above) ===== */
+:root{--paper:#FBFAF7;--ink:#16130F;--accent:#2F5D8C;--accent-rgb:47,93,140;--card-line:#ECE7DF;}
+html,body{background:var(--paper);-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;}
+.app{height:100vh;height:100dvh;}
+.main{background:var(--paper)!important;}
+.appbar{display:none;}
+
+/* ── Home / course map ── */
+.home{max-width:1160px;margin:0 auto;padding-bottom:56px;}
+.hero{position:relative;margin:28px 36px 8px;border-radius:28px;overflow:hidden;background:var(--ink);color:#FBFAF7;padding:60px 56px 44px;}
+.hero::before{content:'';position:absolute;inset:0;background:
+  radial-gradient(620px 320px at 88% 0%,rgba(84,140,220,.50),transparent 62%),
+  radial-gradient(520px 300px at 0% 100%,rgba(226,132,64,.38),transparent 62%),
+  radial-gradient(420px 260px at 62% 130%,rgba(72,176,122,.34),transparent 62%);}
+.hero::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:linear-gradient(to bottom,#000,transparent 90%);mask-image:linear-gradient(to bottom,#000,transparent 90%);}
+.hero-inner{position:relative;z-index:1;max-width:740px;}
+.hero-kicker{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(251,250,247,.66);margin-bottom:18px;}
+.hero-title{font-size:clamp(40px,6.2vw,72px);line-height:.98;letter-spacing:-.04em;font-weight:700;margin-bottom:20px;}
+.hero-title:focus{outline:none;}
+.hero-sub{font-size:18px;line-height:1.6;color:rgba(251,250,247,.80);max-width:610px;}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;}
+.btn-hero{font:600 15px 'Geist',sans-serif;padding:14px 22px;border-radius:999px;border:1px solid transparent;background:#FBFAF7;color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s;}
+.btn-hero:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.35);}
+.btn-hero.ghost{background:transparent;color:#FBFAF7;border-color:rgba(251,250,247,.35);}
+.hero-stats{display:flex;flex-wrap:wrap;gap:18px 36px;margin-top:38px;padding-top:24px;border-top:1px solid rgba(251,250,247,.16);}
+.hero-stats b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1;}
+.hero-stats span{font-size:12.5px;color:rgba(251,250,247,.62);}
+.hero-progress{margin-top:24px;}
+.hp-bar{height:6px;border-radius:99px;background:rgba(251,250,247,.16);overflow:hidden;max-width:380px;}
+.hp-bar span{display:block;height:100%;background:#6FD29A;border-radius:99px;}
+.hp-label{font-size:12.5px;color:rgba(251,250,247,.72);margin-top:8px;}
+.path{padding:4px 36px 0;}
+.path-group{margin-top:38px;}
+.path-title{display:flex;align-items:baseline;gap:12px;font-size:21px;font-weight:700;letter-spacing:-.015em;margin-bottom:14px;color:var(--text-strong);}
+.path-part{font-family:'Geist Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint);}
+.path-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
+.ch-card{position:relative;display:flex;flex-direction:column;gap:8px;padding:22px 20px 18px;background:#fff;border:1px solid var(--card-line);border-radius:18px;text-decoration:none;color:inherit;overflow:hidden;transition:transform .15s,box-shadow .15s,border-color .15s;}
+.ch-card::before{content:'';position:absolute;left:0;top:0;right:0;height:4px;background:var(--accent);}
+.ch-card:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.07);border-color:rgba(var(--accent-rgb),.45);}
+.ch-num{font-family:'Geist Mono',monospace;font-size:30px;font-weight:600;color:var(--accent);line-height:1;letter-spacing:-.03em;}
+.ch-title{font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--text-strong);line-height:1.3;}
+.ch-def{font-size:13.5px;line-height:1.55;color:var(--text-mid);flex:1;}
+.ch-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.chip{font-family:'Geist Mono',monospace;font-size:10.5px;padding:3px 9px;border-radius:99px;background:#F2EFE9;color:#6F665C;}
+.chip.good{background:#E3F2E9;color:#24573A;}
+.home-foot{padding:44px 36px 0;font-size:12.5px;color:var(--text-faint);}
+
+/* ── Sidebar ── */
+.brand-text{display:block;text-decoration:none;color:var(--text-strong);font-size:14.5px!important;font-weight:700!important;letter-spacing:-.01em;}
+.nav-home{display:flex;align-items:center;gap:10px;margin:8px 10px 2px;padding:9px 14px;border-radius:12px;font-size:13px;font-weight:600;color:var(--text-strong);text-decoration:none;}
+.nav-home:hover,.nav-home.active{background:var(--bg-input);}
+.nh-icon{font-size:15px;line-height:1;}
+.nav-label{font-size:13px!important;}
+.nav-item.active{background:rgba(var(--accent-rgb),.12)!important;}
+.nav-item.active::before{background:var(--accent)!important;}
+.nav-item.active .nav-num{color:var(--accent);font-weight:600;}
+
+/* ── Chapter header ── */
+.topic-hero{position:relative;background:linear-gradient(180deg,rgba(var(--accent-rgb),.11) 0%,rgba(var(--accent-rgb),.03) 70%,rgba(var(--accent-rgb),0) 100%);border-bottom:1px solid rgba(var(--accent-rgb),.14);}
+.topic-header{border-bottom:none!important;}
+.topic-tag{background:rgba(255,255,255,.75)!important;border-color:rgba(var(--accent-rgb),.22)!important;box-shadow:none!important;}
+.topic-dot{background:var(--accent)!important;}
+.topic-bignum{font-family:'Geist Mono',monospace;font-size:76px;font-weight:600;line-height:.9;letter-spacing:-.05em;color:var(--accent);margin:12px 0 8px;}
+.topic-title{font-size:52px!important;letter-spacing:-.035em!important;line-height:1!important;}
+.topic-title:focus{outline:none;}
+.topic-def{color:#3A342C!important;}
+.topic-chips{display:none;list-style:none;flex-wrap:wrap;gap:8px;margin-top:20px;padding:0;}
+.topic-chips li{font-size:12.5px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.85);border:1px solid rgba(var(--accent-rgb),.22);color:var(--text-mid);}
+.chapter-panel{border-top:4px solid var(--accent)!important;}
+
+/* ── Tabs: sticky pills ── */
+.tabs{position:sticky!important;top:0;z-index:30;display:flex;gap:6px;background:rgba(251,250,247,.9)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:none!important;border-bottom:1px solid var(--border-light)!important;padding-top:10px!important;padding-bottom:10px!important;margin-top:0!important;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{margin:0!important;padding:8px 18px!important;border-radius:999px;border:1px solid transparent!important;font-size:13.5px!important;font-weight:600!important;color:var(--text-mid)!important;}
+.tab:hover{background:rgba(var(--accent-rgb),.08);}
+.tab.active{background:var(--accent);color:#fff!important;border-color:var(--accent)!important;}
+
+/* ── Learn ── */
+.section{border-radius:16px!important;transition:box-shadow .15s;}
+.section.open{box-shadow:0 0 0 1.5px rgba(var(--accent-rgb),.35),0 10px 30px rgba(0,0,0,.04)!important;}
+.section-heading{display:flex;align-items:center;gap:12px;font-size:15.5px!important;line-height:1.35;}
+.sec-num{flex:0 0 28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:600 12px 'Geist Mono',monospace;background:rgba(var(--accent-rgb),.12);color:var(--accent);}
+.section.open .sec-num{background:var(--accent);color:#fff;}
+.section-body{font-size:15.5px!important;line-height:1.75!important;color:#38332C!important;}
+.sb-ul li,.sb-ol li{font-size:15px!important;color:#38332C!important;}
+.sb-item-body{font-size:14.5px!important;}
+.sb-item-tag{background:var(--accent)!important;color:#fff!important;}
+.math-block{border-left:3px solid var(--accent)!important;}
+.transition-next{background:rgba(var(--accent-rgb),.07)!important;border:1px solid rgba(var(--accent-rgb),.18);font-size:14.5px!important;border-radius:14px!important;}
+.transition-next strong{color:var(--accent);}
+
+/* ── Review ── */
+.kp-card{border-top:3px solid var(--accent)!important;}
+.kp-title{color:var(--accent)!important;}
+.kp-body{font-size:14.5px!important;color:#38332C!important;}
+.watch-out-box{border-left:4px solid #D08A2E!important;background:#FFF8EE!important;}
+.watch-out-label{color:#93560F!important;}
+.watch-out-text{font-size:14.5px!important;color:#3D3329!important;}
+
+/* ── Practice ── */
+.question-text{font-size:18px!important;letter-spacing:-.01em;}
+.option{font-size:15px!important;padding:14px 16px!important;border-radius:12px!important;background:#fff;}
+.option:hover{border-color:var(--accent)!important;background:rgba(var(--accent-rgb),.04)!important;}
+.quiz-dot{width:10px!important;height:10px!important;}
+.quiz-dot.current{background:var(--accent)!important;}
+.btn{border-radius:999px!important;padding:10px 20px!important;font-size:14px!important;}
+.btn-primary{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;}
+.explanation{font-size:14.5px!important;border-left:3px solid var(--accent)!important;}
+.result-score{color:var(--accent);}
+
+/* ── Build ── */
+.challenge-card{border-radius:16px!important;}
+.challenge-title{font-size:15px!important;}
+.challenge-desc{font-size:13.5px!important;color:var(--text-mid)!important;}
+.challenge-intro{font-size:14.5px!important;}
+
+/* ── Previous / next ── */
+.chapter-nav{max-width:1180px;margin:0 auto;}
+.chapter-nav button{border-radius:14px!important;background:#fff!important;padding:14px 18px!important;border-color:var(--card-line)!important;}
+.chapter-nav button.next{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;}
+.chapter-nav button.next .cn-dir{color:rgba(255,255,255,.75)!important;}
+
+@media(max-width:980px){
+  .topic-chips{display:flex;}
+  .topic-title{font-size:42px!important;}
+}
+
+/* ── Phone ── */
+@media(max-width:768px){
+  .appbar{display:flex;position:fixed;top:0;left:0;right:0;height:56px;z-index:150;align-items:center;gap:12px;padding:0 12px;background:rgba(251,250,247,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--border-light);}
+  .appbar .mobile-menu-btn{position:static!important;display:flex;width:40px;height:40px;border-radius:12px;flex-shrink:0;flex-direction:column;gap:4px;}
+  .appbar-title{flex:1;min-width:0;font-weight:700;font-size:15px;letter-spacing:-.01em;color:var(--text-strong);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .appbar-count{font-family:'Geist Mono',monospace;font-size:12px;color:var(--text-faint);flex-shrink:0;}
+  .app{position:fixed;top:56px;left:0;right:0;bottom:0;height:auto;}
+  .sidebar{z-index:210!important;}
+  .sidebar-overlay{z-index:200!important;}
+  .hero{margin:12px;border-radius:22px;padding:34px 22px 26px;}
+  .hero-kicker{font-size:10px;margin-bottom:14px;}
+  .hero-title{font-size:40px;}
+  .hero-sub{font-size:16px;}
+  .hero-actions{flex-direction:column;}
+  .btn-hero{width:100%;text-align:center;padding:15px 20px;}
+  .hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;}
+  .hero-stats b{font-size:26px;}
+  .path{padding:0 12px;}
+  .path-group{margin-top:28px;}
+  .path-title{font-size:19px;padding:0 4px;}
+  .path-grid{grid-template-columns:1fr;gap:10px;}
+  .home-foot{padding:32px 16px 0;}
+  .topic-header{padding:22px 18px 22px!important;}
+  .topic-bignum{font-size:56px;margin:14px 0 6px;}
+  .topic-title{font-size:34px!important;letter-spacing:-.03em!important;line-height:1.05!important;margin-bottom:12px!important;}
+  .topic-def{font-size:16px!important;line-height:1.6!important;}
+  .topic-tag{padding:7px 12px!important;}
+  .tabs{padding:8px 12px!important;}
+  .tab{padding:8px 15px!important;font-size:14px!important;}
+  .tab-content,.viz-tab{padding:16px 12px 36px!important;}
+  .section-head{padding:16px!important;}
+  .section-body{padding:16px 16px 22px!important;font-size:16px!important;}
+  .sb-ul li,.sb-ol li{font-size:15.5px!important;}
+  .kp-body,.watch-out-text{font-size:15px!important;}
+  .question-text{font-size:17px!important;}
+  .option{font-size:15.5px!important;}
+  .chapter-nav{padding:4px 12px 32px!important;}
+  .chapter-nav button{max-width:none!important;}
+}
 </style>
 </head>
 <body>
-<button class="mobile-menu-btn" id="menuBtn" aria-label="Open chapter list" aria-controls="sidebar" aria-expanded="false"><span></span><span></span><span></span></button>
+<header class="appbar"><button class="mobile-menu-btn" id="menuBtn" aria-label="Open chapter list" aria-controls="sidebar" aria-expanded="false"><span></span><span></span><span></span></button><a class="appbar-title" id="appbarTitle" href="#home">ML Handbook</a><span class="appbar-count" id="appbarCount"></span></header>
 <div class="sidebar-overlay" id="overlay"></div>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-<div class="brand"><div><div class="brand-text">ML Handbook</div><div class="brand-sub" id="brandSub">12 chapters · interactive</div><div class="brand-progress" aria-hidden="true"><span id="brandProgress"></span></div></div></div>
+<div class="brand"><div><a class="brand-text" href="#home">The ML Handbook</a><div class="brand-sub" id="brandSub">12 chapters · interactive</div><div class="brand-progress" aria-hidden="true"><span id="brandProgress"></span></div></div></div>
 <nav class="nav-scroll" id="navList" aria-label="Chapters"></nav>
 </aside>
 <main class="main" id="mainContent"></main>
@@ -2163,9 +2330,11 @@ function routeFrom(id,tab){
   if(i<0||!visibleTopicIds.includes(id)) return null;
   return {i,tab:tab&&tabAvailable(id,tab)?tab:'explain'};
 }
+let onHome=false;
+function isHomeHash(){const h=(location.hash||'').replace(/^#/,'');return !h||h==='home';}
 function parseHash(){
   const h=decodeURIComponent((location.hash||'').replace(/^#/,''));
-  if(!h) return null;
+  if(!h||h==='home') return null;
   const [id,slug]=h.split('/');
   return routeFrom(id,SLUG_TAB[slug]);
 }
@@ -2176,9 +2345,87 @@ function syncHash(){
   progress.last={id:t.id,tab:currentTab};saveProgress();
 }
 function go(i,tab,focusTitle){
-  currentTopic=i;currentTab=tab;
+  onHome=false;currentTopic=i;currentTab=tab;
   renderNav();renderMain(true);closeSidebar();
   if(focusTitle){const h=document.querySelector('.topic-title');if(h)h.focus({preventScroll:true});}
+}
+
+function chapNum(id){return String(visibleTopicIds.indexOf(id)+1).padStart(2,'0');}
+function hexToRgb(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return '60,60,60';const n=parseInt(m[1],16);return `${n>>16&255},${n>>8&255},${n&255}`;}
+// Darken a chapter colour until white text on it is readable (WCAG AA).
+function accentHex(h){
+  let [r,g,b]=hexToRgb(h).split(',').map(Number);
+  const lum=(r,g,b)=>[r,g,b].map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}).reduce((a,v,i)=>a+v*[0.2126,0.7152,0.0722][i],0);
+  for(let k=0;k<12&&lum(r,g,b)>0.18;k++){r=Math.round(r*0.92);g=Math.round(g*0.92);b=Math.round(b*0.92);}
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function accentStyle(t){const a=accentHex(t.color);return `--accent:${a};--accent-rgb:${hexToRgb(a)}`;}
+function shortDef(s){const m=s.match(/^(.{40,130}?[.;:\u2014])\s/);let d=(m?m[1]:s).replace(/[;:\u2014]$/,'').trim();if(d.length>140)d=d.slice(0,137).replace(/\s+\S*$/,'')+'…';return d.endsWith('.')||d.endsWith('…')?d:d+'.';}
+function goHome(focus){
+  onHome=true;renderNav();renderHome();closeSidebar();
+  if(location.hash){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+  if(focus){const h=document.querySelector('.hero-title');if(h)h.focus({preventScroll:true});}
+}
+function openHome(){if(isHomeHash())goHome(true);else location.hash='home';}
+
+// ── HOME ─────────────────────────────────────────────────────────────────
+function renderHome(){
+  document.title='The Machine Learning Handbook';
+  const ids=visibleTopicIds,total=ids.length;
+  const nQ=ids.reduce((a,id)=>a+topicById(id).content.questions.length,0);
+  const nB=ids.reduce((a,id)=>a+((codingChallenges[id]||[]).length),0);
+  const nV=ids.filter(id=>vizRenderers[id]).length;
+  const done=ids.filter(quizPassed).length;
+  const last=progress.last&&routeFrom(progress.last.id,progress.last.tab);
+  const lt=last?topics[last.i]:null;
+  const cta=lt
+    ?`<button class="btn-hero" onclick="go(${last.i},'${last.tab}',true)">Continue: ${chapNum(lt.id)} ${lt.label} <span aria-hidden="true">&#8594;</span></button>
+      <button class="btn-hero ghost" onclick="selectTopic(${topics.findIndex(t=>t.id===ids[0])})">Start from the beginning</button>`
+    :`<button class="btn-hero" onclick="selectTopic(${topics.findIndex(t=>t.id===ids[0])})">Start with Chapter 01 <span aria-hidden="true">&#8594;</span></button>`;
+  document.getElementById('mainContent').innerHTML=`
+  <div class="home">
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-kicker">Interactive course &middot; free &middot; in your browser</div>
+        <h1 class="hero-title" tabindex="-1">The Machine Learning Handbook</h1>
+        <p class="hero-sub">The core ideas of machine learning, one step at a time. Each chapter builds on the last: read it, review it, test yourself, watch it move, then write the code.</p>
+        <div class="hero-actions">${cta}</div>
+        <div class="hero-stats">
+          <div><b>${total}</b><span>chapters</span></div>
+          <div><b>${nQ}</b><span>quiz questions</span></div>
+          <div><b>${nB}</b><span>coding exercises</span></div>
+          <div><b>${nV}</b><span>live visuals</span></div>
+        </div>
+        ${done?`<div class="hero-progress"><div class="hp-bar"><span style="width:${done/total*100}%"></span></div><div class="hp-label">${done} of ${total} quizzes passed</div></div>`:''}
+      </div>
+    </section>
+    <section class="path" aria-label="All chapters">
+      ${topicGroups.map((g,gi)=>`
+        <div class="path-group">
+          <div class="path-title"><span class="path-part">Part ${gi+1}</span>${g.title}</div>
+          <div class="path-grid">
+            ${g.ids.filter(id=>topicById(id)).map(id=>{
+              const t=topicById(id),c=t.content,n=c.questions.length,b=progress.best[id];
+              const ch=(codingChallenges[id]||[]),passedB=ch.filter((_,k)=>progress.passed[id+'-'+k]).length;
+              const meta=[
+                b!==undefined?`<span class="chip${quizPassed(id)?' good':''}">Quiz ${b}/${n}</span>`:`<span class="chip">${n} questions</span>`,
+                ch.length?`<span class="chip${passedB===ch.length?' good':''}">${passedB?`Build ${passedB}/${ch.length}`:'Build'}</span>`:'',
+                vizRenderers[id]?'<span class="chip">See</span>':''
+              ].join('');
+              return `<a class="ch-card" href="#${id}" style="${accentStyle(t)}">
+                <span class="ch-num">${chapNum(id)}</span>
+                <span class="ch-title">${t.label}</span>
+                <span class="ch-def">${shortDef(c.definition)}</span>
+                <span class="ch-meta">${meta}</span>
+              </a>`;}).join('')}
+          </div>
+        </div>`).join('')}
+    </section>
+    <footer class="home-foot">Your progress is saved in this browser only. Nothing is sent anywhere.</footer>
+  </div>`;
+  document.getElementById('mainContent').scrollTop=0;
+  const ab=document.getElementById('appbarTitle');if(ab)ab.textContent='ML Handbook';
+  const ac=document.getElementById('appbarCount');if(ac)ac.textContent='';
 }
 
 // ── SIDEBAR ──────────────────────────────────────────────────────────────
@@ -2188,7 +2435,7 @@ function renderNav(){
   if(sub) sub.textContent=`${total} chapters · `+(done?`${done} of ${total} quizzes passed`:'interactive');
   const bar=document.getElementById('brandProgress');
   if(bar) bar.style.width=(done/total*100)+'%';
-  document.getElementById('navList').innerHTML=topicGroups.map(g=>`
+  document.getElementById('navList').innerHTML=`<a class="nav-home${onHome?' active':''}" href="#home"${onHome?' aria-current="page"':''}><span class="nh-icon" aria-hidden="true">&#8962;</span>All chapters</a>`+topicGroups.map(g=>`
     <div>
       <div class="sidebar-section-title">${g.title}</div>
       ${g.ids.map(id=>{
@@ -2198,7 +2445,7 @@ function renderNav(){
         const n=t.content.questions.length,b=progress.best[id];
         const badge=b!==undefined?`<span class="nav-badge${quizPassed(id)?' good':''}" title="Best quiz score">${b}/${n}</span>`:'';
         return `
-        <a class="nav-item${i===currentTopic?' active':''}" href="#${id}"${i===currentTopic?' aria-current="page"':''}>
+        <a class="nav-item${!onHome&&i===currentTopic?' active':''}" href="#${id}"${!onHome&&i===currentTopic?' aria-current="page"':''} style="${accentStyle(t)}">
           <span class="nav-num">${String(visibleTopicIds.indexOf(id)+1).padStart(2,'0')}</span>
           <span class="nav-dot" style="background:${t.color}"></span>
           <span class="nav-label">${t.label}</span>${badge}
@@ -2227,18 +2474,26 @@ function renderMain(resetScroll){
   const hasCode=tabAvailable(t.id,'coding');
   const hasViz=tabAvailable(t.id,'viz');
   document.title=`${t.label} · The Machine Learning Handbook`;
+  const grp=topicGroups.find(g=>g.ids.includes(t.id));
+  const ab=document.getElementById('appbarTitle');if(ab)ab.textContent=t.label;
+  const ac=document.getElementById('appbarCount');if(ac)ac.textContent=`${chapNum(t.id)}/${visibleTopicIds.length}`;
   document.getElementById('mainContent').innerHTML=`
+    <div class="chapter" style="${accentStyle(t)}">
+    <div class="topic-hero">
     <div class="topic-header">
       <div>
-        <div class="topic-tag"><span class="topic-dot" style="background:${t.color}"></span>Chapter ${String(visibleTopicIds.indexOf(t.id)+1).padStart(2,'0')} of ${visibleTopicIds.length}</div>
+        <div class="topic-tag"><span class="topic-dot" style="background:${t.color}"></span>Chapter ${chapNum(t.id)} of ${visibleTopicIds.length}${grp?` &middot; ${grp.title}`:''}</div>
+        <div class="topic-bignum" aria-hidden="true">${chapNum(t.id)}</div>
         <h1 class="topic-title" tabindex="-1">${t.label}</h1>
         <div class="topic-def">${c.definition}</div>
+        <ul class="topic-chips" aria-label="In this chapter">${getChapterSummary(t.id)}</ul>
       </div>
 
       <div class="chapter-panel">
         <div class="chapter-panel-title">In this chapter</div>
         <ul>${getChapterSummary(t.id)}</ul>
       </div>
+    </div>
     </div>
 
     <div class="tabs" role="tablist" aria-label="Chapter sections">
@@ -2253,7 +2508,8 @@ function renderMain(resetScroll){
     <div id="tab-practice" role="tabpanel" aria-labelledby="tabbtn-practice" class="tab-content${currentTab==='practice'?' active':''}">${renderPractice(t.id,c)}</div>
     ${hasViz?`<div id="tab-viz" role="tabpanel" aria-labelledby="tabbtn-viz" class="tab-content viz-tab${currentTab==='viz'?' active':''}" ></div>`:''}
     ${hasCode?`<div id="tab-coding" role="tabpanel" aria-labelledby="tabbtn-coding" class="tab-content${currentTab==='coding'?' active':''}">${renderCoding(t.id)}</div>`:''}
-    ${renderChapterNav()}`;
+    ${renderChapterNav()}
+    </div>`;
   if(resetScroll) document.getElementById('mainContent').scrollTop=0;
   syncHash();
   setTimeout(()=>{const a=document.querySelector('.tab-content.active');if(a)renderMath(a);},20);
@@ -2455,7 +2711,7 @@ function renderExplain(c){
   return`<div class="sections">${c.explanation.map((s,i)=>`
     <div class="section" id="sec-${i}">
       <div class="section-head" role="button" tabindex="0" aria-expanded="false" aria-controls="secbody-${i}" onclick="toggleSection(${i})">
-        <span class="section-heading">${s.heading}</span>
+        <span class="section-heading"><span class="sec-num" aria-hidden="true">${i+1}</span>${s.heading}</span>
         <span class="section-chevron" aria-hidden="true">&#9660;</span>
       </div>
       <div class="section-body" id="secbody-${i}">${formatBody(s.body)}</div>
@@ -2690,10 +2946,10 @@ document.getElementById('menuBtn').addEventListener('click',()=>{
 document.getElementById('overlay').addEventListener('click',closeSidebar);
 
 // ── INIT ─────────────────────────────────────────────────────────────────
-window.addEventListener('hashchange',()=>{const r=parseHash();if(r)go(r.i,r.tab,true);});
+window.addEventListener('hashchange',()=>{if(isHomeHash()){goHome(true);return;}const r=parseHash();if(r)go(r.i,r.tab,true);else goHome(true);});
 (function init(){
-  const r=parseHash()||(progress.last&&routeFrom(progress.last.id,progress.last.tab))||{i:0,tab:'explain'};
-  go(r.i,r.tab,false);
+  const r=parseHash();
+  if(r) go(r.i,r.tab,false); else goHome(false);
 })();
 </script>
 </body>
