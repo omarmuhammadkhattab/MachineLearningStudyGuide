@@ -2,17 +2,16 @@
 <html lang="en" style="--accent-base:#1A5C3D">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Machine Learning Handbook</title>
-<meta name="description" content="Twelve short chapters on core machine learning, each with a worked example, Python you can run and a quiz.">
-<meta name="robots" content="noindex">
+<meta name="description" content="Twelve short chapters on core machine learning. Each one builds on the last, with quick checks, interactive figures, Python you can run and a review quiz.">
 <meta name="theme-color" content="#FBF9F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
 <style>/* The ML Handbook, reading-first design */
 :root{
   --paper:#FBF9F5;--card:#FFFFFF;--ink:#1F1D1A;--ink2:#4E4943;--ink3:#8B857C;--rule:#E8E3DA;--wash:#F3F0EA;
   --accent:var(--accent-base,#1A5C3D);--accent-ink:#FFFFFF;--tint:color-mix(in srgb,var(--accent) 7%,var(--paper));
-  --c0:#2F6DB0;--c1:#C2462F;--good:#1E7A4C;--good-bg:#E8F4EC;--bad:#B4462F;--bad-bg:#FBECE7;--warn:#9A6A12;--warn-bg:#FBF3E2;
+  --c0:#2F6DB0;--c1:#C2462F;--c2:#2E8B57;--c3:#8A5CC2;--good:#1E7A4C;--good-bg:#E8F4EC;--bad:#B4462F;--bad-bg:#FBECE7;--warn:#9A6A12;--warn-bg:#FBF3E2;
   --serif:ui-serif,"New York","Iowan Old Style","Charter","Georgia",serif;
   --sans:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
@@ -22,7 +21,7 @@
 @media (prefers-color-scheme:dark){
   :root{--paper:#141311;--card:#1C1B18;--ink:#ECE8E1;--ink2:#BDB6AC;--ink3:#8A847B;--rule:#2D2A26;--wash:#1F1D1A;
     --accent:color-mix(in srgb,var(--accent-base,#1A5C3D) 55%,#E8F2EC);--accent-ink:#10140F;
-    --c0:#7DB2EA;--c1:#F08A72;--good:#7FD1A2;--good-bg:#17291F;--bad:#F0A08C;--bad-bg:#2E1A15;--warn:#E6C27A;--warn-bg:#2A2216;}
+    --c0:#7DB2EA;--c1:#F08A72;--c2:#7FD1A2;--c3:#C4A3F0;--good:#7FD1A2;--good-bg:#17291F;--bad:#F0A08C;--bad-bg:#2E1A15;--warn:#E6C27A;--warn-bg:#2A2216;}
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--bar) + 16px)}
@@ -31,6 +30,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
 a{color:inherit}
 button{font:inherit;color:inherit}
 .wrap{max-width:var(--col);margin:0 auto;padding:0 var(--pad)}
+[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Top bar */
@@ -200,6 +200,72 @@ h2 .n{font-size:15px;font-weight:600;color:var(--accent);font-variant-numeric:ta
 .banner{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--wash);font-family:var(--sans);font-size:14px;color:var(--ink2)}
 .foot{padding:44px 0 60px;font-family:var(--sans);font-size:14px;color:var(--ink3)}
 
+
+/* Chapter header: outcomes, prerequisites, contents */
+.hd-label{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--ink3);margin:0 0 8px;text-transform:uppercase}
+.outcomes,.builds{margin:24px 0 0}
+.outcomes ul{margin:0;padding:0;list-style:none}
+.outcomes li{position:relative;padding:0 0 0 30px;margin:0 0 9px;font-size:17px;line-height:1.5}
+.outcomes li::before{content:"";position:absolute;left:2px;top:.35em;width:16px;height:16px;border-radius:50%;border:2px solid var(--accent)}
+.builds ul{margin:0;padding:0;list-style:none;border-left:3px solid var(--rule);padding-left:14px}
+.builds li{margin:0 0 12px;font-size:16px;line-height:1.5;color:var(--ink2)}
+.builds li a{display:block;font-family:var(--sans);font-size:15px;color:var(--accent);text-decoration:none;margin-bottom:1px}
+.builds li a:hover b{text-decoration:underline}
+.builds .none{margin:0;font-family:var(--sans);font-size:15px;color:var(--ink2)}
+.toc-wrap{margin:26px 0 0}
+.toc-wrap summary{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--ink3);cursor:pointer;padding:6px 0;list-style:none;display:flex;align-items:center;gap:8px}
+.toc-wrap summary::-webkit-details-marker{display:none}
+.toc-wrap summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.toc-wrap:not([open]) summary::after{transform:rotate(-45deg)}
+.toc-wrap .toc{margin-top:8px}
+.toc .tt{flex:1;min-width:0}
+.toc .tag{flex-shrink:0;white-space:nowrap}
+.resume-here{margin:16px 0 0}
+.resume-here a{display:block;padding:13px 16px;border-radius:12px;background:var(--tint);font-family:var(--sans);font-size:15px;text-decoration:none;color:var(--ink)}
+
+/* Sliders and buttons inside figures */
+.ctl{display:grid;grid-template-columns:92px 1fr 48px;align-items:center;gap:10px;margin:10px 0 0;font-family:var(--sans);font-size:14px;color:var(--ink2);font-weight:600}
+.ctl input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--accent);touch-action:pan-y}
+.ctl output{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);font-weight:700}
+.fig-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 10px}
+.figure .readout{margin-top:10px;line-height:1.55}
+.key{display:inline-block;width:12px;height:3px;border-radius:2px;margin:0 7px 4px 0;vertical-align:middle}
+.key.k0{background:var(--c0)}.key.k1{background:var(--c1)}
+
+/* Quick checks between sections */
+.qcheck{margin:30px 0 4px;padding:18px 18px 16px;border-radius:16px;border:1px solid var(--rule);background:var(--card)}
+.qc-label{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--accent);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.qc-label::before{content:"?";width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.qcheck .q-text{font-size:18px}
+.q-prior,.q-from{font-family:var(--sans);font-size:13px;color:var(--ink3);margin:0 0 6px}
+.q-from{color:var(--warn);font-weight:650}
+
+/* Worked example: step-by-step reveal */
+.step-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 22px 44px}
+.result-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.result-actions a.btn{text-decoration:none}
+
+/* Next / previous */
+.next .m{display:block;font-size:13px;color:var(--ink3);margin-top:3px}
+
+/* Contents page: marks and progress */
+.chap .mid{flex:1;min-width:0}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-family:var(--sans);font-size:12px;align-items:center}
+.mk{padding:3px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--ink3);font-weight:600}
+.mk.on{background:var(--good-bg);border-color:transparent;color:var(--good)}
+.mk.on::before{content:"✓ "}
+.marks .time{color:var(--ink3);margin-left:4px}
+.chap.done .num{color:var(--good)}
+.overall{margin:16px 0 0;font-family:var(--sans);font-size:14px;color:var(--ink2)}
+.overall .track{height:8px;border-radius:99px;background:var(--wash);overflow:hidden}
+.overall .track i{display:block;height:100%;background:var(--good);border-radius:99px}
+.overall p{margin:8px 0 0}
+.how{margin:34px 0 0;padding:18px 18px 6px;border-radius:16px;background:var(--wash)}
+.how h2{display:block;font-size:17px;margin:0 0 10px}
+.how ol{margin:0;padding-left:1.2em;font-size:16px;line-height:1.5;color:var(--ink2)}
+.how li{margin:0 0 10px}
+.how b{color:var(--ink);font-family:var(--sans);font-size:15px}
+
 @media (min-width:700px){
   body{font-size:19.5px}
   :root{--pad:32px}
@@ -214,50 +280,80 @@ h2 .n{font-size:15px;font-weight:600;color:var(--accent);font-variant-numeric:ta
 <main class="wrap">
 <header class="home-head">
 <h1>The Machine Learning Handbook</h1>
-<p class="lede">Twelve short chapters that build on each other, from what a model is to ensembles. Each one explains the idea, works an example by hand, has Python you can run and ends with a quiz.</p>
-<p class="banner">Preview of the new design. Chapter 8 is built so you can judge it; the rest follow once you approve.</p>
-<a class="resume" id="resume" href="knn.html"><span><span class="l" id="resume-l">Open the preview</span><br><span class="t" id="resume-t">08 · K-Nearest Neighbors</span></span><span class="go" aria-hidden="true">→</span></a>
+<p class="lede">Twelve short chapters that build on each other, from what a model is to ensembles. Each one explains the idea, checks your understanding as you go, works an example step by step, has Python you can run and ends with a review quiz.</p>
+<a class="resume" id="resume" href="what-is-ml.html"><span><span class="l" id="resume-l">Start here</span><br><span class="t" id="resume-t">01 · What is ML?</span></span><span class="go" aria-hidden="true">→</span></a>
+<div class="overall" id="overall" hidden><div class="track"><i id="overall-bar"></i></div><p id="overall-t"></p></div>
 </header>
+<section class="how" aria-labelledby="how-h">
+<h2 id="how-h">How each chapter works</h2>
+<ol>
+<li><b>Read in short sections.</b> Each chapter lists what you will be able to do and which earlier chapters it builds on.</li>
+<li><b>Answer a quick check</b> after the main sections, so you know the idea landed before moving on.</li>
+<li><b>Play with a figure</b> where one helps, and step through a worked example one step at a time.</li>
+<li><b>Write a little Python</b> in the page, with tests that tell you when it works.</li>
+<li><b>Take the review quiz.</b> It mixes in questions from earlier chapters. Score 80% to mark the chapter done.</li>
+</ol>
+</section>
 <section class="group" aria-labelledby="g-what-is-ml">
 <h2 id="g-what-is-ml">Foundations</h2>
-<a class="chap off" aria-disabled="true" style="--c:#1E3A5F" data-id="what-is-ml"><span class="num">01</span><span><span class="tt">What is ML?</span><span class="dd">The science of building systems that improve from experience.</span></span><span class="st">Soon</span></a>
-<a class="chap off" aria-disabled="true" style="--c:#2D5544" data-id="linear-regression"><span class="num">02</span><span><span class="tt">Linear Regression</span><span class="dd">A supervised algorithm that models the relationship between input features and a continuous output by fitting the best straight line…</span></span><span class="st">Soon</span></a>
-<a class="chap off" aria-disabled="true" style="--c:#5E4A7A" data-id="logistic-regression"><span class="num">03</span><span><span class="tt">Logistic Regression</span><span class="dd">A supervised classification algorithm that predicts the probability of a binary outcome by applying the sigmoid function to a linear…</span></span><span class="st">Soon</span></a>
+<a class="chap" href="what-is-ml.html" style="--c:#1E3A5F" data-id="what-is-ml"><span class="num">01</span><span class="mid"><span class="tt">What is ML?</span><span class="dd">The science of building systems that improve from experience.</span><span class="marks"><span class="mk" data-k="read">Read</span><span class="mk" data-k="code">Code</span><span class="mk" data-k="quiz">Quiz</span><span class="time">20 min</span></span></span></a>
+<a class="chap" href="linear-regression.html" style="--c:#2D5544" data-id="linear-regression"><span class="num">02</span><span class="mid"><span class="tt">Linear Regression</span><span class="dd">A supervised algorithm that models the relationship between input features and a continuous output by fitting the best straight line…</span><span class="marks"><span class="mk" data-k="read">Read</span><span class="mk" data-k="code">Code</span><span class="mk" data-k="quiz">Quiz</span><span class="time">20 min</span></span></span></a>
+<a class="chap" href="logistic-regression.html" style="--c:#5E4A7A" data-id="logistic-regression"><span class="num">03</span><span class="mid"><span class="tt">Logistic Regression</span><span class="dd">A supervised classification algorithm that predicts the probability of a binary outcome by applying the sigmoid function to a linear…</span><span class="marks"><span class="mk" data-k="read">Read</span><span class="mk" data-k="code">Code</span><span class="mk" data-k="quiz">Quiz</span><span class="time">20 min</span></span></span></a>
 </section>
 <section class="group" aria-labelledby="g-model-evaluation">
 <h2 id="g-model-evaluation">Evaluation</h2>
-<a class="chap off" aria-disabled="true" style="--c:#9B3A22" data-id="model-evaluation"><span class="num">04</span><span><span class="tt">Model Evaluation</span><span class="dd">The discipline of rigorously measuring whether your model actually works on data it has never seen.</span></span><span class="st">Soon</span></a>
-<a class="chap off" aria-disabled="true" style="--c:#5C3D6E" data-id="overfitting"><span class="num">05</span><span><span class="tt">Overfitting &amp; Regularization</span><span class="dd">The fundamental tension between fitting training data and generalizing to new data.</span></span><span class="st">Soon</span></a>
+<a class="chap" href="model-evaluation.html" style="--c:#9B3A22" data-id="model-evaluation"><span class="num">04</span><span class="mid"><span class="tt">Model Evaluation</span><span class="dd">The discipline of rigorously measuring whether your model actually works on data it has never seen.</span><span class="marks"><span class="mk" data-k="read">Read</span><span class="mk" data-k="code">Code</span><span class="mk" data-k="quiz">Quiz</span><span class="time">20 min</span></span></span></a>
+<a class="chap" href="overfitting.html" style="--c:#5C3D6E" data-id="overfitting"><span class="num">05</span><span class="mid"><span class="tt">Overfitting &amp; Regularization</span><span class="dd">The fundamental tension between fitting training data and generalizing to new data.</span><span class="marks"><span class="mk" data-k="read">Read</span><span class="mk" data-k="code">Code</span><span class="mk" data-k="quiz">Quiz</span><span class="time">20 min</span></span></span></a>
 </section>
 <section class="group" aria-labelledby="g-decision-trees">
 <h2 id="g-decision-trees">Tree Methods</h2>
-<a class="chap off" aria-disabled="true" style="--c:#B07A1F" data-id="decision-trees"><span class="num">06</span><span><span class="tt">Decision Trees &amp; Random Forest</span><span class="dd">Decision trees split data by asking yes/no questions on features.</span></span><span class="st">Soon</span></a>
+<a class="chap" href="decision-trees.html" style="--c:#B07A1F" data-id="decision-trees"><span class="num">06</span><span class="mid"><span class="tt">Decision Trees &amp; Random Forest</span><span class="dd">Decision trees split data by asking yes/no questions on features.</span><span class="marks"><span class="mk" data-k="read">Read</span><span class="mk" data-k="code">Code</span><span class="mk" data-k="quiz">Quiz</span><span class="time">19 min</span></span></span></a>
 </section>
 <section class="group" aria-labelledby="g-distances">
 <h2 id="g-distances">Geometry &amp; Similarity</h2>
-<a class="chap off" aria-disabled="true" style="--c:#A65A2C" data-id="distances"><span class="num">07</span><span><span class="tt">Distance &amp; Similarity</span><span class="dd">Mathematical measures of how similar or different two points are in feature space.</span></span><span class="st">Soon</span></a>
-<a class="chap" href="knn.html" style="--c:#1A5C3D" data-id="knn"><span class="num">08</span><span><span class="tt">K-Nearest Neighbors</span><span class="dd">A non-parametric algorithm that classifies new points by majority vote of their K closest training examples.</span></span><span class="st"></span></a>
-<a class="chap off" aria-disabled="true" style="--c:#3A6B4A" data-id="clustering"><span class="num">09</span><span><span class="tt">Clustering</span><span class="dd">An unsupervised approach to discovering natural groupings in unlabeled data.</span></span><span class="st">Soon</span></a>
+<a class="chap" href="distances.html" style="--c:#A65A2C" data-id="distances"><span class="num">07</span><span class="mid"><span class="tt">Distance &amp; Similarity</span><span class="dd">Mathematical measures of how similar or different two points are in feature space.</span><span class="marks"><span class="mk" data-k="read">Read</span><span class="mk" data-k="code">Code</span><span class="mk" data-k="quiz">Quiz</span><span class="time">19 min</span></span></span></a>
+<a class="chap" href="knn.html" style="--c:#1A5C3D" data-id="knn"><span class="num">08</span><span class="mid"><span class="tt">K-Nearest Neighbors</span><span class="dd">A non-parametric algorithm that classifies new points by majority vote of their K closest training examples.</span><span class="marks"><span class="mk" data-k="read">Read</span><span class="mk" data-k="code">Code</span><span class="mk" data-k="quiz">Quiz</span><span class="time">18 min</span></span></span></a>
+<a class="chap" href="clustering.html" style="--c:#3A6B4A" data-id="clustering"><span class="num">09</span><span class="mid"><span class="tt">Clustering</span><span class="dd">An unsupervised approach to discovering natural groupings in unlabeled data.</span><span class="marks"><span class="mk" data-k="read">Read</span><span class="mk" data-k="code">Code</span><span class="mk" data-k="quiz">Quiz</span><span class="time">19 min</span></span></span></a>
 </section>
 <section class="group" aria-labelledby="g-naive-bayes">
 <h2 id="g-naive-bayes">Probability &amp; Margins</h2>
-<a class="chap off" aria-disabled="true" style="--c:#3B6B1A" data-id="naive-bayes"><span class="num">10</span><span><span class="tt">Naive Bayes</span><span class="dd">A probabilistic classifier based on Bayes' theorem that assumes all features are conditionally independent given the class.</span></span><span class="st">Soon</span></a>
-<a class="chap off" aria-disabled="true" style="--c:#1A3D5C" data-id="svm"><span class="num">11</span><span><span class="tt">Support Vector Machines</span><span class="dd">A classifier that finds the maximum-margin hyperplane separating two classes.</span></span><span class="st">Soon</span></a>
+<a class="chap" href="naive-bayes.html" style="--c:#3B6B1A" data-id="naive-bayes"><span class="num">10</span><span class="mid"><span class="tt">Naive Bayes</span><span class="dd">A probabilistic classifier based on Bayes' theorem that assumes all features are conditionally independent given the class.</span><span class="marks"><span class="mk" data-k="read">Read</span><span class="mk" data-k="code">Code</span><span class="mk" data-k="quiz">Quiz</span><span class="time">18 min</span></span></span></a>
+<a class="chap" href="svm.html" style="--c:#1A3D5C" data-id="svm"><span class="num">11</span><span class="mid"><span class="tt">Support Vector Machines</span><span class="dd">A classifier that finds the maximum-margin hyperplane separating two classes.</span><span class="marks"><span class="mk" data-k="read">Read</span><span class="mk" data-k="code">Code</span><span class="mk" data-k="quiz">Quiz</span><span class="time">19 min</span></span></span></a>
 </section>
 <section class="group" aria-labelledby="g-ensemble">
 <h2 id="g-ensemble">Ensembles</h2>
-<a class="chap off" aria-disabled="true" style="--c:#5C1A1A" data-id="ensemble"><span class="num">12</span><span><span class="tt">Ensemble Methods</span><span class="dd">Techniques that combine multiple models to produce predictions stronger than any single model.</span></span><span class="st">Soon</span></a>
+<a class="chap" href="ensemble.html" style="--c:#5C1A1A" data-id="ensemble"><span class="num">12</span><span class="mid"><span class="tt">Ensemble Methods</span><span class="dd">Techniques that combine multiple models to produce predictions stronger than any single model.</span><span class="marks"><span class="mk" data-k="read">Read</span><span class="mk" data-k="code">Code</span><span class="mk" data-k="quiz">Quiz</span><span class="time">19 min</span></span></span></a>
 </section>
-<p class="foot">Python runs in your browser, so nothing to install. Your quiz scores and code stay on this device.</p>
+<p class="foot">Python runs in your browser, so there is nothing to install. Your progress stays on this device.</p>
 </main>
 <script>
 (function(){
-  var s={};try{s=JSON.parse(localStorage.getItem('mlHandbook.v3'))||{};}catch(e){}
+  var KEY="mlHandbook.v3",M={"what-is-ml":{"label":"01 · What is ML?","secs":["The Intuition","What Does 'Learning' Actually Mean?","The Four Paradigms","Key Vocabulary","The ML Pipeline","When to Use ML","Worked Example","How It Connects"],"code":true,"review":4},"linear-regression":{"label":"02 · Linear Regression","secs":["The Intuition","The Model","Mean Squared Error","Gradient Descent","The Normal Equation","R-Squared and Assumptions","Worked Example","How It Connects"],"code":true,"review":6},"logistic-regression":{"label":"03 · Logistic Regression","secs":["The Intuition","From Numbers to Probabilities","The Decision Boundary","Training","Multiclass","Choosing the Threshold","Worked Example","How It Connects"],"code":true,"review":5},"model-evaluation":{"label":"04 · Model Evaluation","secs":["The Intuition","The Golden Rule","K-Fold Cross-Validation","Regression Metrics","The Accuracy Trap","Precision, Recall, F1, and AUC","Worked Example","How It Connects"],"code":true,"review":6},"overfitting":{"label":"05 · Overfitting & Regularization","secs":["The Intuition","Overfitting and Underfitting","The Bias-Variance Tradeoff","Cross-Validation for Model Complexity","L1 and L2 Regularization","Worked Example","How It Connects"],"code":true,"review":7},"decision-trees":{"label":"06 · Decision Trees & Random Forest","secs":["The Intuition","How Trees Split","Random Forest","Out-of-Bag Error and Feature Importance","Worked Example","How It Connects"],"code":true,"review":7},"distances":{"label":"07 · Distance & Similarity","secs":["The Intuition","Euclidean and Manhattan Distance","Cosine Similarity","Feature Scaling and the Curse of Dimensionality","Worked Example","How It Connects"],"code":true,"review":7},"knn":{"label":"08 · K-Nearest Neighbors","secs":["The Intuition","The Lazy Learner and the Effect of K","Weighted KNN and Distance Choices","Computational Cost and Limitations","Worked Example","How It Connects"],"code":true,"review":7},"clustering":{"label":"09 · Clustering","secs":["The Intuition","K-Means Algorithm","Choosing K","DBSCAN","Worked Example","How It Connects"],"code":true,"review":7},"naive-bayes":{"label":"10 · Naive Bayes","secs":["The Intuition","Bayes' Theorem","The Naive Assumption","Three Variants and Laplace Smoothing","Worked Example","How It Connects"],"code":true,"review":7},"svm":{"label":"11 · Support Vector Machines","secs":["The Intuition","Maximum Margin and Support Vectors","Soft Margin and the C Parameter","The Kernel Trick","Worked Example","How It Connects"],"code":true,"review":7},"ensemble":{"label":"12 · Ensemble Methods","secs":["The Intuition","Bagging","Gradient Boosting","XGBoost, LightGBM, and Stacking","Worked Example","How It Connects"],"code":true,"review":8}},ORDER=["what-is-ml","linear-regression","logistic-regression","model-evaluation","overfitting","decision-trees","distances","knn","clustering","naive-bayes","svm","ensemble"];
+  // Old links used #chapter-id on a single page; send them to the chapter's own page.
+  var h=location.hash.slice(1);if(h&&M[h]){location.replace(h+'.html');return;}
+  var s={};try{s=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
   var bar=document.querySelector('.bar'),h1=document.querySelector('h1');
   var t=false;addEventListener('scroll',function(){if(t)return;t=true;requestAnimationFrame(function(){t=false;bar.classList.toggle('scrolled',scrollY>4);bar.classList.toggle('titled',h1.getBoundingClientRect().bottom<0);});},{passive:true});
-  var labels={"what-is-ml":"01 · What is ML?","linear-regression":"02 · Linear Regression","logistic-regression":"03 · Logistic Regression","model-evaluation":"04 · Model Evaluation","overfitting":"05 · Overfitting & Regularization","decision-trees":"06 · Decision Trees & Random Forest","distances":"07 · Distance & Similarity","knn":"08 · K-Nearest Neighbors","clustering":"09 · Clustering","naive-bayes":"10 · Naive Bayes","svm":"11 · Support Vector Machines","ensemble":"12 · Ensemble Methods"},n={"what-is-ml":8,"linear-regression":8,"logistic-regression":8,"model-evaluation":8,"overfitting":8,"decision-trees":8,"distances":8,"knn":8,"clustering":8,"naive-bayes":8,"svm":8,"ensemble":8};
-  document.querySelectorAll('.chap[href]').forEach(function(a){var m=s[a.dataset.id];if(!m)return;var bits=[];if(m.best!==undefined)bits.push('Quiz '+m.best+'/'+n[a.dataset.id]);if(m.passed)bits.push('Code ✓');a.querySelector('.st').textContent=bits.join(' · ')||'Started';});
-  if(s.lastId&&labels[s.lastId]&&document.querySelector('.chap[href="'+s.lastId+'.html"]')){var r=document.getElementById('resume');r.href=s.lastId+'.html';document.getElementById('resume-l').textContent='Continue reading';document.getElementById('resume-t').textContent=labels[s.lastId];}
+  var done=0,steps=0,total=0;
+  document.querySelectorAll('.chap').forEach(function(a){
+    var id=a.dataset.id,m=s[id]||{},info=M[id];
+    var st={read:!!m.read,code:!!m.passed,quiz:m.bestPct!==undefined&&m.bestPct>=80};
+    a.querySelectorAll('.mk').forEach(function(x){var k=x.dataset.k,on=st[k];x.classList.toggle('on',on);
+      if(k==='quiz'&&m.bestPct!==undefined)x.textContent='Quiz '+m.bestPct+'%';
+      x.setAttribute('aria-label',(k==='read'?'Read':k==='code'?'Code exercise':'Review quiz')+(on?', done':', not done yet'));});
+    var parts=['read','quiz'].concat(info.code?['code']:[]);
+    parts.forEach(function(k){total++;if(st[k])steps++;});
+    if(st.read&&st.quiz&&(!info.code||st.code)){done++;a.classList.add('done');}
+  });
+  if(steps>0){var o=document.getElementById('overall');o.hidden=false;document.getElementById('overall-bar').style.width=Math.round(100*steps/total)+'%';document.getElementById('overall-t').textContent=done+' of '+ORDER.length+' chapters done · '+Math.round(100*steps/total)+'% of all steps';}
+  var last=s.lastId&&M[s.lastId]?s.lastId:null;
+  if(last){
+    var m=s[last]||{},r=document.getElementById('resume'),info=M[last];
+    var fin=m.read&&m.bestPct>=80&&(!info.code||m.passed);
+    var nx=ORDER[ORDER.indexOf(last)+1];
+    if(fin&&nx){r.href=nx+'.html';document.getElementById('resume-l').textContent='Up next';document.getElementById('resume-t').textContent=M[nx].label;}
+    else{var at=m.at&&m.at>1?m.at:0;r.href=last+'.html'+(at?'#s'+at:'');document.getElementById('resume-l').textContent='Continue reading';document.getElementById('resume-t').textContent=M[last].label+(at&&info.secs[at-1]?' · '+info.secs[at-1]:'');}
+  }
 })();
 </script>
 </body></html>

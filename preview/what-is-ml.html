@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en" style="--accent-base:#1E3A5F">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What is ML? · The Machine Learning Handbook</title>
+<meta name="description" content="The science of building systems that improve from experience.">
+<meta name="theme-color" content="#FBF9F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+<style>/* The ML Handbook, reading-first design */
+:root{
+  --paper:#FBF9F5;--card:#FFFFFF;--ink:#1F1D1A;--ink2:#4E4943;--ink3:#8B857C;--rule:#E8E3DA;--wash:#F3F0EA;
+  --accent:var(--accent-base,#1A5C3D);--accent-ink:#FFFFFF;--tint:color-mix(in srgb,var(--accent) 7%,var(--paper));
+  --c0:#2F6DB0;--c1:#C2462F;--c2:#2E8B57;--c3:#8A5CC2;--good:#1E7A4C;--good-bg:#E8F4EC;--bad:#B4462F;--bad-bg:#FBECE7;--warn:#9A6A12;--warn-bg:#FBF3E2;
+  --serif:ui-serif,"New York","Iowan Old Style","Charter","Georgia",serif;
+  --sans:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --col:38rem;--pad:22px;--bar:52px;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#141311;--card:#1C1B18;--ink:#ECE8E1;--ink2:#BDB6AC;--ink3:#8A847B;--rule:#2D2A26;--wash:#1F1D1A;
+    --accent:color-mix(in srgb,var(--accent-base,#1A5C3D) 55%,#E8F2EC);--accent-ink:#10140F;
+    --c0:#7DB2EA;--c1:#F08A72;--c2:#7FD1A2;--c3:#C4A3F0;--good:#7FD1A2;--good-bg:#17291F;--bad:#F0A08C;--bad-bg:#2E1A15;--warn:#E6C27A;--warn-bg:#2A2216;}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--bar) + 16px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:18.5px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:var(--col);margin:0 auto;padding:0 var(--pad)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Top bar */
+.bar{position:sticky;top:0;z-index:20;height:var(--bar);background:color-mix(in srgb,var(--paper) 88%,transparent);
+  -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+.bar.scrolled{border-bottom-color:var(--rule)}
+.bar-in{max-width:calc(var(--col) + 2*var(--pad));margin:0 auto;height:100%;display:flex;align-items:center;gap:10px;padding:0 calc(var(--pad) - 8px)}
+.bar-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 10px;border-radius:10px;text-decoration:none;
+  font-family:var(--sans);font-size:15px;font-weight:600;color:var(--ink);flex-shrink:0}
+.bar-btn svg{width:18px;height:18px}
+.bar-btn:active{background:var(--wash)}
+.bar-title{flex:1;min-width:0;font-family:var(--sans);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;text-align:center}
+.bar.titled .bar-title{opacity:1;transform:none}
+.bar-count{font-family:var(--sans);font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;padding:0 8px;flex-shrink:0;min-width:56px;text-align:right}
+.bar-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+
+/* Chapter header */
+.head{padding:34px 0 8px}
+.eyebrow{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--accent);margin:0 0 14px}
+h1{font-family:var(--sans);font-size:36px;line-height:1.08;letter-spacing:-.025em;font-weight:750;margin:0 0 16px}
+.lede{font-size:20px;line-height:1.55;color:var(--ink2);margin:0 0 18px}
+.meta{font-family:var(--sans);font-size:14px;color:var(--ink3);margin:0}
+.toc{margin:30px 0 8px;border-top:1px solid var(--rule)}
+.toc a{display:flex;gap:14px;align-items:baseline;padding:12px 2px;border-bottom:1px solid var(--rule);text-decoration:none;font-family:var(--sans);font-size:16px;color:var(--ink)}
+.toc a:active{background:var(--wash)}
+.toc .n{font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;width:22px;flex-shrink:0}
+.toc .tag{margin-left:auto;font-size:12px;color:var(--ink3)}
+
+/* Reading */
+.sec{padding-top:44px}
+h2{font-family:var(--sans);font-size:25px;line-height:1.2;letter-spacing:-.018em;font-weight:720;margin:0 0 6px;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-size:15px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;min-width:22px}
+.sub{font-family:var(--sans);font-size:15px;color:var(--ink3);margin:0 0 18px 34px}
+.sec>.body{margin-top:18px}
+.body p,.sb-prose{margin:0 0 1em}
+.body ul,.body ol{margin:0 0 1.1em;padding-left:1.3em}
+.body li{margin:.35em 0;padding-left:.2em}
+.body ul>li::marker{color:var(--accent)}
+.body ol>li::marker{color:var(--accent);font-family:var(--sans);font-size:.85em;font-weight:600}
+.body strong{font-weight:650}
+.math-block{margin:1.1em 0 1.3em;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding:4px 0;text-align:center}
+.math-block .katex-display{margin:0}
+.katex{font-size:1.04em}
+.body .katex-display>.katex{max-width:100%}
+
+/* Labelled notes in the text */
+.sb-item{margin:1.4em 0;padding:16px 18px;border-radius:14px;background:var(--tint)}
+.sb-item-header{display:block}
+.sb-item-tag{display:block;font-family:var(--sans);font-size:14px;font-weight:700;color:var(--accent);margin-bottom:4px;letter-spacing:.005em}
+.sb-item-desc{display:inline}
+.sb-item-body{margin-top:8px}
+.sb-item-body p:last-child,.sb-item-body ul:last-child,.sb-item-body ol:last-child{margin-bottom:0}
+.sb-item+.math-block{margin-top:-.6em}
+/* Worked-example steps read as a numbered path */
+.sb-item.step{background:none;border-radius:0;padding:0 0 0 44px;margin:0;position:relative;padding-bottom:22px}
+.sb-item.step::before{content:"";position:absolute;left:14px;top:30px;bottom:0;width:2px;background:var(--rule)}
+.sb-item.step.last::before{display:none}
+.sb-item.step .sb-item-tag{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  font-size:0;margin:0;display:flex;align-items:center;justify-content:center}
+.sb-item.step .sb-item-tag::after{content:attr(data-n);font-size:14px;font-weight:700}
+.sb-item.step .sb-item-header{padding-top:2px}
+.sb-code,pre{font-family:var(--mono);font-size:14px;line-height:1.55;background:var(--wash);border-radius:12px;padding:14px 16px;overflow-x:auto;white-space:pre;margin:1em 0}
+
+/* Figures: interactive pictures */
+.figure{margin:30px calc(-1*var(--pad)) 6px;padding:18px var(--pad) 16px;background:var(--card);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.fig-label{font-family:var(--sans);font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.02em;margin:0 0 4px}
+.fig-title{font-family:var(--sans);font-size:19px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
+.fig-cap{font-family:var(--sans);font-size:15px;line-height:1.5;color:var(--ink2);margin:0 0 14px}
+.fig canvas,.figure canvas{display:block;width:100%;border-radius:12px;background:var(--paper);touch-action:manipulation;cursor:crosshair}
+.seg{display:flex;gap:6px;margin:14px 0 10px;font-family:var(--sans)}
+.seg-label{font-size:14px;color:var(--ink2);align-self:center;margin-right:4px;font-weight:600}
+.seg button{flex:1;min-width:0;height:44px;border-radius:11px;border:1px solid var(--rule);background:var(--paper);font-size:16px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.readout{font-family:var(--sans);font-size:15px;color:var(--ink2);min-height:1.5em;margin:0}
+.readout b{color:var(--ink)}
+.switch{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:15px;color:var(--ink2);margin-top:10px;cursor:pointer;min-height:40px}
+.switch input{width:20px;height:20px;accent-color:var(--accent)}
+
+/* Part headings for practice parts */
+.part{padding-top:56px}
+.part-kicker{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--accent);margin:0 0 6px}
+.part h2{display:block}
+.part-intro{color:var(--ink2);margin:8px 0 20px}
+
+/* Code */
+.code{background:var(--card);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--rule);font-family:var(--sans);font-size:13px;color:var(--ink3)}
+.code-head .file{font-family:var(--mono)}
+.code textarea{display:block;width:100%;min-height:220px;border:0;margin:0;padding:14px 16px;background:transparent;color:var(--ink);resize:none;
+  font-family:var(--mono);font-size:14px;line-height:1.6;white-space:pre;overflow-x:auto;overflow-y:hidden;tab-size:4;outline:none}
+.code-actions{display:flex;gap:8px;padding:12px;border-top:1px solid var(--rule);font-family:var(--sans);flex-wrap:wrap}
+.btn{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);font-family:var(--sans);font-size:16px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.quiet{border-color:transparent;background:none;color:var(--ink2);padding:0 10px;font-weight:600}
+.code-actions .spacer{flex:1}
+.out{font-family:var(--mono);font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;background:var(--wash);padding:14px 16px;min-height:52px;color:var(--ink2);border-top:1px solid var(--rule)}
+.out.err{color:var(--bad);background:var(--bad-bg)}
+.out.ok{background:var(--good-bg)}
+.out ul{list-style:none;margin:0;padding:0;font-family:var(--sans);font-size:15px}
+.out li{padding:3px 0;color:var(--ink)}
+.out li.pass::before{content:"✓  ";color:var(--good);font-weight:700}
+.out li.fail::before{content:"✗  ";color:var(--bad);font-weight:700}
+.out .sum{margin-top:8px;font-family:var(--sans);font-weight:650;color:var(--ink)}
+
+/* Recap */
+.points{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.points li{padding:16px 0;border-bottom:1px solid var(--rule)}
+.points b{display:block;font-family:var(--sans);font-size:16px;margin-bottom:4px}
+.points span{color:var(--ink2);font-size:17px}
+.caution{margin:22px 0 0;padding:16px 18px;border-radius:14px;background:var(--warn-bg)}
+.caution b{display:block;font-family:var(--sans);font-size:14px;color:var(--warn);margin-bottom:4px}
+.caution p{margin:0;font-size:17px}
+
+/* Quiz */
+.quiz{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:20px 18px 18px}
+.q-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--sans);font-size:13px;color:var(--ink3);margin-bottom:12px}
+.dots{display:flex;gap:5px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--rule)}
+.dots i.ok{background:var(--good)}.dots i.no{background:var(--bad)}.dots i.cur{background:var(--ink3)}
+.q-text{font-size:19px;line-height:1.5;margin:0 0 16px;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:13px 14px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;font-family:var(--sans);font-size:16px;line-height:1.4}
+.opt .k{flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink3);margin-top:-1px}
+.opt:disabled{cursor:default;opacity:1;color:var(--ink)}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.right .k{background:var(--good);border-color:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.why{margin:14px 0 0;font-family:var(--sans);font-size:15.5px;line-height:1.55;color:var(--ink2)}
+.why b{color:var(--ink)}
+.q-next{margin-top:16px;display:flex;justify-content:flex-end}
+.result{text-align:center;padding:10px 4px 4px}
+.result .big{font-family:var(--sans);font-size:44px;font-weight:750;letter-spacing:-.03em;margin:0}
+.result p{font-family:var(--sans);color:var(--ink2);margin:6px 0 18px}
+
+/* End of chapter */
+.next{margin:64px 0 0;padding:28px 0 56px;border-top:1px solid var(--rule);font-family:var(--sans)}
+.next-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.next a,.next .soon{display:block;padding:14px 16px;border-radius:14px;border:1px solid var(--rule);text-decoration:none;background:var(--card);min-height:72px}
+.next .dir{display:block;font-size:13px;color:var(--ink3);margin-bottom:2px}
+.next .t{font-weight:650;font-size:16px}
+.next .r{text-align:right}
+.next .soon{opacity:.55}
+.note{font-family:var(--sans);font-size:14px;color:var(--ink3);margin:14px 0 0;text-align:center}
+
+/* Contents page */
+.home-head{padding:40px 0 10px}
+.home-head h1{font-size:40px}
+.home-head .lede{font-size:19px}
+.resume{display:flex;align-items:center;gap:14px;margin:22px 0 6px;padding:16px 18px;border-radius:16px;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-family:var(--sans)}
+.resume .l{font-size:13px;opacity:.8}
+.resume .t{font-size:18px;font-weight:700}
+.resume .go{margin-left:auto;font-size:22px}
+.group{margin-top:34px}
+.group h2{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);margin:0 0 4px}
+.chap{display:flex;gap:16px;align-items:flex-start;padding:15px 2px;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.chap:active{background:var(--wash)}
+.chap .num{font-family:var(--sans);font-size:15px;font-weight:700;color:var(--c,var(--accent));font-variant-numeric:tabular-nums;width:24px;flex-shrink:0;padding-top:2px}
+.chap .tt{display:block;font-family:var(--sans);font-size:18px;font-weight:650;letter-spacing:-.01em}
+.chap .dd{display:block;font-size:16px;color:var(--ink2);line-height:1.45;margin-top:3px}
+.chap .st{margin-left:auto;font-family:var(--sans);font-size:13px;color:var(--ink3);flex-shrink:0;padding-top:3px;white-space:nowrap}
+.chap.off{pointer-events:none}
+.chap.off .tt,.chap.off .dd{opacity:.5}
+.banner{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--wash);font-family:var(--sans);font-size:14px;color:var(--ink2)}
+.foot{padding:44px 0 60px;font-family:var(--sans);font-size:14px;color:var(--ink3)}
+
+
+/* Chapter header: outcomes, prerequisites, contents */
+.hd-label{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--ink3);margin:0 0 8px;text-transform:uppercase}
+.outcomes,.builds{margin:24px 0 0}
+.outcomes ul{margin:0;padding:0;list-style:none}
+.outcomes li{position:relative;padding:0 0 0 30px;margin:0 0 9px;font-size:17px;line-height:1.5}
+.outcomes li::before{content:"";position:absolute;left:2px;top:.35em;width:16px;height:16px;border-radius:50%;border:2px solid var(--accent)}
+.builds ul{margin:0;padding:0;list-style:none;border-left:3px solid var(--rule);padding-left:14px}
+.builds li{margin:0 0 12px;font-size:16px;line-height:1.5;color:var(--ink2)}
+.builds li a{display:block;font-family:var(--sans);font-size:15px;color:var(--accent);text-decoration:none;margin-bottom:1px}
+.builds li a:hover b{text-decoration:underline}
+.builds .none{margin:0;font-family:var(--sans);font-size:15px;color:var(--ink2)}
+.toc-wrap{margin:26px 0 0}
+.toc-wrap summary{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--ink3);cursor:pointer;padding:6px 0;list-style:none;display:flex;align-items:center;gap:8px}
+.toc-wrap summary::-webkit-details-marker{display:none}
+.toc-wrap summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.toc-wrap:not([open]) summary::after{transform:rotate(-45deg)}
+.toc-wrap .toc{margin-top:8px}
+.toc .tt{flex:1;min-width:0}
+.toc .tag{flex-shrink:0;white-space:nowrap}
+.resume-here{margin:16px 0 0}
+.resume-here a{display:block;padding:13px 16px;border-radius:12px;background:var(--tint);font-family:var(--sans);font-size:15px;text-decoration:none;color:var(--ink)}
+
+/* Sliders and buttons inside figures */
+.ctl{display:grid;grid-template-columns:92px 1fr 48px;align-items:center;gap:10px;margin:10px 0 0;font-family:var(--sans);font-size:14px;color:var(--ink2);font-weight:600}
+.ctl input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--accent);touch-action:pan-y}
+.ctl output{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);font-weight:700}
+.fig-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 10px}
+.figure .readout{margin-top:10px;line-height:1.55}
+.key{display:inline-block;width:12px;height:3px;border-radius:2px;margin:0 7px 4px 0;vertical-align:middle}
+.key.k0{background:var(--c0)}.key.k1{background:var(--c1)}
+
+/* Quick checks between sections */
+.qcheck{margin:30px 0 4px;padding:18px 18px 16px;border-radius:16px;border:1px solid var(--rule);background:var(--card)}
+.qc-label{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--accent);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.qc-label::before{content:"?";width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.qcheck .q-text{font-size:18px}
+.q-prior,.q-from{font-family:var(--sans);font-size:13px;color:var(--ink3);margin:0 0 6px}
+.q-from{color:var(--warn);font-weight:650}
+
+/* Worked example: step-by-step reveal */
+.step-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 22px 44px}
+.result-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.result-actions a.btn{text-decoration:none}
+
+/* Next / previous */
+.next .m{display:block;font-size:13px;color:var(--ink3);margin-top:3px}
+
+/* Contents page: marks and progress */
+.chap .mid{flex:1;min-width:0}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-family:var(--sans);font-size:12px;align-items:center}
+.mk{padding:3px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--ink3);font-weight:600}
+.mk.on{background:var(--good-bg);border-color:transparent;color:var(--good)}
+.mk.on::before{content:"✓ "}
+.marks .time{color:var(--ink3);margin-left:4px}
+.chap.done .num{color:var(--good)}
+.overall{margin:16px 0 0;font-family:var(--sans);font-size:14px;color:var(--ink2)}
+.overall .track{height:8px;border-radius:99px;background:var(--wash);overflow:hidden}
+.overall .track i{display:block;height:100%;background:var(--good);border-radius:99px}
+.overall p{margin:8px 0 0}
+.how{margin:34px 0 0;padding:18px 18px 6px;border-radius:16px;background:var(--wash)}
+.how h2{display:block;font-size:17px;margin:0 0 10px}
+.how ol{margin:0;padding-left:1.2em;font-size:16px;line-height:1.5;color:var(--ink2)}
+.how li{margin:0 0 10px}
+.how b{color:var(--ink);font-family:var(--sans);font-size:15px}
+
+@media (min-width:700px){
+  body{font-size:19.5px}
+  :root{--pad:32px}
+  h1{font-size:44px}
+  .figure{margin-left:0;margin-right:0;border:1px solid var(--rule);border-radius:18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="bar-btn" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Chapters</a>
+  <span class="bar-title" aria-hidden="true">What is ML?</span>
+  <span class="bar-count">01 / 12</span>
+</div><div class="bar-progress"></div></header>
+<main class="wrap">
+<header class="head">
+<p class="eyebrow">Chapter 1 · Foundations</p>
+<h1>What is ML?</h1>
+<p class="lede">The science of building systems that improve from experience — finding patterns in data rather than following hand-written rules.</p>
+<p class="meta">About 20 min: 5 reading, 10 Python, 5 quiz</p>
+<div class="outcomes"><p class="hd-label">By the end you can</p><ul><li>Tell supervised, unsupervised and reinforcement learning apart from a plain description of a task.</li><li>Use the core words correctly: features, labels, training data, model and loss.</li><li>Walk through the steps of an ML project and say when ML is the wrong tool.</li></ul></div>
+<div class="builds"><p class="hd-label">Builds on</p><p class="none">Nothing. Start here.</p></div>
+<details class="toc-wrap" open><summary>In this chapter</summary><nav class="toc" aria-label="In this chapter"><a href="#s1" data-sec="1"><span class="n">1</span><span class="tt">The Intuition</span></a><a href="#s2" data-sec="2"><span class="n">2</span><span class="tt">What Does 'Learning' Actually Mean?</span></a><a href="#s3" data-sec="3"><span class="n">3</span><span class="tt">The Four Paradigms</span><span class="tag">Quick check</span></a><a href="#s4" data-sec="4"><span class="n">4</span><span class="tt">Key Vocabulary</span><span class="tag">Quick check</span></a><a href="#s5" data-sec="5"><span class="n">5</span><span class="tt">The ML Pipeline</span><span class="tag">Quick check</span></a><a href="#s6" data-sec="6"><span class="n">6</span><span class="tt">When to Use ML</span><span class="tag">Quick check</span></a><a href="#s7" data-sec="7"><span class="n">7</span><span class="tt">Worked Example</span></a><a href="#s8" data-sec="8"><span class="n">8</span><span class="tt">How It Connects</span></a><a href="#code"><span class="n">✎</span><span class="tt">Practise in Python</span><span class="tag">~10 min</span></a><a href="#recap"><span class="n">★</span><span class="tt">Key ideas</span></a><a href="#review"><span class="n">?</span><span class="tt">Review quiz</span><span class="tag">4 questions</span></a></nav></details>
+<p class="resume-here" id="resume-here" hidden></p>
+</header>
+<section class="sec" id="s1" data-sec="1" aria-labelledby="h1">
+<h2 id="h1"><span class="n">1</span><span>The Intuition</span></h2><p class="sub">Rules You Write vs Rules It Finds</p>
+<div class="body"><p class="sb-prose">Imagine writing a spam filter by hand. You start with rules: if the email says "free money", mark it spam. Then spammers write "fr3e m0ney", and you add another rule. After a few months you have hundreds of fragile rules and the filter still misses new tricks.</p><p class="sb-prose">Machine learning flips the job around. Instead of writing the rules, you collect examples (emails already marked spam or not spam) and let an algorithm find the rules that best separate them. When spammers change their wording, you retrain on fresh examples instead of rewriting code.</p><p class="sb-prose">A useful definition from Tom Mitchell: a program learns from experience E, with respect to a task T and a performance measure P, if its performance on T, measured by P, improves with E.</p><ul class="sb-ul"><li>Task T: decide whether an email is spam.</li><li>Experience E: 50,000 emails that people already labeled.</li><li>Performance P: the share of new emails it labels correctly.</li></ul><p class="sb-prose">Keep this triple in mind. Every chapter in this handbook is a different answer to the same question: how do we turn experience into better performance on a task?</p></div>
+</section>
+<section class="sec" id="s2" data-sec="2" aria-labelledby="h2">
+<h2 id="h2"><span class="n">2</span><span>What Does 'Learning' Actually Mean?</span></h2>
+<div class="body"><p class="sb-prose">In traditional programming, a developer writes explicit rules:</p><div class="sb-code">if contains_word("free money"): mark_as_spam()</div><p class="sb-prose">For simple problems, this works. But detecting tumors in medical images, or translating 100+ languages? Nobody can write enough rules. Machine learning flips this: show the algorithm thousands of examples and it figures out the rules itself.</p><p class="sb-prose">Technically, a model is a mathematical function <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>:</mo><mi>X</mi><mo>→</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">f: X \to \hat{y}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.8889em; vertical-align: -0.1944em;"></span><span style="margin-right: 0.1076em;" class="mord mathnormal">f</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0785em;" class="mord mathnormal">X</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.8889em; vertical-align: -0.1944em;"></span><span class="mord katex-accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.6944em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">y</span></span><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.1944em;"><span class=""></span></span></span></span></span></span></span></span></span> mapping inputs to outputs. Training adjusts internal parameters until outputs match the correct answers in your data. When we say a model "learned," we mean it found parameter values that generalize well to new, unseen data — not just the training examples.</p></div>
+</section>
+<section class="sec" id="s3" data-sec="3" aria-labelledby="h3">
+<h2 id="h3"><span class="n">3</span><span>The Four Paradigms</span></h2>
+<div class="body"><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Supervised learning</span><span class="sb-item-desc">Learning from labeled examples.</span></div><div class="sb-item-body"><p>You provide <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">y</span><span class="mclose">)</span></span></span></span></span> pairs. The model learns to predict <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">y</span></span></span></span></span> for new <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></span>.</p><p>Examples: spam detection, house price prediction, medical diagnosis.</p></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Unsupervised learning</span><span class="sb-item-desc">Finding structure without labels.</span></div><div class="sb-item-body"><p>Only inputs — no correct answers. The algorithm discovers patterns.</p><p>Examples: customer segmentation, anomaly detection, topic modeling.</p></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Semi-supervised learning</span><span class="sb-item-desc">The pragmatic middle ground.</span></div><div class="sb-item-body"><p>A small labeled set + a large unlabeled set. Labels are expensive to collect.</p></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Reinforcement learning</span><span class="sb-item-desc">Learning through trial, error, and reward.</span></div><div class="sb-item-body"><p>An agent takes actions in an environment, receives reward signals, and learns a policy maximizing cumulative reward.</p><p>Examples: AlphaGo, game-playing AI, robot locomotion.</p></div></div></div>
+</section>
+<aside class="qcheck" data-q="0" aria-label="Quick check"><p class="qc-label">Quick check</p><div class="qbox"></div></aside>
+<section class="sec" id="s4" data-sec="4" aria-labelledby="h4">
+<h2 id="h4"><span class="n">4</span><span>Key Vocabulary</span></h2>
+<div class="body"><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Feature (X)</span><span class="sb-item-desc">An input variable — a column in your dataset.</span></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Label (y)</span><span class="sb-item-desc">The output you're predicting. Also called: target, ground truth.</span></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Sample</span><span class="sb-item-desc">A single data point — one row in your dataset.</span></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Model</span><span class="sb-item-desc">A function <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>≈</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">f(X) \approx y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span style="margin-right: 0.1076em;" class="mord mathnormal">f</span><span class="mopen">(</span><span style="margin-right: 0.0785em;" class="mord mathnormal">X</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">y</span></span></span></span></span> with internal parameters adjusted during training.</span></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Hyperparameter</span><span class="sb-item-desc">A setting you choose before training — not learned from data.</span></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Overfitting</span><span class="sb-item-desc">Great on training data, poor on new data. The model memorized instead of generalizing.</span></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Generalization</span><span class="sb-item-desc">Good performance on unseen data. This is the entire goal of ML.</span></div></div></div>
+</section>
+<aside class="qcheck" data-q="1" aria-label="Quick check"><p class="qc-label">Quick check</p><div class="qbox"></div></aside>
+<section class="sec" id="s5" data-sec="5" aria-labelledby="h5">
+<h2 id="h5"><span class="n">5</span><span>The ML Pipeline</span></h2>
+<div class="body"><p class="sb-prose">Real ML is a cycle:</p><ol class="sb-ol"><li><strong>DEFINE THE PROBLEM</strong> — What are you predicting? What counts as success?</li><li><strong>COLLECT AND CLEAN DATA</strong> — Typically 60–80% of total project time.</li><li><strong>EXPLORATORY DATA ANALYSIS</strong> — Visualize distributions. Find outliers.</li><li><strong>FEATURE ENGINEERING</strong> — Transform raw data into useful features.</li><li><strong>TRAIN AND EVALUATE</strong> — Fit on training data, measure on held-out test set.</li><li><strong>ITERATE</strong> — Improve features, tune hyperparameters, try different algorithms.</li><li><strong>DEPLOY AND MONITOR</strong> — Monitor for data drift.</li></ol></div>
+</section>
+<aside class="qcheck" data-q="6" aria-label="Quick check"><p class="qc-label">Quick check</p><div class="qbox"></div></aside>
+<section class="sec" id="s6" data-sec="6" aria-labelledby="h6">
+<h2 id="h6"><span class="n">6</span><span>When to Use ML</span></h2><p class="sub">and When Not To</p>
+<div class="body"><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Use ML when</span></div><div class="sb-item-body"><ul><li>The task is too complex to define rules manually.</li><li>Rules need to adapt over time.</li><li>You have enough good-quality data.</li></ul></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Don't use ML when</span></div><div class="sb-item-body"><ul><li>A simple rule works reliably. One line of regex is not failure — it's wisdom.</li><li>You have very little data. Models need enough examples to generalize.</li><li>Silent failure is catastrophic. ML fails in unpredictable ways on edge cases.</li></ul></div></div><p class="sb-prose">The most dangerous trap: using ML because it sounds modern, not because it solves the problem better than a simpler alternative.</p></div>
+</section>
+<aside class="qcheck" data-q="7" aria-label="Quick check"><p class="qc-label">Quick check</p><div class="qbox"></div></aside>
+<section class="sec" id="s7" data-sec="7" aria-labelledby="h7">
+<h2 id="h7"><span class="n">7</span><span>Worked Example</span></h2><p class="sub">Framing a Real Problem</p>
+<div class="body worked"><p class="sb-prose">A friend wants to predict apartment rents in their city. Here is how you would turn that wish into a machine learning problem, one decision at a time.</p><div class="sb-item step"><div class="sb-item-header"><span class="sb-item-tag" data-n="1"><span class="sr">Step 1</span></span><span class="sb-item-desc">Name the task. Predict the monthly rent of an apartment. The answer is a number, so this is regression (Chapter 2). If the question were "will it rent within a week, yes or no?", it would be classification (Chapter 3).</span></div></div><div class="sb-item step"><div class="sb-item-header"><span class="sb-item-tag" data-n="2"><span class="sr">Step 2</span></span><span class="sb-item-desc">Choose the features. Things you know before the rent is set: size in square metres, number of bedrooms, distance to the city centre, floor.</span></div></div><div class="sb-item step"><div class="sb-item-header"><span class="sb-item-tag" data-n="3"><span class="sr">Step 3</span></span><span class="sb-item-desc">Get labeled experience. Past listings with their actual rents. Each row is one apartment: four feature values and one label.</span></div></div><div class="sb-item step"><div class="sb-item-header"><span class="sb-item-tag" data-n="4"><span class="sr">Step 4</span></span><span class="sb-item-desc">Hold some data back. Keep about 20% of the listings aside as a test set and never train on them. That is the only honest way to know how the model will do on apartments it has never seen (Chapter 4).</span></div></div><div class="sb-item step"><div class="sb-item-header"><span class="sb-item-tag" data-n="5"><span class="sr">Step 5</span></span><span class="sb-item-desc">Pick a baseline. Before any model, predict the average rent for every apartment. If the average is off by 300 a month on the test set, any model you build must beat 300 to be worth using.</span></div></div><div class="sb-item step last"><div class="sb-item-header"><span class="sb-item-tag" data-n="6"><span class="sr">Step 6</span></span><span class="sb-item-desc">Train, measure, improve. Fit a model on the training rows, measure its error on the test rows, and compare it with the baseline.</span></div></div><p class="sb-prose">Notice that most of the work happened before any algorithm appeared. Framing the task, choosing features and setting up an honest test decide whether a project succeeds far more often than the choice of model.</p></div>
+</section>
+<section class="sec" id="s8" data-sec="8" aria-labelledby="h8">
+<h2 id="h8"><span class="n">8</span><span>How It Connects</span></h2><p class="sub">Your Map of This Handbook</p>
+<div class="body"><p class="sb-prose">Everything that follows plugs into the pipeline you just met:</p><ol class="sb-ol"><li><strong>Linear and logistic regression (Chapters 2 and 3)</strong> — the two simplest models: one predicts numbers, the other predicts classes. They introduce loss functions and gradient descent, which almost every later model reuses.</li><li><strong>Model evaluation (Chapter 4)</strong> — how to measure honestly, so you can trust any number you report.</li><li><strong>Overfitting (Chapter 5)</strong> — why a model that is perfect on training data can fail on new data, and how to control it.</li><li><strong>Decision trees, distances, KNN and clustering (Chapters 6 to 9)</strong> — models that reason with yes/no questions or with similarity between points.</li><li><strong>Naive Bayes and SVM (Chapters 10 and 11)</strong> — classifiers built on probability and on geometry.</li><li><strong>Ensembles (Chapter 12)</strong> — combining many models into one stronger one.</li></ol><p class="sb-prose">When a later chapter says "the loss" or "the test set", it means exactly what you learned here.</p></div>
+</section>
+<section class="part" id="code" aria-labelledby="hcode">
+<p class="part-kicker">Practise · about 10 min</p>
+<h2 id="hcode">Name the Learning Paradigm</h2>
+<p class="part-intro">Write <code>paradigm()</code>: given how much of the data is labeled and whether an agent learns from rewards, return supervised, unsupervised, semi_supervised or reinforcement. Fill in the part marked TODO, press Run to see what it prints, then Check to test it.</p>
+<div class="code">
+  <div class="code-head"><span class="file">exercise.py</span><span>Python runs in your browser</span></div>
+  <label class="sr" for="editor">Your Python code</label>
+  <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
+  <div class="code-actions"><button class="btn primary" type="button" data-run="run">▶ Run</button><button class="btn" type="button" data-run="check">✓ Check</button><span class="spacer"></span><button class="btn quiet" type="button" data-run="solution">Solution</button><button class="btn quiet" type="button" data-run="reset">Reset</button></div>
+  <div class="out" id="out" aria-live="polite">Press Run to see the output, or Check to test your code.</div>
+</div>
+</section>
+<section class="part" id="recap" aria-labelledby="hrecap">
+<p class="part-kicker">Recap</p>
+<h2 id="hrecap">Key ideas</h2>
+<ul class="points"><li><b>Supervised Learning</b><span>Learn from labeled <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">y</span><span class="mclose">)</span></span></span></span></span> pairs. Predict outputs for new inputs.<br>Used for spam detection, price prediction, classification.</span></li><li><b>Unsupervised Learning</b><span>No labels — find hidden structure in raw data.<br>Used for clustering, anomaly detection, compression.</span></li><li><b>Key Vocabulary</b><span>Feature <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0785em;" class="mord mathnormal">X</span></span></span></span></span> = input column. Label <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">y</span></span></span></span></span> = output.<br>Model = learned function <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(X)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span style="margin-right: 0.1076em;" class="mord mathnormal">f</span><span class="mopen">(</span><span style="margin-right: 0.0785em;" class="mord mathnormal">X</span><span class="mclose">)</span></span></span></span></span>.<br>Hyperparameter = setting chosen before training.</span></li><li><b>The ML Pipeline</b><span>Define → Collect &amp; Clean → EDA → Feature Engineering<br>→ Train → Evaluate → Iterate → Deploy &amp; Monitor.<br>Data cleaning: typically 60–80% of total project time.</span></li><li><b>When NOT to Use ML</b><span>If a simple rule works reliably, use it.<br>ML adds complexity, opacity, and maintenance burden.<br>Only use it when the problem genuinely requires it.</span></li><li><b>Overfitting vs Generalization</b><span>Overfitting: great on training data, poor on new data.<br>Generalization: good performance on unseen data.<br>This is the central challenge of applied ML.</span></li></ul>
+<div class="caution"><b>Watch out</b><p>ML models are only as good as the data they train on. A biased dataset produces a biased model — the algorithm faithfully learns whatever patterns exist in the data, including unfair ones. No algorithmic sophistication compensates for a poorly defined problem or bad data.</p></div>
+</section>
+<section class="part" id="review" aria-labelledby="hreview">
+<p class="part-kicker">Review · about 5 min</p>
+<h2 id="hreview">Review quiz</h2>
+<p class="part-intro">4 questions, including a mix of ideas from the chapter. Each answer is explained. Score 80% or more to mark the chapter done.</p>
+<div class="quiz" id="quiz"></div>
+</section>
+<nav class="next" aria-label="Other chapters">
+<div class="next-row"><span></span><a class="r" href="linear-regression.html"><span class="dir">Next →</span><span class="t">Linear Regression</span><span class="m">About 20 min</span></a></div>
+</nav>
+</main>
+<script>window.CHAPTER={"id":"what-is-ml","build":"20261215041744","store":"mlHandbook.v3","sections":["The Intuition","What Does 'Learning' Actually Mean?","The Four Paradigms","Key Vocabulary","The ML Pipeline","When to Use ML","Worked Example","How It Connects"],"harness":"\n_results = []\ndef check(name, fn):\n    err = \"\"\n    try:\n        ok = bool(fn())\n    except Exception as e:\n        ok = False\n        err = str(e)\n    _results.append(ok)\n    print(\"__T__\" + (\"1\" if ok else \"0\") + \"|\" + name + (\"\" if not err else \" [error: \" + err + \"]\"))\n","questions":[{"q":"What is the key difference between supervised and unsupervised learning?","opts":["Supervised uses more data","Supervised learns from labeled (input, output) pairs; unsupervised finds structure in unlabeled data","Supervised is for regression only","They're the same — 'supervised' refers to the programmer"],"ans":1,"exp":"Supervised learning requires labeled examples. Unsupervised learning receives only inputs and discovers patterns without predefined correct answers."},{"q":"What is a 'label' (target) in ML terminology?","opts":["A tag identifying which model made the prediction","The correct output value paired with an input during training","A category marker attached to a feature column","The name given to a model's internal parameter"],"ans":1,"exp":"A label (target, ground truth) is the correct output paired with each input. The model trains on (features, label) pairs and predicts labels for unseen inputs."},{"q":"Grouping millions of news articles by topic with no tags. Which paradigm?","opts":["Supervised learning","Reinforcement learning","Unsupervised learning","Semi-supervised learning"],"ans":2,"exp":"With no labels, this is unsupervised learning. Clustering algorithms group similar articles based on word patterns, discovering topic structure automatically."},{"q":"A spam filter learns from thousands of labeled emails. This is:","opts":["Unsupervised learning","Reinforcement learning","Semi-supervised learning","Supervised learning"],"ans":3,"exp":"The model learns from labeled (email, spam/ham) pairs — that's supervised learning."},{"q":"An AI learns chess by receiving +1 for winning, -1 for losing. This is:","opts":["Supervised learning","Unsupervised learning","Reinforcement learning","Semi-supervised learning"],"ans":2,"exp":"Reinforcement learning: an agent takes actions, receives reward signals, and learns a policy maximizing cumulative reward."},{"q":"What is overfitting?","opts":["Training for too many iterations","Performing well on training data but poorly on new, unseen data","Using too many features","Setting the learning rate too high"],"ans":1,"exp":"Overfitting occurs when a model memorizes training data — including noise — instead of learning the underlying pattern."},{"q":"Which pipeline step typically consumes 60–80% of project time?","opts":["Model training","Deployment and monitoring","Data collection and cleaning","Hyperparameter tuning"],"ans":2,"exp":"Data collection, cleaning, and preparation is the most time-consuming step. The model can only learn from the signal that exists in the data."},{"q":"Which is a good reason NOT to use ML?","opts":["The task involves recognizing complex patterns in images","A simple rule-based filter handles the problem reliably","You have millions of labeled examples","The relationship is too complex to define manually"],"ans":1,"exp":"If a simple rule works reliably, don't use ML. ML adds complexity, opacity, and maintenance burden."}],"review":[{"q":"Grouping millions of news articles by topic with no tags. Which paradigm?","opts":["Supervised learning","Reinforcement learning","Unsupervised learning","Semi-supervised learning"],"ans":2,"exp":"With no labels, this is unsupervised learning. Clustering algorithms group similar articles based on word patterns, discovering topic structure automatically.","from":null},{"q":"A spam filter learns from thousands of labeled emails. This is:","opts":["Unsupervised learning","Reinforcement learning","Semi-supervised learning","Supervised learning"],"ans":3,"exp":"The model learns from labeled (email, spam/ham) pairs — that's supervised learning.","from":null},{"q":"An AI learns chess by receiving +1 for winning, -1 for losing. This is:","opts":["Supervised learning","Unsupervised learning","Reinforcement learning","Semi-supervised learning"],"ans":2,"exp":"Reinforcement learning: an agent takes actions, receives reward signals, and learns a policy maximizing cumulative reward.","from":null},{"q":"What is overfitting?","opts":["Training for too many iterations","Performing well on training data but poorly on new, unseen data","Using too many features","Setting the learning rate too high"],"ans":1,"exp":"Overfitting occurs when a model memorizes training data — including noise — instead of learning the underlying pattern.","from":null}],"code":{"template":"def paradigm(labeled_fraction, has_rewards):\n    \"\"\"labeled_fraction: share of examples that come with the correct answer (0 to 1).\n    has_rewards: True when an agent learns from reward signals.\"\"\"\n    # TODO: return \"reinforcement\", \"supervised\", \"unsupervised\" or \"semi_supervised\"\n    return \"unknown\"\n\ntasks = [\n    (\"Spam filter, 50,000 labeled emails\", 1.0, False),\n    (\"Group customers by purchase history\", 0.0, False),\n    (\"Robot learns to walk from rewards\", 0.0, True),\n    (\"X-rays: 300 labeled, 20,000 unlabeled\", 0.015, False),\n    (\"Predict house prices from past sales\", 1.0, False),\n    (\"Flag unusual server logs, no labels\", 0.0, False),\n]\nfor name, frac, rewards in tasks:\n    print(f\"{name:40s} -> {paradigm(frac, rewards)}\")\n","solution":"def paradigm(labeled_fraction, has_rewards):\n    \"\"\"labeled_fraction: share of examples that come with the correct answer (0 to 1).\n    has_rewards: True when an agent learns from reward signals.\"\"\"\n    if has_rewards:\n        return \"reinforcement\"\n    if labeled_fraction == 1:\n        return \"supervised\"\n    if labeled_fraction == 0:\n        return \"unsupervised\"\n    return \"semi_supervised\"\n\ntasks = [\n    (\"Spam filter, 50,000 labeled emails\", 1.0, False),\n    (\"Group customers by purchase history\", 0.0, False),\n    (\"Robot learns to walk from rewards\", 0.0, True),\n    (\"X-rays: 300 labeled, 20,000 unlabeled\", 0.015, False),\n    (\"Predict house prices from past sales\", 1.0, False),\n    (\"Flag unusual server logs, no labels\", 0.0, False),\n]\nfor name, frac, rewards in tasks:\n    print(f\"{name:40s} -> {paradigm(frac, rewards)}\")\n","tests":"check(\"Fully labeled data is supervised\", lambda: paradigm(1, False) == \"supervised\")\ncheck(\"No labels is unsupervised\", lambda: paradigm(0, False) == \"unsupervised\")\ncheck(\"A few labels is semi_supervised\", lambda: paradigm(0.2, False) == \"semi_supervised\")\ncheck(\"Learning from rewards is reinforcement\", lambda: paradigm(0, True) == \"reinforcement\")\ncheck(\"Rewards win even when labels exist\", lambda: paradigm(1, True) == \"reinforcement\")\n"}};</script>
+<script>(function(){
+'use strict';
+const D=window.CHAPTER,STORE=D.store||'mlHandbook.v3';
+let store={};try{store=JSON.parse(localStorage.getItem(STORE))||{};}catch(e){}
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(store));}catch(e){}};
+const mine=store[D.id]||(store[D.id]={});
+mine.last=Date.now();store.lastId=D.id;save();
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduced=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── Top bar: reading progress and title, one cheap update per frame ──
+const bar=$('.bar'),fill=$('.bar-progress'),h1=$('h1');
+let ticking=false;
+function onScroll(){
+  if(ticking) return;ticking=true;
+  requestAnimationFrame(()=>{
+    ticking=false;
+    const y=window.scrollY,max=document.documentElement.scrollHeight-innerHeight;
+    fill.style.transform=`scaleX(${max>0?Math.min(1,y/max):0})`;
+    bar.classList.toggle('scrolled',y>4);
+    bar.classList.toggle('titled',h1.getBoundingClientRect().bottom<0);
+  });
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll,{passive:true});onScroll();
+
+// ── One multiple-choice question, used by the quick checks and the review quiz ──
+function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+let qid=0;
+function question(box,q,opts){
+  const id='q'+(++qid),ord=shuffle(q.opts.length);
+  box.innerHTML=`${opts.top||''}${q.from?`<p class="q-from">${esc(q.from)}</p>`:''}<p class="q-text" id="${id}">${q.q}</p>
+    <div class="opts" role="group" aria-labelledby="${id}">${ord.map((oi,k)=>`<button type="button" class="opt" data-oi="${oi}"><span class="k">${'ABCD'[k]}</span><span>${q.opts[oi]}</span></button>`).join('')}</div>
+    <div class="q-after" aria-live="polite"></div>`;
+  box.querySelector('.opts').addEventListener('click',e=>{
+    const o=e.target.closest('.opt');if(!o||o.disabled) return;
+    const oi=+o.dataset.oi,ok=oi===q.ans;
+    box.querySelectorAll('.opt').forEach(b=>{const v=+b.dataset.oi;b.disabled=true;b.classList.add(v===q.ans?'right':v===oi?'wrong':'dim');});
+    box.querySelector('.q-after').innerHTML=`<p class="why"><b>${ok?'Right.':'Not quite.'}</b> ${q.exp}</p>${opts.next?`<div class="q-next"><button class="btn primary" type="button" data-act="next">${opts.next}</button></div>`:''}`;
+    opts.onAnswer&&opts.onAnswer(ok);
+  });
+  if(opts.focus) box.querySelector('.q-text').scrollIntoView?.({block:'nearest',behavior:reduced?'auto':'smooth'});
+}
+
+// ── Quick checks after the main sections ──
+mine.checks=mine.checks||{};
+document.querySelectorAll('.qcheck').forEach(el=>{
+  const i=+el.dataset.q,q=D.questions[i],box=el.querySelector('.qbox');
+  const prior=mine.checks[i];
+  question(box,q,{top:prior!==undefined?`<p class="q-prior">${prior?'You got this one before. Still sure?':'You missed this one last time. Try it again.'}</p>`:'',onAnswer:ok=>{mine.checks[i]=ok;save();}});
+});
+
+// ── Review quiz at the end, one question at a time ──
+const qz=$('#quiz'),R=D.review;
+let marks=[],at=0;
+function dots(){return `<span class="dots" aria-hidden="true">${R.map((_,i)=>`<i class="${marks[i]===true?'ok':marks[i]===false?'no':i===at?'cur':''}"></i>`).join('')}</span>`;}
+function drawR(focus){
+  if(at>=R.length){
+    const right=marks.filter(Boolean).length,pct=Math.round(100*right/R.length);
+    const first=mine.bestPct===undefined||mine.bestPct<80;
+    if(mine.bestPct===undefined||pct>mine.bestPct){mine.bestPct=pct;mine.best=right;save();}
+    const pass=pct>=80;
+    const msg=pct===100?'Every one right.':pass?'That clears the 80% mark.':'Under 80% this time. The explanations above point to what to reread.';
+    const nxt=$('.next a.r');
+    qz.innerHTML=`<div class="result" role="status" tabindex="-1"><p class="big">${right} of ${R.length}</p><p>${msg}${pass&&first?' This chapter is marked done on the contents page.':''}</p><div class="result-actions"><button class="btn" type="button" data-act="again">Try again</button>${pass&&nxt?`<a class="btn primary" href="${nxt.getAttribute('href')}">Next chapter →</a>`:''}</div></div>`;
+    if(focus) $('.result',qz).focus?.();
+    return;
+  }
+  question(qz,R[at],{top:`<div class="q-top"><span>Question ${at+1} of ${R.length}</span>${dots()}</div>`,next:at===R.length-1?'See your score':'Next question',focus,
+    onAnswer:ok=>{marks[at]=ok;const d=qz.querySelector('.dots');if(d)d.outerHTML=dots();}});
+}
+qz.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');if(!a) return;
+  if(a.dataset.act==='next'){at++;drawR(true);}
+  if(a.dataset.act==='again'){marks=[];at=0;drawR(true);}
+});
+drawR(false);
+
+// ── Worked example: one step at a time, with a way to see them all ──
+document.querySelectorAll('.body.worked').forEach(body=>{
+  const kids=[...body.children],first=kids.findIndex(k=>k.classList.contains('step'));
+  if(first<0) return;
+  const chunks=[];let cur=null;
+  kids.slice(first+1).forEach(k=>{if(k.classList.contains('step')||!cur){cur=[];chunks.push(cur);}cur.push(k);});
+  if(!chunks.length) return;
+  const total=chunks.length+1;let shown=1;
+  chunks.forEach(c=>c.forEach(k=>k.hidden=true));
+  const ctl=document.createElement('div');ctl.className='step-ctl';
+  const nextB=document.createElement('button'),allB=document.createElement('button');
+  nextB.type=allB.type='button';nextB.className='btn primary';allB.className='btn quiet';allB.textContent='Show all steps';
+  ctl.append(nextB,allB);chunks[0][0].before(ctl);
+  const label=()=>{nextB.textContent=`Show step ${shown+1} of ${total}`;};label();
+  const showChunk=c=>{c.forEach(k=>k.hidden=false);};
+  const finish=()=>ctl.remove();
+  nextB.addEventListener('click',()=>{
+    const c=chunks[shown-1];showChunk(c);shown++;
+    if(shown>=total){finish();} else {c[c.length-1].after(ctl);label();}
+    c[0].scrollIntoView?.({block:'nearest',behavior:reduced?'auto':'smooth'});
+  });
+  allB.addEventListener('click',()=>{chunks.forEach(showChunk);finish();});
+});
+
+// ── Where the reader is: current section, and whether they reached the recap ──
+const secs=[...document.querySelectorAll('.sec')];
+if('IntersectionObserver' in window){
+  let saveT=0;
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){const n=+e.target.dataset.sec;if(n&&n!==mine.at){mine.at=n;clearTimeout(saveT);saveT=setTimeout(save,400);}}});
+  },{rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(s=>io.observe(s));
+  const recap=$('#recap');
+  if(recap){const ro=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){ro.disconnect();if(!mine.read){mine.read=true;save();}}});ro.observe(recap);}
+}
+// Offer a way back to the last section read, unless the link already points somewhere.
+(function(){
+  const n=mine.at,el=$('#resume-here');
+  if(!el||location.hash||!n||n<2||n>D.sections.length) return;
+  el.innerHTML=`<a href="#s${n}">Pick up where you left off: <b>${esc(D.sections[n-1])}</b> →</a>`;el.hidden=false;
+})();
+
+// ── Python exercise: Skulpt loads only when it is needed ──
+const CD=D.code,ta=$('#editor'),out=$('#out');
+if(CD&&ta){
+  ta.value=mine.code||CD.template;
+  const grow=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';};
+  grow();
+  ta.addEventListener('input',()=>{grow();if(ta.value===CD.template)delete mine.code;else mine.code=ta.value;save();});
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Tab'&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey){e.preventDefault();document.execCommand?document.execCommand('insertText',false,'    '):ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end');}
+    if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();run(false);}
+  });
+  let sk=null,busy=false;
+  const SK='https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/';
+  const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s);});
+  const loadSk=()=>sk||(sk=script(SK+'skulpt.min.js').then(()=>script(SK+'skulpt-stdlib.js')).catch(e=>{sk=null;throw e;}));
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();setTimeout(()=>loadSk().catch(()=>{}),300);}},{rootMargin:'600px'});io.observe(ta);}
+  const btns=[...document.querySelectorAll('[data-run]')];
+  const setBusy=v=>{busy=v;btns.forEach(b=>b.disabled=v);};
+  function py(code,onOut){
+    setBusy(true);
+    if(!window.Sk) out.textContent='Loading Python (first run only)…';
+    return loadSk().catch(()=>{throw new Error('Python could not load. Check your connection and try again.');}).then(()=>{
+      Sk.configure({output:onOut,execLimit:10000,yieldLimit:50,read:f=>{if(Sk.builtinFiles&&Sk.builtinFiles.files[f])return Sk.builtinFiles.files[f];throw new Error("File not found: '"+f+"'");}});
+      return Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true));
+    }).finally(()=>setBusy(false));
+  }
+  const perr=e=>/TimeLimitError/.test(String(e))?'Your code ran for more than 10 seconds and was stopped. Look for a loop that never ends.':String(e);
+  function run(check){
+    if(busy) return;
+    out.className='out';out.textContent=check?'Checking…':'Running…';
+    let txt='';
+    const code=check?ta.value+'\n'+D.harness+'\n'+CD.tests:ta.value;
+    py(code,t=>{txt+=t;if(!check)out.textContent=txt;}).then(()=>{
+      if(!check){if(!txt)out.textContent='(No output. Add a print() to see results.)';return;}
+      const res=txt.split('\n').filter(l=>l.startsWith('__T__')).map(l=>({ok:l[5]==='1',name:l.slice(7)}));
+      const pass=res.filter(r=>r.ok).length,all=res.length>0&&pass===res.length;
+      out.className='out'+(all?' ok':'');
+      out.innerHTML=`<ul>${res.map(r=>`<li class="${r.ok?'pass':'fail'}">${esc(r.name)}</li>`).join('')}</ul><p class="sum">${all?'All checks passed. Nice work.':`${pass} of ${res.length} checks passed. Fix the ones marked ✗ and check again.`}</p>`;
+      if(all){mine.passed=true;save();}
+    }).catch(e=>{out.className='out err';out.textContent=(txt&&!check?txt+'\n\n':'')+perr(e);});
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-run]');if(!b) return;
+    const a=b.dataset.run;
+    if(a==='run') run(false);
+    else if(a==='check') run(true);
+    else if(a==='solution'){
+      if(ta.value!==CD.template&&ta.value!==CD.solution&&!confirm('Replace your code with the solution? Reset brings back the starter.')) return;
+      ta.value=CD.solution;mine.code=CD.solution;save();grow();out.className='out';out.textContent='Solution loaded. Press Run to see it work.';
+    } else if(a==='reset'){ta.value=CD.template;delete mine.code;save();grow();out.className='out';out.textContent='Press Run to see the output, or Check to test your code.';}
+  });
+}
+
+// ── Fresh copy: reload once if this page is older than the published one ──
+(function(){
+  const B=D.build;if(!B||!window.fetch) return;
+  const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
+    if(!v||!v.build||v.build===B) return;
+    let t=null;try{t=sessionStorage.getItem('mlHandbook.reload');}catch(e){}
+    if(t===v.build) return;try{sessionStorage.setItem('mlHandbook.reload',v.build);}catch(e){}
+    location.replace(location.pathname+'?v='+encodeURIComponent(v.build)+location.hash);
+  }).catch(()=>{});
+  check();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
+})();
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" style="--accent-base:#3A6B4A">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clustering · The Machine Learning Handbook</title>
+<meta name="description" content="An unsupervised approach to discovering natural groupings in unlabeled data.">
+<meta name="theme-color" content="#FBF9F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+<style>/* The ML Handbook, reading-first design */
+:root{
+  --paper:#FBF9F5;--card:#FFFFFF;--ink:#1F1D1A;--ink2:#4E4943;--ink3:#8B857C;--rule:#E8E3DA;--wash:#F3F0EA;
+  --accent:var(--accent-base,#1A5C3D);--accent-ink:#FFFFFF;--tint:color-mix(in srgb,var(--accent) 7%,var(--paper));
+  --c0:#2F6DB0;--c1:#C2462F;--c2:#2E8B57;--c3:#8A5CC2;--good:#1E7A4C;--good-bg:#E8F4EC;--bad:#B4462F;--bad-bg:#FBECE7;--warn:#9A6A12;--warn-bg:#FBF3E2;
+  --serif:ui-serif,"New York","Iowan Old Style","Charter","Georgia",serif;
+  --sans:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --col:38rem;--pad:22px;--bar:52px;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#141311;--card:#1C1B18;--ink:#ECE8E1;--ink2:#BDB6AC;--ink3:#8A847B;--rule:#2D2A26;--wash:#1F1D1A;
+    --accent:color-mix(in srgb,var(--accent-base,#1A5C3D) 55%,#E8F2EC);--accent-ink:#10140F;
+    --c0:#7DB2EA;--c1:#F08A72;--c2:#7FD1A2;--c3:#C4A3F0;--good:#7FD1A2;--good-bg:#17291F;--bad:#F0A08C;--bad-bg:#2E1A15;--warn:#E6C27A;--warn-bg:#2A2216;}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--bar) + 16px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:18.5px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:var(--col);margin:0 auto;padding:0 var(--pad)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Top bar */
+.bar{position:sticky;top:0;z-index:20;height:var(--bar);background:color-mix(in srgb,var(--paper) 88%,transparent);
+  -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+.bar.scrolled{border-bottom-color:var(--rule)}
+.bar-in{max-width:calc(var(--col) + 2*var(--pad));margin:0 auto;height:100%;display:flex;align-items:center;gap:10px;padding:0 calc(var(--pad) - 8px)}
+.bar-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 10px;border-radius:10px;text-decoration:none;
+  font-family:var(--sans);font-size:15px;font-weight:600;color:var(--ink);flex-shrink:0}
+.bar-btn svg{width:18px;height:18px}
+.bar-btn:active{background:var(--wash)}
+.bar-title{flex:1;min-width:0;font-family:var(--sans);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;text-align:center}
+.bar.titled .bar-title{opacity:1;transform:none}
+.bar-count{font-family:var(--sans);font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;padding:0 8px;flex-shrink:0;min-width:56px;text-align:right}
+.bar-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+
+/* Chapter header */
+.head{padding:34px 0 8px}
+.eyebrow{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--accent);margin:0 0 14px}
+h1{font-family:var(--sans);font-size:36px;line-height:1.08;letter-spacing:-.025em;font-weight:750;margin:0 0 16px}
+.lede{font-size:20px;line-height:1.55;color:var(--ink2);margin:0 0 18px}
+.meta{font-family:var(--sans);font-size:14px;color:var(--ink3);margin:0}
+.toc{margin:30px 0 8px;border-top:1px solid var(--rule)}
+.toc a{display:flex;gap:14px;align-items:baseline;padding:12px 2px;border-bottom:1px solid var(--rule);text-decoration:none;font-family:var(--sans);font-size:16px;color:var(--ink)}
+.toc a:active{background:var(--wash)}
+.toc .n{font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;width:22px;flex-shrink:0}
+.toc .tag{margin-left:auto;font-size:12px;color:var(--ink3)}
+
+/* Reading */
+.sec{padding-top:44px}
+h2{font-family:var(--sans);font-size:25px;line-height:1.2;letter-spacing:-.018em;font-weight:720;margin:0 0 6px;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-size:15px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;min-width:22px}
+.sub{font-family:var(--sans);font-size:15px;color:var(--ink3);margin:0 0 18px 34px}
+.sec>.body{margin-top:18px}
+.body p,.sb-prose{margin:0 0 1em}
+.body ul,.body ol{margin:0 0 1.1em;padding-left:1.3em}
+.body li{margin:.35em 0;padding-left:.2em}
+.body ul>li::marker{color:var(--accent)}
+.body ol>li::marker{color:var(--accent);font-family:var(--sans);font-size:.85em;font-weight:600}
+.body strong{font-weight:650}
+.math-block{margin:1.1em 0 1.3em;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding:4px 0;text-align:center}
+.math-block .katex-display{margin:0}
+.katex{font-size:1.04em}
+.body .katex-display>.katex{max-width:100%}
+
+/* Labelled notes in the text */
+.sb-item{margin:1.4em 0;padding:16px 18px;border-radius:14px;background:var(--tint)}
+.sb-item-header{display:block}
+.sb-item-tag{display:block;font-family:var(--sans);font-size:14px;font-weight:700;color:var(--accent);margin-bottom:4px;letter-spacing:.005em}
+.sb-item-desc{display:inline}
+.sb-item-body{margin-top:8px}
+.sb-item-body p:last-child,.sb-item-body ul:last-child,.sb-item-body ol:last-child{margin-bottom:0}
+.sb-item+.math-block{margin-top:-.6em}
+/* Worked-example steps read as a numbered path */
+.sb-item.step{background:none;border-radius:0;padding:0 0 0 44px;margin:0;position:relative;padding-bottom:22px}
+.sb-item.step::before{content:"";position:absolute;left:14px;top:30px;bottom:0;width:2px;background:var(--rule)}
+.sb-item.step.last::before{display:none}
+.sb-item.step .sb-item-tag{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  font-size:0;margin:0;display:flex;align-items:center;justify-content:center}
+.sb-item.step .sb-item-tag::after{content:attr(data-n);font-size:14px;font-weight:700}
+.sb-item.step .sb-item-header{padding-top:2px}
+.sb-code,pre{font-family:var(--mono);font-size:14px;line-height:1.55;background:var(--wash);border-radius:12px;padding:14px 16px;overflow-x:auto;white-space:pre;margin:1em 0}
+
+/* Figures: interactive pictures */
+.figure{margin:30px calc(-1*var(--pad)) 6px;padding:18px var(--pad) 16px;background:var(--card);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.fig-label{font-family:var(--sans);font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.02em;margin:0 0 4px}
+.fig-title{font-family:var(--sans);font-size:19px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
+.fig-cap{font-family:var(--sans);font-size:15px;line-height:1.5;color:var(--ink2);margin:0 0 14px}
+.fig canvas,.figure canvas{display:block;width:100%;border-radius:12px;background:var(--paper);touch-action:manipulation;cursor:crosshair}
+.seg{display:flex;gap:6px;margin:14px 0 10px;font-family:var(--sans)}
+.seg-label{font-size:14px;color:var(--ink2);align-self:center;margin-right:4px;font-weight:600}
+.seg button{flex:1;min-width:0;height:44px;border-radius:11px;border:1px solid var(--rule);background:var(--paper);font-size:16px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.readout{font-family:var(--sans);font-size:15px;color:var(--ink2);min-height:1.5em;margin:0}
+.readout b{color:var(--ink)}
+.switch{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:15px;color:var(--ink2);margin-top:10px;cursor:pointer;min-height:40px}
+.switch input{width:20px;height:20px;accent-color:var(--accent)}
+
+/* Part headings for practice parts */
+.part{padding-top:56px}
+.part-kicker{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--accent);margin:0 0 6px}
+.part h2{display:block}
+.part-intro{color:var(--ink2);margin:8px 0 20px}
+
+/* Code */
+.code{background:var(--card);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--rule);font-family:var(--sans);font-size:13px;color:var(--ink3)}
+.code-head .file{font-family:var(--mono)}
+.code textarea{display:block;width:100%;min-height:220px;border:0;margin:0;padding:14px 16px;background:transparent;color:var(--ink);resize:none;
+  font-family:var(--mono);font-size:14px;line-height:1.6;white-space:pre;overflow-x:auto;overflow-y:hidden;tab-size:4;outline:none}
+.code-actions{display:flex;gap:8px;padding:12px;border-top:1px solid var(--rule);font-family:var(--sans);flex-wrap:wrap}
+.btn{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);font-family:var(--sans);font-size:16px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.quiet{border-color:transparent;background:none;color:var(--ink2);padding:0 10px;font-weight:600}
+.code-actions .spacer{flex:1}
+.out{font-family:var(--mono);font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;background:var(--wash);padding:14px 16px;min-height:52px;color:var(--ink2);border-top:1px solid var(--rule)}
+.out.err{color:var(--bad);background:var(--bad-bg)}
+.out.ok{background:var(--good-bg)}
+.out ul{list-style:none;margin:0;padding:0;font-family:var(--sans);font-size:15px}
+.out li{padding:3px 0;color:var(--ink)}
+.out li.pass::before{content:"✓  ";color:var(--good);font-weight:700}
+.out li.fail::before{content:"✗  ";color:var(--bad);font-weight:700}
+.out .sum{margin-top:8px;font-family:var(--sans);font-weight:650;color:var(--ink)}
+
+/* Recap */
+.points{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.points li{padding:16px 0;border-bottom:1px solid var(--rule)}
+.points b{display:block;font-family:var(--sans);font-size:16px;margin-bottom:4px}
+.points span{color:var(--ink2);font-size:17px}
+.caution{margin:22px 0 0;padding:16px 18px;border-radius:14px;background:var(--warn-bg)}
+.caution b{display:block;font-family:var(--sans);font-size:14px;color:var(--warn);margin-bottom:4px}
+.caution p{margin:0;font-size:17px}
+
+/* Quiz */
+.quiz{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:20px 18px 18px}
+.q-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--sans);font-size:13px;color:var(--ink3);margin-bottom:12px}
+.dots{display:flex;gap:5px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--rule)}
+.dots i.ok{background:var(--good)}.dots i.no{background:var(--bad)}.dots i.cur{background:var(--ink3)}
+.q-text{font-size:19px;line-height:1.5;margin:0 0 16px;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:13px 14px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;font-family:var(--sans);font-size:16px;line-height:1.4}
+.opt .k{flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink3);margin-top:-1px}
+.opt:disabled{cursor:default;opacity:1;color:var(--ink)}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.right .k{background:var(--good);border-color:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.why{margin:14px 0 0;font-family:var(--sans);font-size:15.5px;line-height:1.55;color:var(--ink2)}
+.why b{color:var(--ink)}
+.q-next{margin-top:16px;display:flex;justify-content:flex-end}
+.result{text-align:center;padding:10px 4px 4px}
+.result .big{font-family:var(--sans);font-size:44px;font-weight:750;letter-spacing:-.03em;margin:0}
+.result p{font-family:var(--sans);color:var(--ink2);margin:6px 0 18px}
+
+/* End of chapter */
+.next{margin:64px 0 0;padding:28px 0 56px;border-top:1px solid var(--rule);font-family:var(--sans)}
+.next-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.next a,.next .soon{display:block;padding:14px 16px;border-radius:14px;border:1px solid var(--rule);text-decoration:none;background:var(--card);min-height:72px}
+.next .dir{display:block;font-size:13px;color:var(--ink3);margin-bottom:2px}
+.next .t{font-weight:650;font-size:16px}
+.next .r{text-align:right}
+.next .soon{opacity:.55}
+.note{font-family:var(--sans);font-size:14px;color:var(--ink3);margin:14px 0 0;text-align:center}
+
+/* Contents page */
+.home-head{padding:40px 0 10px}
+.home-head h1{font-size:40px}
+.home-head .lede{font-size:19px}
+.resume{display:flex;align-items:center;gap:14px;margin:22px 0 6px;padding:16px 18px;border-radius:16px;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-family:var(--sans)}
+.resume .l{font-size:13px;opacity:.8}
+.resume .t{font-size:18px;font-weight:700}
+.resume .go{margin-left:auto;font-size:22px}
+.group{margin-top:34px}
+.group h2{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);margin:0 0 4px}
+.chap{display:flex;gap:16px;align-items:flex-start;padding:15px 2px;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.chap:active{background:var(--wash)}
+.chap .num{font-family:var(--sans);font-size:15px;font-weight:700;color:var(--c,var(--accent));font-variant-numeric:tabular-nums;width:24px;flex-shrink:0;padding-top:2px}
+.chap .tt{display:block;font-family:var(--sans);font-size:18px;font-weight:650;letter-spacing:-.01em}
+.chap .dd{display:block;font-size:16px;color:var(--ink2);line-height:1.45;margin-top:3px}
+.chap .st{margin-left:auto;font-family:var(--sans);font-size:13px;color:var(--ink3);flex-shrink:0;padding-top:3px;white-space:nowrap}
+.chap.off{pointer-events:none}
+.chap.off .tt,.chap.off .dd{opacity:.5}
+.banner{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--wash);font-family:var(--sans);font-size:14px;color:var(--ink2)}
+.foot{padding:44px 0 60px;font-family:var(--sans);font-size:14px;color:var(--ink3)}
+
+
+/* Chapter header: outcomes, prerequisites, contents */
+.hd-label{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--ink3);margin:0 0 8px;text-transform:uppercase}
+.outcomes,.builds{margin:24px 0 0}
+.outcomes ul{margin:0;padding:0;list-style:none}
+.outcomes li{position:relative;padding:0 0 0 30px;margin:0 0 9px;font-size:17px;line-height:1.5}
+.outcomes li::before{content:"";position:absolute;left:2px;top:.35em;width:16px;height:16px;border-radius:50%;border:2px solid var(--accent)}
+.builds ul{margin:0;padding:0;list-style:none;border-left:3px solid var(--rule);padding-left:14px}
+.builds li{margin:0 0 12px;font-size:16px;line-height:1.5;color:var(--ink2)}
+.builds li a{display:block;font-family:var(--sans);font-size:15px;color:var(--accent);text-decoration:none;margin-bottom:1px}
+.builds li a:hover b{text-decoration:underline}
+.builds .none{margin:0;font-family:var(--sans);font-size:15px;color:var(--ink2)}
+.toc-wrap{margin:26px 0 0}
+.toc-wrap summary{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--ink3);cursor:pointer;padding:6px 0;list-style:none;display:flex;align-items:center;gap:8px}
+.toc-wrap summary::-webkit-details-marker{display:none}
+.toc-wrap summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.toc-wrap:not([open]) summary::after{transform:rotate(-45deg)}
+.toc-wrap .toc{margin-top:8px}
+.toc .tt{flex:1;min-width:0}
+.toc .tag{flex-shrink:0;white-space:nowrap}
+.resume-here{margin:16px 0 0}
+.resume-here a{display:block;padding:13px 16px;border-radius:12px;background:var(--tint);font-family:var(--sans);font-size:15px;text-decoration:none;color:var(--ink)}
+
+/* Sliders and buttons inside figures */
+.ctl{display:grid;grid-template-columns:92px 1fr 48px;align-items:center;gap:10px;margin:10px 0 0;font-family:var(--sans);font-size:14px;color:var(--ink2);font-weight:600}
+.ctl input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--accent);touch-action:pan-y}
+.ctl output{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);font-weight:700}
+.fig-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 10px}
+.figure .readout{margin-top:10px;line-height:1.55}
+.key{display:inline-block;width:12px;height:3px;border-radius:2px;margin:0 7px 4px 0;vertical-align:middle}
+.key.k0{background:var(--c0)}.key.k1{background:var(--c1)}
+
+/* Quick checks between sections */
+.qcheck{margin:30px 0 4px;padding:18px 18px 16px;border-radius:16px;border:1px solid var(--rule);background:var(--card)}
+.qc-label{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--accent);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.qc-label::before{content:"?";width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.qcheck .q-text{font-size:18px}
+.q-prior,.q-from{font-family:var(--sans);font-size:13px;color:var(--ink3);margin:0 0 6px}
+.q-from{color:var(--warn);font-weight:650}
+
+/* Worked example: step-by-step reveal */
+.step-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 22px 44px}
+.result-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.result-actions a.btn{text-decoration:none}
+
+/* Next / previous */
+.next .m{display:block;font-size:13px;color:var(--ink3);margin-top:3px}
+
+/* Contents page: marks and progress */
+.chap .mid{flex:1;min-width:0}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-family:var(--sans);font-size:12px;align-items:center}
+.mk{padding:3px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--ink3);font-weight:600}
+.mk.on{background:var(--good-bg);border-color:transparent;color:var(--good)}
+.mk.on::before{content:"✓ "}
+.marks .time{color:var(--ink3);margin-left:4px}
+.chap.done .num{color:var(--good)}
+.overall{margin:16px 0 0;font-family:var(--sans);font-size:14px;color:var(--ink2)}
+.overall .track{height:8px;border-radius:99px;background:var(--wash);overflow:hidden}
+.overall .track i{display:block;height:100%;background:var(--good);border-radius:99px}
+.overall p{margin:8px 0 0}
+.how{margin:34px 0 0;padding:18px 18px 6px;border-radius:16px;background:var(--wash)}
+.how h2{display:block;font-size:17px;margin:0 0 10px}
+.how ol{margin:0;padding-left:1.2em;font-size:16px;line-height:1.5;color:var(--ink2)}
+.how li{margin:0 0 10px}
+.how b{color:var(--ink);font-family:var(--sans);font-size:15px}
+
+@media (min-width:700px){
+  body{font-size:19.5px}
+  :root{--pad:32px}
+  h1{font-size:44px}
+  .figure{margin-left:0;margin-right:0;border:1px solid var(--rule);border-radius:18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="bar-btn" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Chapters</a>
+  <span class="bar-title" aria-hidden="true">Clustering</span>
+  <span class="bar-count">09 / 12</span>
+</div><div class="bar-progress"></div></header>
+<main class="wrap">
+<header class="head">
+<p class="eyebrow">Chapter 9 · Geometry &amp; Similarity</p>
+<h1>Clustering</h1>
+<p class="lede">An unsupervised approach to discovering natural groupings in unlabeled data — finding structure without being told what to look for.</p>
+<p class="meta">About 19 min: 4 reading, 10 Python, 5 quiz</p>
+<div class="outcomes"><p class="hd-label">By the end you can</p><ul><li>Run K-means step by step: assign each point, then move the centres.</li><li>Choose K with the elbow method and the silhouette score.</li><li>Reach for DBSCAN when clusters have odd shapes or the data is noisy.</li></ul></div>
+<div class="builds"><p class="hd-label">Builds on</p><ul><li><a href="what-is-ml.html"><b>1 · What is ML?</b></a><span>this is unsupervised learning, the paradigm with no labels.</span></li><li><a href="distances.html"><b>7 · Distance &amp; Similarity</b></a><span>K-Means uses Euclidean distance, so scale your features first or the largest-unit feature decides the clusters.</span></li><li><a href="knn.html"><b>8 · K-Nearest Neighbors</b></a><span>KNN looks at nearest neighbours to predict a known label. K-Means looks at nearest centres to invent groups. The K means different things in each.</span></li><li><a href="model-evaluation.html"><b>4 · Model Evaluation</b></a><span>with no labels there is no accuracy. Inertia and silhouette are the internal yardsticks, and a domain expert's judgment is the final one.</span></li></ul></div>
+<details class="toc-wrap" open><summary>In this chapter</summary><nav class="toc" aria-label="In this chapter"><a href="#s1" data-sec="1"><span class="n">1</span><span class="tt">The Intuition</span></a><a href="#s2" data-sec="2"><span class="n">2</span><span class="tt">K-Means Algorithm</span><span class="tag">Quick check</span></a><a href="#s3" data-sec="3"><span class="n">3</span><span class="tt">Choosing K</span><span class="tag">Quick check</span></a><a href="#s4" data-sec="4"><span class="n">4</span><span class="tt">DBSCAN</span><span class="tag">Quick check</span></a><a href="#s5" data-sec="5"><span class="n">5</span><span class="tt">Worked Example</span></a><a href="#s6" data-sec="6"><span class="n">6</span><span class="tt">How It Connects</span></a><a href="#code"><span class="n">✎</span><span class="tt">Practise in Python</span><span class="tag">~10 min</span></a><a href="#recap"><span class="n">★</span><span class="tt">Key ideas</span></a><a href="#review"><span class="n">?</span><span class="tt">Review quiz</span><span class="tag">7 questions</span></a></nav></details>
+<p class="resume-here" id="resume-here" hidden></p>
+</header>
+<section class="sec" id="s1" data-sec="1" aria-labelledby="h1">
+<h2 id="h1"><span class="n">1</span><span>The Intuition</span></h2><p class="sub">Finding Groups Nobody Labeled</p>
+<div class="body"><p class="sb-prose">So far every example came with a label. Clustering works without one. Give it customer purchase histories and it finds groups of customers who behave alike, for example bargain hunters, loyal regulars and one-time buyers, without anyone telling it those groups exist.</p><p class="sb-prose">K-Means is the simplest method. You choose how many groups you want, K. The algorithm places K centres, assigns each point to its nearest centre, moves each centre to the average of its points, and repeats until nothing changes.</p><p class="sb-prose">Two honest warnings:</p><ul class="sb-ul"><li>K-Means always returns K groups, even if the data has no real groups. Checking whether the clusters mean something is your job.</li><li>It assumes round, similar-sized groups. For odd shapes or noisy outliers, DBSCAN, which grows clusters from dense regions, often works better.</li></ul></div>
+</section>
+<section class="sec" id="s2" data-sec="2" aria-labelledby="h2">
+<h2 id="h2"><span class="n">2</span><span>K-Means Algorithm</span></h2>
+<div class="body"><p class="sb-prose">K-Means minimises within-cluster sum of squared distances (inertia):</p><div class="math-block"><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>Inertia</mtext><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><mo>∑</mo><mrow><mi mathvariant="bold">x</mi><mo>∈</mo><msub><mi>C</mi><mi>k</mi></msub></mrow></munder><mi mathvariant="normal">∥</mi><mi mathvariant="bold">x</mi><mo>−</mo><msub><mi mathvariant="bold-italic">μ</mi><mi>k</mi></msub><msup><mi mathvariant="normal">∥</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\text{Inertia} = \sum_{k=1}^{K}\sum_{\mathbf{x}\in C_k} \|\mathbf{x}-\boldsymbol{\mu}_k\|^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span class="mord text"><span class="mord">Inertia</span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 3.2285em; vertical-align: -1.4002em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.8283em;"><span class="" style="top: -1.8479em; margin-left: 0em;"><span class="pstrut" style="height: 3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span style="margin-right: 0.0315em;" class="mord mathnormal mtight">k</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span class="" style="top: -3.05em;"><span class="pstrut" style="height: 3.05em;"></span><span class=""><span class="mop op-symbol large-op">∑</span></span></span><span class="" style="top: -4.3em; margin-left: 0em;"><span class="pstrut" style="height: 3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span style="margin-right: 0.0715em;" class="mord mathnormal mtight">K</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 1.3021em;"><span class=""></span></span></span></span></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.05em;"><span class="" style="top: -1.8557em; margin-left: 0em;"><span class="pstrut" style="height: 3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathbf mtight">x</span><span class="mrel mtight">∈</span><span class="mord mtight"><span style="margin-right: 0.0715em;" class="mord mathnormal mtight">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3448em;"><span class="" style="top: -2.3488em; margin-left: -0.0715em; margin-right: 0.0714em;"><span class="pstrut" style="height: 2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span style="margin-right: 0.0315em;" class="mord mathnormal mtight">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.1512em;"><span class=""></span></span></span></span></span></span></span></span></span><span class="" style="top: -3.05em;"><span class="pstrut" style="height: 3.05em;"></span><span class=""><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 1.4002em;"><span class=""></span></span></span></span></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">∥</span><span class="mord mathbf">x</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1.1141em; vertical-align: -0.25em;"></span><span class="mord"><span class="mord"><span class="mord"><span class="mord boldsymbol">μ</span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.242em;"><span class="" style="top: -2.4559em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span style="margin-right: 0.0315em;" class="mord mathnormal mtight">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.2441em;"><span class=""></span></span></span></span></span></span><span class="mord"><span class="mord">∥</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8641em;"><span class="" style="top: -3.113em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span></span></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Algorithm (Lloyd's)</span></div><div class="sb-item-body"><ol><li>Choose <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0715em;" class="mord mathnormal">K</span></span></span></span></span> and initialise <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0715em;" class="mord mathnormal">K</span></span></span></span></span> centroids (use K-Means++ for better results).</li><li>Assign each point to the nearest centroid: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><mi>arg</mi><mo>⁡</mo><msub><mrow><mi>min</mi><mo>⁡</mo></mrow><mi>k</mi></msub><mi mathvariant="normal">∥</mi><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>−</mo><msub><mi mathvariant="bold-italic">μ</mi><mi>k</mi></msub><msup><mi mathvariant="normal">∥</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">c_i = \arg\min_k\|\mathbf{x}_i-\boldsymbol{\mu}_k\|^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.5806em; vertical-align: -0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mop">ar<span style="margin-right: 0.0139em;">g</span></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop"><span class="mop">min</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3361em;"><span class="" style="top: -2.55em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span style="margin-right: 0.0315em;" class="mord mathnormal mtight">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">∥</span><span class="mord"><span class="mord mathbf">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1.0641em; vertical-align: -0.25em;"></span><span class="mord"><span class="mord"><span class="mord"><span class="mord boldsymbol">μ</span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.242em;"><span class="" style="top: -2.4559em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span style="margin-right: 0.0315em;" class="mord mathnormal mtight">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.2441em;"><span class=""></span></span></span></span></span></span><span class="mord"><span class="mord">∥</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8141em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span></li><li>Recompute centroids: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">μ</mi><mi>k</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi mathvariant="normal">∣</mi><msub><mi>C</mi><mi>k</mi></msub><mi mathvariant="normal">∣</mi></mrow></mfrac><msub><mo>∑</mo><mrow><mi mathvariant="bold">x</mi><mo>∈</mo><msub><mi>C</mi><mi>k</mi></msub></mrow></msub><mi mathvariant="bold">x</mi></mrow><annotation encoding="application/x-tex">\boldsymbol{\mu}_k = \frac{1}{|C_k|}\sum_{\mathbf{x}\in C_k}\mathbf{x}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6886em; vertical-align: -0.2441em;"></span><span class="mord"><span class="mord"><span class="mord"><span class="mord boldsymbol">μ</span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.242em;"><span class="" style="top: -2.4559em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span style="margin-right: 0.0315em;" class="mord mathnormal mtight">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.2441em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1.3651em; vertical-align: -0.52em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.8451em;"><span class="" style="top: -2.655em;"><span class="pstrut" style="height: 3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">∣</span><span class="mord mtight"><span style="margin-right: 0.0715em;" class="mord mathnormal mtight">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3448em;"><span class="" style="top: -2.3488em; margin-left: -0.0715em; margin-right: 0.0714em;"><span class="pstrut" style="height: 2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span style="margin-right: 0.0315em;" class="mord mathnormal mtight">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.1512em;"><span class=""></span></span></span></span></span></span><span class="mord mtight">∣</span></span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.394em;"><span class="pstrut" style="height: 3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.52em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position: relative; top: 0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.1786em;"><span class="" style="top: -2.4003em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathbf mtight">x</span><span class="mrel mtight">∈</span><span class="mord mtight"><span style="margin-right: 0.0715em;" class="mord mathnormal mtight">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3448em;"><span class="" style="top: -2.3488em; margin-left: -0.0715em; margin-right: 0.0714em;"><span class="pstrut" style="height: 2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span style="margin-right: 0.0315em;" class="mord mathnormal mtight">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.1512em;"><span class=""></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.4056em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathbf">x</span></span></span></span></span></li><li>Repeat steps 2–3 until centroids stop moving.</li></ol></div></div><p class="sb-prose">K-Means always converges but may converge to a local minimum. Use multiple restarts (n_init) and K-Means++ initialisation.</p></div>
+</section>
+<figure class="figure" id="fig-kmeans" aria-labelledby="fig-kmeans-t">
+  <p class="fig-label">Try it</p>
+  <p class="fig-title" id="fig-kmeans-t">Watch K-means work</p>
+  <p class="fig-cap">Each press does one half of a round: first every point joins its nearest centre, then every centre moves to the middle of its points. Keep going until nothing changes.</p>
+  <canvas role="img" aria-label="Points in loose groups coloured by cluster, with cross-shaped centres"></canvas>
+  <div class="seg" role="group" aria-label="Number of clusters"><span class="seg-label">K</span><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="true">3</button><button type="button" data-v="4" aria-pressed="false">4</button></div><div class="fig-actions"><button class="btn primary" type="button" data-act="step">Next step</button><button class="btn" type="button" data-act="restart">Restart</button></div>
+  <p class="readout" aria-live="polite"></p>
+</figure>
+<aside class="qcheck" data-q="1" aria-label="Quick check"><p class="qc-label">Quick check</p><div class="qbox"></div></aside>
+<section class="sec" id="s3" data-sec="3" aria-labelledby="h3">
+<h2 id="h3"><span class="n">3</span><span>Choosing K</span></h2><p class="sub">Elbow and Silhouette</p>
+<div class="body"><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Elbow method</span></div><div class="sb-item-body"><p>Run K-Means for <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">K=1,2,\ldots,15</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0715em;" class="mord mathnormal">K</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.8389em; vertical-align: -0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">15</span></span></span></span></span>. Plot inertia vs. <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0715em;" class="mord mathnormal">K</span></span></span></span></span>.</p><p>Look for the elbow — where inertia stops decreasing sharply. Often ambiguous.</p></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Silhouette score</span></div><div class="sb-item-body"><p>For each point <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span></span>:</p><p><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.5806em; vertical-align: -0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span></span></span></span></span> = average distance to same-cluster points (cohesion)</p><p><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">b_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.8444em; vertical-align: -0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span></span></span></span></span> = average distance to nearest other cluster (separation)</p></div></div><div class="math-block"><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><msub><mi>a</mi><mi>i</mi></msub></mrow><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo separator="true">,</mo> <msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></mfrac><mo>∈</mo><mo stretchy="false">[</mo><mo>−</mo><mn>1</mn><mo separator="true">,</mo> <mo>+</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">s_i = \frac{b_i - a_i}{\max(a_i,\, b_i)} \in [-1,\, +1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.5806em; vertical-align: -0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 2.3074em; vertical-align: -0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.3714em;"><span class="" style="top: -2.314em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mop">max</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mclose">)</span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.677em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.936em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">[</span><span class="mord">−</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">+</span><span class="mord">1</span><span class="mclose">]</span></span></span></span></span></span></div><ul class="sb-ul"><li><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>≈</mo><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s_i \approx +1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6331em; vertical-align: -0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.7278em; vertical-align: -0.0833em;"></span><span class="mord">+</span><span class="mord">1</span></span></span></span></span>: well clustered.</li><li><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_i \approx 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6331em; vertical-align: -0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">0</span></span></span></span></span>: on the boundary between two clusters.</li><li><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_i &lt; 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6891em; vertical-align: -0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">0</span></span></span></span></span>: probably in the wrong cluster.</li></ul><p class="sb-prose">Choose the <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0715em;" class="mord mathnormal">K</span></span></span></span></span> with the highest average silhouette score. Above 0.5 is a good sign.</p></div>
+</section>
+<aside class="qcheck" data-q="2" aria-label="Quick check"><p class="qc-label">Quick check</p><div class="qbox"></div></aside>
+<section class="sec" id="s4" data-sec="4" aria-labelledby="h4">
+<h2 id="h4"><span class="n">4</span><span>DBSCAN</span></h2><p class="sub">Density-Based Clustering</p>
+<div class="body"><p class="sb-prose">DBSCAN discovers clusters as dense regions separated by sparse regions. No <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0715em;" class="mord mathnormal">K</span></span></span></span></span> required.</p><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Key parameters</span></div><div class="sb-item-body"><p><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span></span> (epsilon): maximum distance to be considered a neighbor.</p><p><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span></span> (min_samples): minimum points in a neighborhood to form a dense region.</p></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Point types</span></div><div class="sb-item-body"><p><strong>Core point:</strong> has <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">\geq m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.7719em; vertical-align: -0.136em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span></span> points within <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span></span> distance.</p><p><strong>Border point:</strong> within <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span></span> of a core point, but not enough neighbors itself.</p><p><strong>Noise point:</strong> not within <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span></span> of any core point — an outlier.</p></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Advantages over K-means</span></div><div class="sb-item-body"><ul><li>Discovers arbitrarily shaped clusters.</li><li>No <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0715em;" class="mord mathnormal">K</span></span></span></span></span> needed — discovers the number of clusters automatically.</li><li>Explicitly identifies outliers as noise.</li><li>Robust to outliers (they don't distort cluster centers).</li></ul></div></div></div>
+</section>
+<aside class="qcheck" data-q="3" aria-label="Quick check"><p class="qc-label">Quick check</p><div class="qbox"></div></aside>
+<section class="sec" id="s5" data-sec="5" aria-labelledby="h5">
+<h2 id="h5"><span class="n">5</span><span>Worked Example</span></h2><p class="sub">K-Means by Hand</p>
+<div class="body worked"><p class="sb-prose">Six points on a line: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>10</mn><mo separator="true">,</mo><mn>11</mn><mo separator="true">,</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">1, 2, 3, 10, 11, 12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.8389em; vertical-align: -0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">10</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">11</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">12</span></span></span></span></span>. Use K = 2, with the starting centres deliberately badly placed at 1 and 2.</p><div class="sb-item step"><div class="sb-item-header"><span class="sb-item-tag" data-n="1"><span class="sr">Step 1</span></span><span class="sb-item-desc">Assign each point to the nearest centre. Point 1 goes to centre 1. Points 2, 3, 10, 11 and 12 are all closer to 2, so they go to centre 2.</span></div></div><div class="sb-item step"><div class="sb-item-header"><span class="sb-item-tag" data-n="2"><span class="sr">Step 2</span></span><span class="sb-item-desc">Move the centres. Centre 1 = mean of {1} = 1. Centre 2 = mean of {2, 3, 10, 11, 12} = 38/5 = 7.6.</span></div></div><div class="sb-item step"><div class="sb-item-header"><span class="sb-item-tag" data-n="3"><span class="sr">Step 3</span></span><span class="sb-item-desc">Reassign. Point 2 is 1 away from centre 1 and 5.6 away from centre 2, so it moves to cluster 1. Point 3 (distances 2 and 4.6) also moves. Points 10, 11 and 12 stay with centre 2.</span></div></div><div class="sb-item step"><div class="sb-item-header"><span class="sb-item-tag" data-n="4"><span class="sr">Step 4</span></span><span class="sb-item-desc">Move the centres again. Centre 1 = mean of {1, 2, 3} = 2. Centre 2 = mean of {10, 11, 12} = 11.</span></div></div><div class="sb-item step"><div class="sb-item-header"><span class="sb-item-tag" data-n="5"><span class="sr">Step 5</span></span><span class="sb-item-desc">Reassign. Nobody changes cluster, so the algorithm has converged.</span></div></div><div class="sb-item step last"><div class="sb-item-header"><span class="sb-item-tag" data-n="6"><span class="sr">Step 6</span></span><span class="sb-item-desc">Inertia, the total squared distance to each point's centre: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">(1 + 0 + 1) + (1 + 0 + 1) = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.7278em; vertical-align: -0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.7278em; vertical-align: -0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">4</span></span></span></span></span>. Lower is tighter.</span></div></div><p class="sb-prose">Even from a bad start, K-Means found the two obvious groups here. On harder data a bad start can get stuck in a poor answer, which is why scikit-learn runs several starts (n_init) and keeps the one with the lowest inertia.</p><p class="sb-prose">Choosing K: run K = 1, 2, 3, ... and plot inertia. It always falls as K grows, so look for the elbow where the drop flattens. The silhouette score compares each point's distance to its own cluster with its distance to the next cluster. It ranges from −1 to 1 and higher is better.</p></div>
+</section>
+<section class="sec" id="s6" data-sec="6" aria-labelledby="h6">
+<h2 id="h6"><span class="n">6</span><span>How It Connects</span></h2>
+<div class="body"><ul class="sb-ul"><li>From Chapter 1: this is unsupervised learning, the paradigm with no labels.</li><li>From Chapter 7: K-Means uses Euclidean distance, so scale your features first or the largest-unit feature decides the clusters.</li><li>From Chapter 8: KNN looks at nearest neighbours to predict a known label. K-Means looks at nearest centres to invent groups. The K means different things in each.</li><li>From Chapter 4: with no labels there is no accuracy. Inertia and silhouette are the internal yardsticks, and a domain expert's judgment is the final one.</li><li>To Chapter 10: the handbook now returns to labeled data, with a model built on probability instead of distance.</li></ul></div>
+</section>
+<section class="part" id="code" aria-labelledby="hcode">
+<p class="part-kicker">Practise · about 10 min</p>
+<h2 id="hcode">K-Means from Scratch</h2>
+<p class="part-intro">Write the two K-Means steps: assign each point to its nearest centroid, then move each centroid to the mean of its points. Fill in the part marked TODO, press Run to see what it prints, then Check to test it.</p>
+<div class="code">
+  <div class="code-head"><span class="file">exercise.py</span><span>Python runs in your browser</span></div>
+  <label class="sr" for="editor">Your Python code</label>
+  <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
+  <div class="code-actions"><button class="btn primary" type="button" data-run="run">▶ Run</button><button class="btn" type="button" data-run="check">✓ Check</button><span class="spacer"></span><button class="btn quiet" type="button" data-run="solution">Solution</button><button class="btn quiet" type="button" data-run="reset">Reset</button></div>
+  <div class="out" id="out" aria-live="polite">Press Run to see the output, or Check to test your code.</div>
+</div>
+</section>
+<section class="part" id="recap" aria-labelledby="hrecap">
+<p class="part-kicker">Recap</p>
+<h2 id="hrecap">Key ideas</h2>
+<ul class="points"><li><b>K-Means Objective</b><span><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>Inertia</mtext><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><munder><mo>∑</mo><mrow><mi mathvariant="bold">x</mi><mo>∈</mo><msub><mi>C</mi><mi>k</mi></msub></mrow></munder><mi mathvariant="normal">∥</mi><mi mathvariant="bold">x</mi><mo>−</mo><msub><mi mathvariant="bold-italic">μ</mi><mi>k</mi></msub><msup><mi mathvariant="normal">∥</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\text{Inertia} = \sum_k\sum_{\mathbf{x}\in C_k}\|\mathbf{x}-\boldsymbol{\mu}_k\|^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span class="mord text"><span class="mord">Inertia</span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 2.4502em; vertical-align: -1.4002em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.05em;"><span class="" style="top: -1.8479em; margin-left: 0em;"><span class="pstrut" style="height: 3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span style="margin-right: 0.0315em;" class="mord mathnormal mtight">k</span></span></span><span class="" style="top: -3.05em;"><span class="pstrut" style="height: 3.05em;"></span><span class=""><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 1.3021em;"><span class=""></span></span></span></span></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.05em;"><span class="" style="top: -1.8557em; margin-left: 0em;"><span class="pstrut" style="height: 3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathbf mtight">x</span><span class="mrel mtight">∈</span><span class="mord mtight"><span style="margin-right: 0.0715em;" class="mord mathnormal mtight">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3448em;"><span class="" style="top: -2.3488em; margin-left: -0.0715em; margin-right: 0.0714em;"><span class="pstrut" style="height: 2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span style="margin-right: 0.0315em;" class="mord mathnormal mtight">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.1512em;"><span class=""></span></span></span></span></span></span></span></span></span><span class="" style="top: -3.05em;"><span class="pstrut" style="height: 3.05em;"></span><span class=""><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 1.4002em;"><span class=""></span></span></span></span></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">∥</span><span class="mord mathbf">x</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1.1141em; vertical-align: -0.25em;"></span><span class="mord"><span class="mord"><span class="mord"><span class="mord boldsymbol">μ</span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.242em;"><span class="" style="top: -2.4559em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span style="margin-right: 0.0315em;" class="mord mathnormal mtight">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.2441em;"><span class=""></span></span></span></span></span></span><span class="mord"><span class="mord">∥</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8641em;"><span class="" style="top: -3.113em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span></span><br>Minimise within-cluster sum of squared distances.</span></li><li><b>Silhouette Score</b><span><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><msub><mi>a</mi><mi>i</mi></msub></mrow><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></mfrac><mo>∈</mo><mo stretchy="false">[</mo><mo>−</mo><mn>1</mn><mo separator="true">,</mo><mo>+</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">s_i = \frac{b_i - a_i}{\max(a_i, b_i)} \in [-1,+1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.5806em; vertical-align: -0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 2.3074em; vertical-align: -0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.3714em;"><span class="" style="top: -2.314em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mop">max</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mclose">)</span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.677em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.936em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">[</span><span class="mord">−</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">+</span><span class="mord">1</span><span class="mclose">]</span></span></span></span></span></span><br><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.7278em; vertical-align: -0.0833em;"></span><span class="mord">+</span><span class="mord">1</span></span></span></span></span>: well-clustered. <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow><annotation encoding="application/x-tex">0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">0</span></span></span></span></span>: on boundary. <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">&lt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.5782em; vertical-align: -0.0391em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">0</span></span></span></span></span>: misassigned.</span></li><li><b>K-Means Limitations</b><span>Assumes spherical clusters of similar size.<br>Sensitive to scale — standardize features first.<br>Requires <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0715em;" class="mord mathnormal">K</span></span></span></span></span> upfront. K-Means++ prevents bad inits.</span></li><li><b>DBSCAN</b><span>Density-based: clusters = dense regions.<br>No <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0715em;" class="mord mathnormal">K</span></span></span></span></span> needed. Handles arbitrary shapes.<br>Explicitly marks noise/outlier points.</span></li><li><b>Core / Border / Noise</b><span>Core: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">\geq m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.7719em; vertical-align: -0.136em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span></span> points within <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span></span>.<br>Border: within <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span></span> of a core, but not core itself.<br>Noise: not within <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span></span> of any core — an outlier.</span></li><li><b>Evaluating Clusters</b><span>Silhouette score (no labels needed).<br>If ground truth exists: Adjusted Rand Index or NMI.<br>Visualise with PCA or t-SNE (a method that squeezes<br>high-dimensional data into 2D for plotting).</span></li></ul>
+<div class="caution"><b>Watch out</b><p>K-Means does not guarantee a global optimum — different initializations give different results. Run several restarts with K-Means++ initialization. Note that scikit-learn's KMeans now defaults to n_init='auto', which runs K-Means++ only once, so set n_init=10 yourself when results vary between runs. Also: clustering is sensitive to scale — standardize features first. Different algorithms on the same data can give completely different valid clusterings.</p></div>
+</section>
+<section class="part" id="review" aria-labelledby="hreview">
+<p class="part-kicker">Review · about 5 min</p>
+<h2 id="hreview">Review quiz</h2>
+<p class="part-intro">7 questions, including two from earlier chapters so they stay fresh. Each answer is explained. Score 80% or more to mark the chapter done.</p>
+<div class="quiz" id="quiz"></div>
+</section>
+<nav class="next" aria-label="Other chapters">
+<div class="next-row"><a class="" href="knn.html"><span class="dir">← Previous</span><span class="t">K-Nearest Neighbors</span><span class="m">About 18 min</span></a><a class="r" href="naive-bayes.html"><span class="dir">Next →</span><span class="t">Naive Bayes</span><span class="m">About 18 min</span></a></div>
+</nav>
+</main>
+<script>window.CHAPTER={"id":"clustering","build":"20261215041744","store":"mlHandbook.v3","sections":["The Intuition","K-Means Algorithm","Choosing K","DBSCAN","Worked Example","How It Connects"],"harness":"\n_results = []\ndef check(name, fn):\n    err = \"\"\n    try:\n        ok = bool(fn())\n    except Exception as e:\n        ok = False\n        err = str(e)\n    _results.append(ok)\n    print(\"__T__\" + (\"1\" if ok else \"0\") + \"|\" + name + (\"\" if not err else \" [error: \" + err + \"]\"))\n","questions":[{"q":"In K-Means, what does each centroid represent after convergence?","opts":["The training sample closest to the cluster center","The mean (average) of all points assigned to that cluster","The point with the lowest distance to all others","A randomly selected representative"],"ans":1,"exp":"At each step, K-Means recomputes each centroid as the arithmetic mean of all assigned points. After convergence, centroids sit at the center of mass of their clusters."},{"q":"What objective function does K-Means minimise?","opts":["Total distance between all pairs of points","Within-cluster sum of squared distances (inertia)","The silhouette score","Between-cluster variance / within-cluster variance"],"ans":1,"exp":"K-Means minimises inertia = Σ Σ ||x - μ_k||² — the sum of squared distances from each point to its assigned centroid."},{"q":"The elbow in the K-Means elbow method indicates:","opts":["The maximum possible K","The K where inertia stops decreasing sharply — adding more clusters yields diminishing returns","The K that maximises silhouette score","The K where training time starts increasing exponentially"],"ans":1,"exp":"As K increases, inertia always decreases. The elbow marks where reductions slow dramatically — additional clusters don't create much more structure."},{"q":"What is a core point in DBSCAN?","opts":["The first point added to a cluster","A point with at least min_samples neighbors within distance ε","The centroid of a cluster","A point equidistant from two or more cluster centers"],"ans":1,"exp":"In DBSCAN, a core point has at least min_samples other points within ε distance. Core points form the dense interiors of clusters."},{"q":"What is the main advantage of DBSCAN over K-Means?","opts":["DBSCAN is faster on large datasets","DBSCAN can discover clusters of arbitrary shape and doesn't require specifying K","DBSCAN always finds the global optimum","DBSCAN requires no hyperparameters"],"ans":1,"exp":"K-Means assumes spherical clusters and requires K upfront. DBSCAN defines clusters as dense regions, discovering arbitrary shapes automatically and identifying outliers."},{"q":"A point has silhouette score s = -0.4. What does this mean?","opts":["The point is well-clustered at its cluster center","The point is on the boundary between clusters","The point is likely misassigned — closer to a neighbouring cluster than its own","The point is a noise outlier"],"ans":2,"exp":"Silhouette s = (b-a)/max(a,b). Negative s means a &gt; b: the point is closer to another cluster than to its own — likely misassigned."},{"q":"Why standardise features before K-Means?","opts":["K-Means requires normally distributed features","K-Means uses Euclidean distance — large-range features dominate cluster assignments","Standardisation speeds up convergence","K-Means++ requires standardised features"],"ans":1,"exp":"K-Means assigns points to the nearest centroid using Euclidean distance. If one feature has range 0–100,000 and another 0–1, the large-range feature completely dominates."},{"q":"Running K-Means with n_init=10 means:","opts":["Training for 10 epochs per run","Running 10 independent random initializations, keeping the best result","Using 10 different values of K","Setting the maximum iterations per run to 10"],"ans":1,"exp":"n_init controls how many independent runs with different random initializations are attempted. Keeping the lowest-inertia result significantly improves clustering quality."}],"review":[{"q":"In K-Means, what does each centroid represent after convergence?","opts":["The training sample closest to the cluster center","The mean (average) of all points assigned to that cluster","The point with the lowest distance to all others","A randomly selected representative"],"ans":1,"exp":"At each step, K-Means recomputes each centroid as the arithmetic mean of all assigned points. After convergence, centroids sit at the center of mass of their clusters.","from":null},{"q":"What is the main advantage of DBSCAN over K-Means?","opts":["DBSCAN is faster on large datasets","DBSCAN can discover clusters of arbitrary shape and doesn't require specifying K","DBSCAN always finds the global optimum","DBSCAN requires no hyperparameters"],"ans":1,"exp":"K-Means assumes spherical clusters and requires K upfront. DBSCAN defines clusters as dense regions, discovering arbitrary shapes automatically and identifying outliers.","from":null},{"q":"A point has silhouette score s = -0.4. What does this mean?","opts":["The point is well-clustered at its cluster center","The point is on the boundary between clusters","The point is likely misassigned — closer to a neighbouring cluster than its own","The point is a noise outlier"],"ans":2,"exp":"Silhouette s = (b-a)/max(a,b). Negative s means a &gt; b: the point is closer to another cluster than to its own — likely misassigned.","from":null},{"q":"Why standardise features before K-Means?","opts":["K-Means requires normally distributed features","K-Means uses Euclidean distance — large-range features dominate cluster assignments","Standardisation speeds up convergence","K-Means++ requires standardised features"],"ans":1,"exp":"K-Means assigns points to the nearest centroid using Euclidean distance. If one feature has range 0–100,000 and another 0–1, the large-range feature completely dominates.","from":null},{"q":"Running K-Means with n_init=10 means:","opts":["Training for 10 epochs per run","Running 10 independent random initializations, keeping the best result","Using 10 different values of K","Setting the maximum iterations per run to 10"],"ans":1,"exp":"n_init controls how many independent runs with different random initializations are attempted. Keeping the lowest-inertia result significantly improves clustering quality.","from":null},{"q":"An AI learns chess by receiving +1 for winning, -1 for losing. This is:","opts":["Supervised learning","Unsupervised learning","Reinforcement learning","Semi-supervised learning"],"ans":2,"exp":"Reinforcement learning: an agent takes actions, receives reward signals, and learns a policy maximizing cumulative reward.","from":"From Chapter 1: What is ML?"},{"q":"Manhattan distance between (1,2) and (4,6):","opts":["5","7","25","12"],"ans":1,"exp":"Manhattan = Σ|ai-bi| = |4-1| + |6-2| = 3 + 4 = 7: the sum of absolute differences in each dimension. 5 is the Euclidean (straight-line) distance, and 25 is its square.","from":"From Chapter 7: Distance & Similarity"}],"code":{"template":"import math, random\nrandom.seed(42)\n\ndef dist(a, b):\n    return math.sqrt(sum((x - y)**2 for x, y in zip(a, b)))\n\ndef assign(X, C):\n    \"\"\"Return a list: the index of the nearest centroid for each point.\"\"\"\n    # TODO\n    return [0 for x in X]\n\ndef update(X, labels, C):\n    \"\"\"Return new centroids: the mean of the points in each cluster.\n    Keep the old centroid if a cluster has no points.\"\"\"\n    # TODO\n    return [c[:] for c in C]\n\ndef init_plus_plus(X, k):\n    \"\"\"K-Means++ start: spread the first centroids out. (Provided.)\"\"\"\n    C = [random.choice(X)[:]]\n    while len(C) \u003c k:\n        d2 = [min(dist(x, c)**2 for c in C) for x in X]\n        r, acc = random.random()*sum(d2), 0\n        for i, d in enumerate(d2):\n            acc += d\n            if acc >= r:\n                C.append(X[i][:]); break\n    return C\n\ndef kmeans(X, k, iters=100):\n    C = init_plus_plus(X, k)\n    for _ in range(iters):\n        labels = assign(X, C)\n        new = update(X, labels, C)\n        if new == C:\n            break\n        C = new\n    inertia = sum(dist(X[i], C[labels[i]])**2 for i in range(len(X)))\n    return labels, C, inertia\n\ndata = ([[random.gauss(1,.3), random.gauss(1,.3)] for _ in range(15)] +\n        [[random.gauss(5,.4), random.gauss(5,.4)] for _ in range(15)] +\n        [[random.gauss(9,.3), random.gauss(1,.3)] for _ in range(15)])\n\nlabels, C, inertia = kmeans(data, 3)\nprint(\"K-Means with K=3:\")\nfor i, c in enumerate(C):\n    print(f\"  Cluster {i}: centroid=({c[0]:.2f}, {c[1]:.2f}), {labels.count(i)} points\")\nprint(f\"  Inertia: {inertia:.2f}\")\nprint()\nprint(\"Inertia vs K (look for the elbow):\")\nfor k in [1, 2, 3, 4, 5]:\n    iv = kmeans(data, k)[2]\n    print(f\"  K={k}: {iv:7.1f} {'#'*int(iv/30)}\")\n","solution":"import math, random\nrandom.seed(42)\n\ndef dist(a, b):\n    return math.sqrt(sum((x - y)**2 for x, y in zip(a, b)))\n\ndef assign(X, C):\n    \"\"\"Return a list: the index of the nearest centroid for each point.\"\"\"\n    return [min(range(len(C)), key=lambda c: dist(x, C[c])) for x in X]\n\ndef update(X, labels, C):\n    \"\"\"Return new centroids: the mean of the points in each cluster.\n    Keep the old centroid if a cluster has no points.\"\"\"\n    new = []\n    for c in range(len(C)):\n        pts = [X[i] for i in range(len(X)) if labels[i] == c]\n        if pts:\n            new.append([sum(p[d] for p in pts)/len(pts) for d in range(len(X[0]))])\n        else:\n            new.append(C[c][:])\n    return new\n\ndef init_plus_plus(X, k):\n    \"\"\"K-Means++ start: spread the first centroids out. (Provided.)\"\"\"\n    C = [random.choice(X)[:]]\n    while len(C) \u003c k:\n        d2 = [min(dist(x, c)**2 for c in C) for x in X]\n        r, acc = random.random()*sum(d2), 0\n        for i, d in enumerate(d2):\n            acc += d\n            if acc >= r:\n                C.append(X[i][:]); break\n    return C\n\ndef kmeans(X, k, iters=100):\n    C = init_plus_plus(X, k)\n    for _ in range(iters):\n        labels = assign(X, C)\n        new = update(X, labels, C)\n        if new == C:\n            break\n        C = new\n    inertia = sum(dist(X[i], C[labels[i]])**2 for i in range(len(X)))\n    return labels, C, inertia\n\ndata = ([[random.gauss(1,.3), random.gauss(1,.3)] for _ in range(15)] +\n        [[random.gauss(5,.4), random.gauss(5,.4)] for _ in range(15)] +\n        [[random.gauss(9,.3), random.gauss(1,.3)] for _ in range(15)])\n\nlabels, C, inertia = kmeans(data, 3)\nprint(\"K-Means with K=3:\")\nfor i, c in enumerate(C):\n    print(f\"  Cluster {i}: centroid=({c[0]:.2f}, {c[1]:.2f}), {labels.count(i)} points\")\nprint(f\"  Inertia: {inertia:.2f}\")\nprint()\nprint(\"Inertia vs K (look for the elbow):\")\nfor k in [1, 2, 3, 4, 5]:\n    iv = kmeans(data, k)[2]\n    print(f\"  K={k}: {iv:7.1f} {'#'*int(iv/30)}\")\n","tests":"check(\"Each point goes to its nearest centroid\", lambda: assign([[0,0],[10,10],[9,8]], [[1,1],[9,9]]) == [0,1,1])\ncheck(\"Centroids move to the mean of their points\",\n      lambda: update([[0,0],[2,2],[10,10]], [0,0,1], [[5,5],[5,5]]) == [[1,1],[10,10]])\ncheck(\"An empty cluster keeps its old centroid\", lambda: update([[0,0]], [0], [[0,0],[7,7]])[1] == [7,7])\nrandom.seed(1)\n_d = ([[random.gauss(0,.2), random.gauss(0,.2)] for _ in range(10)] +\n      [[random.gauss(6,.2), random.gauss(6,.2)] for _ in range(10)])\n_C = [[0.5,0.5],[5,5]]\nfor _i in range(10):\n    _C = update(_d, assign(_d, _C), _C)\ncheck(\"Two clear blobs end up with 10 points each\", lambda: sorted([assign(_d, _C).count(0), assign(_d, _C).count(1)]) == [10, 10])\n"}};</script>
+<script>(function(){
+'use strict';
+const D=window.CHAPTER,STORE=D.store||'mlHandbook.v3';
+let store={};try{store=JSON.parse(localStorage.getItem(STORE))||{};}catch(e){}
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(store));}catch(e){}};
+const mine=store[D.id]||(store[D.id]={});
+mine.last=Date.now();store.lastId=D.id;save();
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduced=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── Top bar: reading progress and title, one cheap update per frame ──
+const bar=$('.bar'),fill=$('.bar-progress'),h1=$('h1');
+let ticking=false;
+function onScroll(){
+  if(ticking) return;ticking=true;
+  requestAnimationFrame(()=>{
+    ticking=false;
+    const y=window.scrollY,max=document.documentElement.scrollHeight-innerHeight;
+    fill.style.transform=`scaleX(${max>0?Math.min(1,y/max):0})`;
+    bar.classList.toggle('scrolled',y>4);
+    bar.classList.toggle('titled',h1.getBoundingClientRect().bottom<0);
+  });
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll,{passive:true});onScroll();
+
+// ── One multiple-choice question, used by the quick checks and the review quiz ──
+function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+let qid=0;
+function question(box,q,opts){
+  const id='q'+(++qid),ord=shuffle(q.opts.length);
+  box.innerHTML=`${opts.top||''}${q.from?`<p class="q-from">${esc(q.from)}</p>`:''}<p class="q-text" id="${id}">${q.q}</p>
+    <div class="opts" role="group" aria-labelledby="${id}">${ord.map((oi,k)=>`<button type="button" class="opt" data-oi="${oi}"><span class="k">${'ABCD'[k]}</span><span>${q.opts[oi]}</span></button>`).join('')}</div>
+    <div class="q-after" aria-live="polite"></div>`;
+  box.querySelector('.opts').addEventListener('click',e=>{
+    const o=e.target.closest('.opt');if(!o||o.disabled) return;
+    const oi=+o.dataset.oi,ok=oi===q.ans;
+    box.querySelectorAll('.opt').forEach(b=>{const v=+b.dataset.oi;b.disabled=true;b.classList.add(v===q.ans?'right':v===oi?'wrong':'dim');});
+    box.querySelector('.q-after').innerHTML=`<p class="why"><b>${ok?'Right.':'Not quite.'}</b> ${q.exp}</p>${opts.next?`<div class="q-next"><button class="btn primary" type="button" data-act="next">${opts.next}</button></div>`:''}`;
+    opts.onAnswer&&opts.onAnswer(ok);
+  });
+  if(opts.focus) box.querySelector('.q-text').scrollIntoView?.({block:'nearest',behavior:reduced?'auto':'smooth'});
+}
+
+// ── Quick checks after the main sections ──
+mine.checks=mine.checks||{};
+document.querySelectorAll('.qcheck').forEach(el=>{
+  const i=+el.dataset.q,q=D.questions[i],box=el.querySelector('.qbox');
+  const prior=mine.checks[i];
+  question(box,q,{top:prior!==undefined?`<p class="q-prior">${prior?'You got this one before. Still sure?':'You missed this one last time. Try it again.'}</p>`:'',onAnswer:ok=>{mine.checks[i]=ok;save();}});
+});
+
+// ── Review quiz at the end, one question at a time ──
+const qz=$('#quiz'),R=D.review;
+let marks=[],at=0;
+function dots(){return `<span class="dots" aria-hidden="true">${R.map((_,i)=>`<i class="${marks[i]===true?'ok':marks[i]===false?'no':i===at?'cur':''}"></i>`).join('')}</span>`;}
+function drawR(focus){
+  if(at>=R.length){
+    const right=marks.filter(Boolean).length,pct=Math.round(100*right/R.length);
+    const first=mine.bestPct===undefined||mine.bestPct<80;
+    if(mine.bestPct===undefined||pct>mine.bestPct){mine.bestPct=pct;mine.best=right;save();}
+    const pass=pct>=80;
+    const msg=pct===100?'Every one right.':pass?'That clears the 80% mark.':'Under 80% this time. The explanations above point to what to reread.';
+    const nxt=$('.next a.r');
+    qz.innerHTML=`<div class="result" role="status" tabindex="-1"><p class="big">${right} of ${R.length}</p><p>${msg}${pass&&first?' This chapter is marked done on the contents page.':''}</p><div class="result-actions"><button class="btn" type="button" data-act="again">Try again</button>${pass&&nxt?`<a class="btn primary" href="${nxt.getAttribute('href')}">Next chapter →</a>`:''}</div></div>`;
+    if(focus) $('.result',qz).focus?.();
+    return;
+  }
+  question(qz,R[at],{top:`<div class="q-top"><span>Question ${at+1} of ${R.length}</span>${dots()}</div>`,next:at===R.length-1?'See your score':'Next question',focus,
+    onAnswer:ok=>{marks[at]=ok;const d=qz.querySelector('.dots');if(d)d.outerHTML=dots();}});
+}
+qz.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');if(!a) return;
+  if(a.dataset.act==='next'){at++;drawR(true);}
+  if(a.dataset.act==='again'){marks=[];at=0;drawR(true);}
+});
+drawR(false);
+
+// ── Worked example: one step at a time, with a way to see them all ──
+document.querySelectorAll('.body.worked').forEach(body=>{
+  const kids=[...body.children],first=kids.findIndex(k=>k.classList.contains('step'));
+  if(first<0) return;
+  const chunks=[];let cur=null;
+  kids.slice(first+1).forEach(k=>{if(k.classList.contains('step')||!cur){cur=[];chunks.push(cur);}cur.push(k);});
+  if(!chunks.length) return;
+  const total=chunks.length+1;let shown=1;
+  chunks.forEach(c=>c.forEach(k=>k.hidden=true));
+  const ctl=document.createElement('div');ctl.className='step-ctl';
+  const nextB=document.createElement('button'),allB=document.createElement('button');
+  nextB.type=allB.type='button';nextB.className='btn primary';allB.className='btn quiet';allB.textContent='Show all steps';
+  ctl.append(nextB,allB);chunks[0][0].before(ctl);
+  const label=()=>{nextB.textContent=`Show step ${shown+1} of ${total}`;};label();
+  const showChunk=c=>{c.forEach(k=>k.hidden=false);};
+  const finish=()=>ctl.remove();
+  nextB.addEventListener('click',()=>{
+    const c=chunks[shown-1];showChunk(c);shown++;
+    if(shown>=total){finish();} else {c[c.length-1].after(ctl);label();}
+    c[0].scrollIntoView?.({block:'nearest',behavior:reduced?'auto':'smooth'});
+  });
+  allB.addEventListener('click',()=>{chunks.forEach(showChunk);finish();});
+});
+
+// ── Where the reader is: current section, and whether they reached the recap ──
+const secs=[...document.querySelectorAll('.sec')];
+if('IntersectionObserver' in window){
+  let saveT=0;
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){const n=+e.target.dataset.sec;if(n&&n!==mine.at){mine.at=n;clearTimeout(saveT);saveT=setTimeout(save,400);}}});
+  },{rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(s=>io.observe(s));
+  const recap=$('#recap');
+  if(recap){const ro=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){ro.disconnect();if(!mine.read){mine.read=true;save();}}});ro.observe(recap);}
+}
+// Offer a way back to the last section read, unless the link already points somewhere.
+(function(){
+  const n=mine.at,el=$('#resume-here');
+  if(!el||location.hash||!n||n<2||n>D.sections.length) return;
+  el.innerHTML=`<a href="#s${n}">Pick up where you left off: <b>${esc(D.sections[n-1])}</b> →</a>`;el.hidden=false;
+})();
+
+// ── Python exercise: Skulpt loads only when it is needed ──
+const CD=D.code,ta=$('#editor'),out=$('#out');
+if(CD&&ta){
+  ta.value=mine.code||CD.template;
+  const grow=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';};
+  grow();
+  ta.addEventListener('input',()=>{grow();if(ta.value===CD.template)delete mine.code;else mine.code=ta.value;save();});
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Tab'&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey){e.preventDefault();document.execCommand?document.execCommand('insertText',false,'    '):ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end');}
+    if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();run(false);}
+  });
+  let sk=null,busy=false;
+  const SK='https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/';
+  const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s);});
+  const loadSk=()=>sk||(sk=script(SK+'skulpt.min.js').then(()=>script(SK+'skulpt-stdlib.js')).catch(e=>{sk=null;throw e;}));
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();setTimeout(()=>loadSk().catch(()=>{}),300);}},{rootMargin:'600px'});io.observe(ta);}
+  const btns=[...document.querySelectorAll('[data-run]')];
+  const setBusy=v=>{busy=v;btns.forEach(b=>b.disabled=v);};
+  function py(code,onOut){
+    setBusy(true);
+    if(!window.Sk) out.textContent='Loading Python (first run only)…';
+    return loadSk().catch(()=>{throw new Error('Python could not load. Check your connection and try again.');}).then(()=>{
+      Sk.configure({output:onOut,execLimit:10000,yieldLimit:50,read:f=>{if(Sk.builtinFiles&&Sk.builtinFiles.files[f])return Sk.builtinFiles.files[f];throw new Error("File not found: '"+f+"'");}});
+      return Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true));
+    }).finally(()=>setBusy(false));
+  }
+  const perr=e=>/TimeLimitError/.test(String(e))?'Your code ran for more than 10 seconds and was stopped. Look for a loop that never ends.':String(e);
+  function run(check){
+    if(busy) return;
+    out.className='out';out.textContent=check?'Checking…':'Running…';
+    let txt='';
+    const code=check?ta.value+'\n'+D.harness+'\n'+CD.tests:ta.value;
+    py(code,t=>{txt+=t;if(!check)out.textContent=txt;}).then(()=>{
+      if(!check){if(!txt)out.textContent='(No output. Add a print() to see results.)';return;}
+      const res=txt.split('\n').filter(l=>l.startsWith('__T__')).map(l=>({ok:l[5]==='1',name:l.slice(7)}));
+      const pass=res.filter(r=>r.ok).length,all=res.length>0&&pass===res.length;
+      out.className='out'+(all?' ok':'');
+      out.innerHTML=`<ul>${res.map(r=>`<li class="${r.ok?'pass':'fail'}">${esc(r.name)}</li>`).join('')}</ul><p class="sum">${all?'All checks passed. Nice work.':`${pass} of ${res.length} checks passed. Fix the ones marked ✗ and check again.`}</p>`;
+      if(all){mine.passed=true;save();}
+    }).catch(e=>{out.className='out err';out.textContent=(txt&&!check?txt+'\n\n':'')+perr(e);});
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-run]');if(!b) return;
+    const a=b.dataset.run;
+    if(a==='run') run(false);
+    else if(a==='check') run(true);
+    else if(a==='solution'){
+      if(ta.value!==CD.template&&ta.value!==CD.solution&&!confirm('Replace your code with the solution? Reset brings back the starter.')) return;
+      ta.value=CD.solution;mine.code=CD.solution;save();grow();out.className='out';out.textContent='Solution loaded. Press Run to see it work.';
+    } else if(a==='reset'){ta.value=CD.template;delete mine.code;save();grow();out.className='out';out.textContent='Press Run to see the output, or Check to test your code.';}
+  });
+}
+
+// ── Fresh copy: reload once if this page is older than the published one ──
+(function(){
+  const B=D.build;if(!B||!window.fetch) return;
+  const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
+    if(!v||!v.build||v.build===B) return;
+    let t=null;try{t=sessionStorage.getItem('mlHandbook.reload');}catch(e){}
+    if(t===v.build) return;try{sessionStorage.setItem('mlHandbook.reload',v.build);}catch(e){}
+    location.replace(location.pathname+'?v='+encodeURIComponent(v.build)+location.hash);
+  }).catch(()=>{});
+  check();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
+})();
+})();
+</script>
+<script>// Small shared helper for the handbook's interactive figures.
+window.FigKit=(function(){
+'use strict';
+function css(el,n){return getComputedStyle(el).getPropertyValue(n).trim();}
+function palette(el){return {c:[css(el,'--c0'),css(el,'--c1'),css(el,'--c2'),css(el,'--c3')],ink:css(el,'--ink'),ink2:css(el,'--ink2'),ink3:css(el,'--ink3'),bg:css(el,'--paper'),rule:css(el,'--rule'),accent:css(el,'--accent')};}
+// Sets up a crisp canvas that keeps its aspect ratio and redraws on resize or theme change.
+function canvas(fig,aspect,draw){
+  const cv=fig.querySelector('canvas'),ctx=cv.getContext('2d');
+  const st={cv,ctx,W:0,H:0,redraw:()=>{if(st.W)draw(st,palette(fig));}};
+  function size(){
+    const w=cv.clientWidth;if(!w) return;
+    const dpr=Math.min(2,window.devicePixelRatio||1);st.W=w;st.H=Math.round(w*aspect);
+    cv.style.height=st.H+'px';cv.width=Math.round(st.W*dpr);cv.height=Math.round(st.H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);st.redraw();
+  }
+  let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(size);};
+  if('ResizeObserver' in window) new ResizeObserver(later).observe(cv); else addEventListener('resize',later);
+  const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',st.redraw);
+  size();
+  return st;
+}
+// Tap position on the canvas as 0..1 fractions.
+function onTap(st,fn){st.cv.addEventListener('click',e=>{const r=st.cv.getBoundingClientRect();fn(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)));});}
+// Segmented buttons: calls fn(value) and keeps aria-pressed in step.
+function seg(fig,sel,fn){const bs=[...fig.querySelectorAll(sel+' button')];bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset.v);}));}
+// Range sliders with a live value label.
+function slider(fig,name,fn,fmt){const i=fig.querySelector(`input[name="${name}"]`),o=fig.querySelector(`output[for="${name}"]`);const f=fmt||(v=>(+v).toFixed(2));const go=()=>{if(o)o.textContent=f(i.value);fn(+i.value);};i.addEventListener('input',go);go();return v=>{i.value=v;go();};}
+function frame(ctx,W,H,p,pad){ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=p.rule;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad,pad*.5);ctx.lineTo(pad,H-pad);ctx.lineTo(W-pad*.5,H-pad);ctx.stroke();}
+function dot(ctx,x,y,r,fill,stroke){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.stroke();}}
+function text(ctx,s,x,y,color,align,size){ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.font=`${size||12}px -apple-system,system-ui,sans-serif`;ctx.fillText(s,x,y);}
+return {canvas,onTap,seg,slider,palette,frame,dot,text};
+})();
+</script><script>(function(){
+'use strict';
+const fig=document.getElementById('fig-kmeans');if(!fig||!window.FigKit) return;
+const K=FigKit,out=fig.querySelector('.readout'),stepBtn=fig.querySelector('[data-act="step"]');
+// Three loose groups of points.
+const P=[];
+const blob=(cx,cy,seed)=>{let s=seed;const r=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<14;i++){const a=r()*Math.PI*2,d=Math.sqrt(r())*.14;P.push([cx+Math.cos(a)*d,cy+Math.sin(a)*d*1.2]);}};
+blob(.25,.3,7);blob(.72,.32,19);blob(.5,.74,31);
+let k=3,C=[],lab=[],phase=0,iter=0,done=false;
+function reset(){let s=k*13+5;const r=()=>(s=(s*9301+49297)%233280)/233280;C=Array.from({length:k},()=>P[Math.floor(r()*P.length)].slice());lab=P.map(()=>-1);phase=0;iter=0;done=false;}
+const near=q=>C.reduce((bi,c,i)=>Math.hypot(q[0]-c[0],q[1]-c[1])<Math.hypot(q[0]-C[bi][0],q[1]-C[bi][1])?i:bi,0);
+function step(){
+  if(done) return;
+  if(phase===0){const old=lab.join();lab=P.map(near);if(iter>0&&old===lab.join()){done=true;}phase=1;}
+  else{C=C.map((c,i)=>{const m=P.filter((_,j)=>lab[j]===i);return m.length?[m.reduce((a,q)=>a+q[0],0)/m.length,m.reduce((a,q)=>a+q[1],0)/m.length]:c;});phase=0;iter++;}
+  st.redraw();
+}
+const st=K.canvas(fig,.75,(s,p)=>{
+  const {ctx,W,H}=s,X=x=>x*W,Y=y=>y*H;
+  ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,H);
+  P.forEach((q,j)=>{K.dot(ctx,X(q[0]),Y(q[1]),5.5,lab[j]<0?p.ink3:p.c[lab[j]],p.bg);});
+  C.forEach((c,i)=>{const x=X(c[0]),y=Y(c[1]);ctx.lineWidth=3.5;ctx.strokeStyle=p.bg;ctx.beginPath();ctx.moveTo(x-9,y-9);ctx.lineTo(x+9,y+9);ctx.moveTo(x+9,y-9);ctx.lineTo(x-9,y+9);ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle=p.c[i];ctx.stroke();});
+  let msg;
+  if(done) msg=`<b>Converged.</b> Assignments stopped changing, so K-means is finished after ${iter} rounds. Try another K, or Restart.`;
+  else if(lab[0]<0) msg='The crosses are K starting centres. Press <b>Next step</b> to give every point to its nearest centre.';
+  else if(phase===1) msg=`Round ${iter+1}: each point now belongs to its nearest centre. Next, every centre moves to the average of its points.`;
+  else msg=`Round ${iter}: the centres moved to the middle of their points. Next, points are reassigned.`;
+  out.innerHTML=msg;stepBtn.disabled=done;
+});
+stepBtn.addEventListener('click',step);
+fig.querySelector('[data-act="restart"]').addEventListener('click',()=>{reset();st.redraw();});
+K.seg(fig,'.seg',v=>{k=+v;reset();st.redraw();});
+reset();st.redraw();
+})();
+</script>
+</body></html>

@@ -1,0 +1,12 @@
+{
+  "name": "machine-learning-handbook",
+  "private": true,
+  "description": "Builds the Machine Learning Handbook's static pages from src/chapters.json.",
+  "scripts": {
+    "build": "node src/build.js .",
+    "test": "node src/smoke.js ."
+  },
+  "devDependencies": {
+    "jsdom": "^22.1.0"
+  }
+}

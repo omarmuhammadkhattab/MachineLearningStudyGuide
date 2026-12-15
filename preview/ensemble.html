@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" style="--accent-base:#5C1A1A">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ensemble Methods · The Machine Learning Handbook</title>
+<meta name="description" content="Techniques that combine multiple models to produce predictions stronger than any single model.">
+<meta name="theme-color" content="#FBF9F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+<style>/* The ML Handbook, reading-first design */
+:root{
+  --paper:#FBF9F5;--card:#FFFFFF;--ink:#1F1D1A;--ink2:#4E4943;--ink3:#8B857C;--rule:#E8E3DA;--wash:#F3F0EA;
+  --accent:var(--accent-base,#1A5C3D);--accent-ink:#FFFFFF;--tint:color-mix(in srgb,var(--accent) 7%,var(--paper));
+  --c0:#2F6DB0;--c1:#C2462F;--c2:#2E8B57;--c3:#8A5CC2;--good:#1E7A4C;--good-bg:#E8F4EC;--bad:#B4462F;--bad-bg:#FBECE7;--warn:#9A6A12;--warn-bg:#FBF3E2;
+  --serif:ui-serif,"New York","Iowan Old Style","Charter","Georgia",serif;
+  --sans:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --col:38rem;--pad:22px;--bar:52px;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#141311;--card:#1C1B18;--ink:#ECE8E1;--ink2:#BDB6AC;--ink3:#8A847B;--rule:#2D2A26;--wash:#1F1D1A;
+    --accent:color-mix(in srgb,var(--accent-base,#1A5C3D) 55%,#E8F2EC);--accent-ink:#10140F;
+    --c0:#7DB2EA;--c1:#F08A72;--c2:#7FD1A2;--c3:#C4A3F0;--good:#7FD1A2;--good-bg:#17291F;--bad:#F0A08C;--bad-bg:#2E1A15;--warn:#E6C27A;--warn-bg:#2A2216;}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--bar) + 16px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:18.5px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:var(--col);margin:0 auto;padding:0 var(--pad)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Top bar */
+.bar{position:sticky;top:0;z-index:20;height:var(--bar);background:color-mix(in srgb,var(--paper) 88%,transparent);
+  -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+.bar.scrolled{border-bottom-color:var(--rule)}
+.bar-in{max-width:calc(var(--col) + 2*var(--pad));margin:0 auto;height:100%;display:flex;align-items:center;gap:10px;padding:0 calc(var(--pad) - 8px)}
+.bar-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 10px;border-radius:10px;text-decoration:none;
+  font-family:var(--sans);font-size:15px;font-weight:600;color:var(--ink);flex-shrink:0}
+.bar-btn svg{width:18px;height:18px}
+.bar-btn:active{background:var(--wash)}
+.bar-title{flex:1;min-width:0;font-family:var(--sans);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;text-align:center}
+.bar.titled .bar-title{opacity:1;transform:none}
+.bar-count{font-family:var(--sans);font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;padding:0 8px;flex-shrink:0;min-width:56px;text-align:right}
+.bar-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+
+/* Chapter header */
+.head{padding:34px 0 8px}
+.eyebrow{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--accent);margin:0 0 14px}
+h1{font-family:var(--sans);font-size:36px;line-height:1.08;letter-spacing:-.025em;font-weight:750;margin:0 0 16px}
+.lede{font-size:20px;line-height:1.55;color:var(--ink2);margin:0 0 18px}
+.meta{font-family:var(--sans);font-size:14px;color:var(--ink3);margin:0}
+.toc{margin:30px 0 8px;border-top:1px solid var(--rule)}
+.toc a{display:flex;gap:14px;align-items:baseline;padding:12px 2px;border-bottom:1px solid var(--rule);text-decoration:none;font-family:var(--sans);font-size:16px;color:var(--ink)}
+.toc a:active{background:var(--wash)}
+.toc .n{font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;width:22px;flex-shrink:0}
+.toc .tag{margin-left:auto;font-size:12px;color:var(--ink3)}
+
+/* Reading */
+.sec{padding-top:44px}
+h2{font-family:var(--sans);font-size:25px;line-height:1.2;letter-spacing:-.018em;font-weight:720;margin:0 0 6px;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-size:15px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;min-width:22px}
+.sub{font-family:var(--sans);font-size:15px;color:var(--ink3);margin:0 0 18px 34px}
+.sec>.body{margin-top:18px}
+.body p,.sb-prose{margin:0 0 1em}
+.body ul,.body ol{margin:0 0 1.1em;padding-left:1.3em}
+.body li{margin:.35em 0;padding-left:.2em}
+.body ul>li::marker{color:var(--accent)}
+.body ol>li::marker{color:var(--accent);font-family:var(--sans);font-size:.85em;font-weight:600}
+.body strong{font-weight:650}
+.math-block{margin:1.1em 0 1.3em;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding:4px 0;text-align:center}
+.math-block .katex-display{margin:0}
+.katex{font-size:1.04em}
+.body .katex-display>.katex{max-width:100%}
+
+/* Labelled notes in the text */
+.sb-item{margin:1.4em 0;padding:16px 18px;border-radius:14px;background:var(--tint)}
+.sb-item-header{display:block}
+.sb-item-tag{display:block;font-family:var(--sans);font-size:14px;font-weight:700;color:var(--accent);margin-bottom:4px;letter-spacing:.005em}
+.sb-item-desc{display:inline}
+.sb-item-body{margin-top:8px}
+.sb-item-body p:last-child,.sb-item-body ul:last-child,.sb-item-body ol:last-child{margin-bottom:0}
+.sb-item+.math-block{margin-top:-.6em}
+/* Worked-example steps read as a numbered path */
+.sb-item.step{background:none;border-radius:0;padding:0 0 0 44px;margin:0;position:relative;padding-bottom:22px}
+.sb-item.step::before{content:"";position:absolute;left:14px;top:30px;bottom:0;width:2px;background:var(--rule)}
+.sb-item.step.last::before{display:none}
+.sb-item.step .sb-item-tag{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  font-size:0;margin:0;display:flex;align-items:center;justify-content:center}
+.sb-item.step .sb-item-tag::after{content:attr(data-n);font-size:14px;font-weight:700}
+.sb-item.step .sb-item-header{padding-top:2px}
+.sb-code,pre{font-family:var(--mono);font-size:14px;line-height:1.55;background:var(--wash);border-radius:12px;padding:14px 16px;overflow-x:auto;white-space:pre;margin:1em 0}
+
+/* Figures: interactive pictures */
+.figure{margin:30px calc(-1*var(--pad)) 6px;padding:18px var(--pad) 16px;background:var(--card);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.fig-label{font-family:var(--sans);font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.02em;margin:0 0 4px}
+.fig-title{font-family:var(--sans);font-size:19px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
+.fig-cap{font-family:var(--sans);font-size:15px;line-height:1.5;color:var(--ink2);margin:0 0 14px}
+.fig canvas,.figure canvas{display:block;width:100%;border-radius:12px;background:var(--paper);touch-action:manipulation;cursor:crosshair}
+.seg{display:flex;gap:6px;margin:14px 0 10px;font-family:var(--sans)}
+.seg-label{font-size:14px;color:var(--ink2);align-self:center;margin-right:4px;font-weight:600}
+.seg button{flex:1;min-width:0;height:44px;border-radius:11px;border:1px solid var(--rule);background:var(--paper);font-size:16px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.readout{font-family:var(--sans);font-size:15px;color:var(--ink2);min-height:1.5em;margin:0}
+.readout b{color:var(--ink)}
+.switch{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:15px;color:var(--ink2);margin-top:10px;cursor:pointer;min-height:40px}
+.switch input{width:20px;height:20px;accent-color:var(--accent)}
+
+/* Part headings for practice parts */
+.part{padding-top:56px}
+.part-kicker{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--accent);margin:0 0 6px}
+.part h2{display:block}
+.part-intro{color:var(--ink2);margin:8px 0 20px}
+
+/* Code */
+.code{background:var(--card);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--rule);font-family:var(--sans);font-size:13px;color:var(--ink3)}
+.code-head .file{font-family:var(--mono)}
+.code textarea{display:block;width:100%;min-height:220px;border:0;margin:0;padding:14px 16px;background:transparent;color:var(--ink);resize:none;
+  font-family:var(--mono);font-size:14px;line-height:1.6;white-space:pre;overflow-x:auto;overflow-y:hidden;tab-size:4;outline:none}
+.code-actions{display:flex;gap:8px;padding:12px;border-top:1px solid var(--rule);font-family:var(--sans);flex-wrap:wrap}
+.btn{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);font-family:var(--sans);font-size:16px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.quiet{border-color:transparent;background:none;color:var(--ink2);padding:0 10px;font-weight:600}
+.code-actions .spacer{flex:1}
+.out{font-family:var(--mono);font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;background:var(--wash);padding:14px 16px;min-height:52px;color:var(--ink2);border-top:1px solid var(--rule)}
+.out.err{color:var(--bad);background:var(--bad-bg)}
+.out.ok{background:var(--good-bg)}
+.out ul{list-style:none;margin:0;padding:0;font-family:var(--sans);font-size:15px}
+.out li{padding:3px 0;color:var(--ink)}
+.out li.pass::before{content:"✓  ";color:var(--good);font-weight:700}
+.out li.fail::before{content:"✗  ";color:var(--bad);font-weight:700}
+.out .sum{margin-top:8px;font-family:var(--sans);font-weight:650;color:var(--ink)}
+
+/* Recap */
+.points{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.points li{padding:16px 0;border-bottom:1px solid var(--rule)}
+.points b{display:block;font-family:var(--sans);font-size:16px;margin-bottom:4px}
+.points span{color:var(--ink2);font-size:17px}
+.caution{margin:22px 0 0;padding:16px 18px;border-radius:14px;background:var(--warn-bg)}
+.caution b{display:block;font-family:var(--sans);font-size:14px;color:var(--warn);margin-bottom:4px}
+.caution p{margin:0;font-size:17px}
+
+/* Quiz */
+.quiz{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:20px 18px 18px}
+.q-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--sans);font-size:13px;color:var(--ink3);margin-bottom:12px}
+.dots{display:flex;gap:5px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--rule)}
+.dots i.ok{background:var(--good)}.dots i.no{background:var(--bad)}.dots i.cur{background:var(--ink3)}
+.q-text{font-size:19px;line-height:1.5;margin:0 0 16px;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:13px 14px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;font-family:var(--sans);font-size:16px;line-height:1.4}
+.opt .k{flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink3);margin-top:-1px}
+.opt:disabled{cursor:default;opacity:1;color:var(--ink)}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.right .k{background:var(--good);border-color:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.why{margin:14px 0 0;font-family:var(--sans);font-size:15.5px;line-height:1.55;color:var(--ink2)}
+.why b{color:var(--ink)}
+.q-next{margin-top:16px;display:flex;justify-content:flex-end}
+.result{text-align:center;padding:10px 4px 4px}
+.result .big{font-family:var(--sans);font-size:44px;font-weight:750;letter-spacing:-.03em;margin:0}
+.result p{font-family:var(--sans);color:var(--ink2);margin:6px 0 18px}
+
+/* End of chapter */
+.next{margin:64px 0 0;padding:28px 0 56px;border-top:1px solid var(--rule);font-family:var(--sans)}
+.next-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.next a,.next .soon{display:block;padding:14px 16px;border-radius:14px;border:1px solid var(--rule);text-decoration:none;background:var(--card);min-height:72px}
+.next .dir{display:block;font-size:13px;color:var(--ink3);margin-bottom:2px}
+.next .t{font-weight:650;font-size:16px}
+.next .r{text-align:right}
+.next .soon{opacity:.55}
+.note{font-family:var(--sans);font-size:14px;color:var(--ink3);margin:14px 0 0;text-align:center}
+
+/* Contents page */
+.home-head{padding:40px 0 10px}
+.home-head h1{font-size:40px}
+.home-head .lede{font-size:19px}
+.resume{display:flex;align-items:center;gap:14px;margin:22px 0 6px;padding:16px 18px;border-radius:16px;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-family:var(--sans)}
+.resume .l{font-size:13px;opacity:.8}
+.resume .t{font-size:18px;font-weight:700}
+.resume .go{margin-left:auto;font-size:22px}
+.group{margin-top:34px}
+.group h2{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);margin:0 0 4px}
+.chap{display:flex;gap:16px;align-items:flex-start;padding:15px 2px;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.chap:active{background:var(--wash)}
+.chap .num{font-family:var(--sans);font-size:15px;font-weight:700;color:var(--c,var(--accent));font-variant-numeric:tabular-nums;width:24px;flex-shrink:0;padding-top:2px}
+.chap .tt{display:block;font-family:var(--sans);font-size:18px;font-weight:650;letter-spacing:-.01em}
+.chap .dd{display:block;font-size:16px;color:var(--ink2);line-height:1.45;margin-top:3px}
+.chap .st{margin-left:auto;font-family:var(--sans);font-size:13px;color:var(--ink3);flex-shrink:0;padding-top:3px;white-space:nowrap}
+.chap.off{pointer-events:none}
+.chap.off .tt,.chap.off .dd{opacity:.5}
+.banner{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--wash);font-family:var(--sans);font-size:14px;color:var(--ink2)}
+.foot{padding:44px 0 60px;font-family:var(--sans);font-size:14px;color:var(--ink3)}
+
+
+/* Chapter header: outcomes, prerequisites, contents */
+.hd-label{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--ink3);margin:0 0 8px;text-transform:uppercase}
+.outcomes,.builds{margin:24px 0 0}
+.outcomes ul{margin:0;padding:0;list-style:none}
+.outcomes li{position:relative;padding:0 0 0 30px;margin:0 0 9px;font-size:17px;line-height:1.5}
+.outcomes li::before{content:"";position:absolute;left:2px;top:.35em;width:16px;height:16px;border-radius:50%;border:2px solid var(--accent)}
+.builds ul{margin:0;padding:0;list-style:none;border-left:3px solid var(--rule);padding-left:14px}
+.builds li{margin:0 0 12px;font-size:16px;line-height:1.5;color:var(--ink2)}
+.builds li a{display:block;font-family:var(--sans);font-size:15px;color:var(--accent);text-decoration:none;margin-bottom:1px}
+.builds li a:hover b{text-decoration:underline}
+.builds .none{margin:0;font-family:var(--sans);font-size:15px;color:var(--ink2)}
+.toc-wrap{margin:26px 0 0}
+.toc-wrap summary{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--ink3);cursor:pointer;padding:6px 0;list-style:none;display:flex;align-items:center;gap:8px}
+.toc-wrap summary::-webkit-details-marker{display:none}
+.toc-wrap summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.toc-wrap:not([open]) summary::after{transform:rotate(-45deg)}
+.toc-wrap .toc{margin-top:8px}
+.toc .tt{flex:1;min-width:0}
+.toc .tag{flex-shrink:0;white-space:nowrap}
+.resume-here{margin:16px 0 0}
+.resume-here a{display:block;padding:13px 16px;border-radius:12px;background:var(--tint);font-family:var(--sans);font-size:15px;text-decoration:none;color:var(--ink)}
+
+/* Sliders and buttons inside figures */
+.ctl{display:grid;grid-template-columns:92px 1fr 48px;align-items:center;gap:10px;margin:10px 0 0;font-family:var(--sans);font-size:14px;color:var(--ink2);font-weight:600}
+.ctl input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--accent);touch-action:pan-y}
+.ctl output{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);font-weight:700}
+.fig-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 10px}
+.figure .readout{margin-top:10px;line-height:1.55}
+.key{display:inline-block;width:12px;height:3px;border-radius:2px;margin:0 7px 4px 0;vertical-align:middle}
+.key.k0{background:var(--c0)}.key.k1{background:var(--c1)}
+
+/* Quick checks between sections */
+.qcheck{margin:30px 0 4px;padding:18px 18px 16px;border-radius:16px;border:1px solid var(--rule);background:var(--card)}
+.qc-label{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--accent);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.qc-label::before{content:"?";width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.qcheck .q-text{font-size:18px}
+.q-prior,.q-from{font-family:var(--sans);font-size:13px;color:var(--ink3);margin:0 0 6px}
+.q-from{color:var(--warn);font-weight:650}
+
+/* Worked example: step-by-step reveal */
+.step-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 22px 44px}
+.result-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.result-actions a.btn{text-decoration:none}
+
+/* Next / previous */
+.next .m{display:block;font-size:13px;color:var(--ink3);margin-top:3px}
+
+/* Contents page: marks and progress */
+.chap .mid{flex:1;min-width:0}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-family:var(--sans);font-size:12px;align-items:center}
+.mk{padding:3px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--ink3);font-weight:600}
+.mk.on{background:var(--good-bg);border-color:transparent;color:var(--good)}
+.mk.on::before{content:"✓ "}
+.marks .time{color:var(--ink3);margin-left:4px}
+.chap.done .num{color:var(--good)}
+.overall{margin:16px 0 0;font-family:var(--sans);font-size:14px;color:var(--ink2)}
+.overall .track{height:8px;border-radius:99px;background:var(--wash);overflow:hidden}
+.overall .track i{display:block;height:100%;background:var(--good);border-radius:99px}
+.overall p{margin:8px 0 0}
+.how{margin:34px 0 0;padding:18px 18px 6px;border-radius:16px;background:var(--wash)}
+.how h2{display:block;font-size:17px;margin:0 0 10px}
+.how ol{margin:0;padding-left:1.2em;font-size:16px;line-height:1.5;color:var(--ink2)}
+.how li{margin:0 0 10px}
+.how b{color:var(--ink);font-family:var(--sans);font-size:15px}
+
+@media (min-width:700px){
+  body{font-size:19.5px}
+  :root{--pad:32px}
+  h1{font-size:44px}
+  .figure{margin-left:0;margin-right:0;border:1px solid var(--rule);border-radius:18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="bar-btn" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Chapters</a>
+  <span class="bar-title" aria-hidden="true">Ensemble Methods</span>
+  <span class="bar-count">12 / 12</span>
+</div><div class="bar-progress"></div></header>
+<main class="wrap">
+<header class="head">
+<p class="eyebrow">Chapter 12 · Ensembles</p>
+<h1>Ensemble Methods</h1>
+<p class="lede">Techniques that combine multiple models to produce predictions stronger than any single model — by canceling individual errors through diversity, sequential correction, or learned combination.</p>
+<p class="meta">About 19 min: 4 reading, 10 Python, 5 quiz</p>
+<div class="outcomes"><p class="hd-label">By the end you can</p><ul><li>Explain why combining models beats one model, and when it does not.</li><li>Tell bagging from boosting and tune boosting’s learning rate.</li><li>Know where XGBoost, LightGBM and stacking fit in practice.</li></ul></div>
+<div class="builds"><p class="hd-label">Builds on</p><ul><li><a href="decision-trees.html"><b>6 · Decision Trees &amp; Random Forest</b></a><span>Random Forest is bagging plus random feature choice, applied to the trees you learned to split by hand.</span></li><li><a href="overfitting.html"><b>5 · Overfitting &amp; Regularization</b></a><span>bagging cuts variance and boosting cuts bias. Boosting can still overfit, which is why learning rate, tree depth and early stopping matter.</span></li><li><a href="linear-regression.html"><b>2 · Linear Regression</b></a><span>each boosting round fits the residuals, the same errors you computed for linear regression.</span></li><li><a href="model-evaluation.html"><b>4 · Model Evaluation</b></a><span>stacking trains a final model on predictions made on held-out folds, so it never sees predictions on data it trained on.</span></li></ul></div>
+<details class="toc-wrap" open><summary>In this chapter</summary><nav class="toc" aria-label="In this chapter"><a href="#s1" data-sec="1"><span class="n">1</span><span class="tt">The Intuition</span></a><a href="#s2" data-sec="2"><span class="n">2</span><span class="tt">Bagging</span></a><a href="#s3" data-sec="3"><span class="n">3</span><span class="tt">Gradient Boosting</span><span class="tag">Quick check</span></a><a href="#s4" data-sec="4"><span class="n">4</span><span class="tt">XGBoost, LightGBM, and Stacking</span><span class="tag">Quick check</span></a><a href="#s5" data-sec="5"><span class="n">5</span><span class="tt">Worked Example</span></a><a href="#s6" data-sec="6"><span class="n">6</span><span class="tt">How It Connects</span></a><a href="#code"><span class="n">✎</span><span class="tt">Practise in Python</span><span class="tag">~10 min</span></a><a href="#recap"><span class="n">★</span><span class="tt">Key ideas</span></a><a href="#review"><span class="n">?</span><span class="tt">Review quiz</span><span class="tag">8 questions</span></a></nav></details>
+<p class="resume-here" id="resume-here" hidden></p>
+</header>
+<section class="sec" id="s1" data-sec="1" aria-labelledby="h1">
+<h2 id="h1"><span class="n">1</span><span>The Intuition</span></h2><p class="sub">The Wisdom of Many Models</p>
+<div class="body"><p class="sb-prose">Ask one person to guess the number of sweets in a jar and they may be far off. Average the guesses of a hundred people and the answer is often close, because individual errors in different directions cancel out.</p><p class="sb-prose">Ensembles apply this to models, and there are two main strategies:</p><ul class="sb-ul"><li>Bagging trains many models independently on random samples of the data and averages them. It reduces variance, so it helps most with models that overfit, such as deep trees. Random Forest is the famous example.</li><li>Boosting trains models one after another, each focusing on the mistakes of those before it. It reduces bias, turning many weak, simple models into one strong one. Gradient boosting, XGBoost and LightGBM work this way.</li></ul><p class="sb-prose">The catch: averaging only helps when the models make different mistakes. A hundred copies of the same model give the same answer a hundred times.</p></div>
+</section>
+<section class="sec" id="s2" data-sec="2" aria-labelledby="h2">
+<h2 id="h2"><span class="n">2</span><span>Bagging</span></h2><p class="sub">Variance Reduction</p>
+<div class="body"><p class="sb-prose">You already used bagging inside Random Forests in Chapter 6. Here is the general recipe, which works with any model.</p><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Bagging (Bootstrap AGGregating)</span></div><div class="sb-item-body"><ol><li>Create <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0502em;" class="mord mathnormal">B</span></span></span></span></span> bootstrap samples (sampling with replacement).</li><li>Train a separate model on each sample.</li><li>Average (regression) or majority vote (classification).</li></ol></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Variance reduction</span></div><div class="sb-item-body"><p>If <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0502em;" class="mord mathnormal">B</span></span></span></span></span> models each have variance <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.8141em;"></span><span class="mord"><span style="margin-right: 0.0359em;" class="mord mathnormal">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8141em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span> and their errors are uncorrelated:</p></div></div><div class="math-block"><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>Var</mtext> ⁣<mrow><mo fence="true">(</mo><mfrac><mn>1</mn><mi>B</mi></mfrac><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><mi>B</mi></munderover><msub><mi>f</mi><mi>b</mi></msub><mo fence="true">)</mo></mrow><mo>≈</mo><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>B</mi></mfrac></mrow><annotation encoding="application/x-tex">\text{Var}\!\left(\frac{1}{B}\sum_{b=1}^B f_b\right) \approx \frac{\sigma^2}{B}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 3.1304em; vertical-align: -1.3021em;"></span><span class="mord text"><span class="mord">Var</span></span><span class="mspace" style="margin-right: -0.1667em;"></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top: 0em;"><span class="delimsizing size4">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.3214em;"><span class="" style="top: -2.314em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span style="margin-right: 0.0502em;" class="mord mathnormal">B</span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.677em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.686em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.8283em;"><span class="" style="top: -1.8479em; margin-left: 0em;"><span class="pstrut" style="height: 3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span class="" style="top: -3.05em;"><span class="pstrut" style="height: 3.05em;"></span><span class=""><span class="mop op-symbol large-op">∑</span></span></span><span class="" style="top: -4.3em; margin-left: 0em;"><span class="pstrut" style="height: 3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span style="margin-right: 0.0502em;" class="mord mathnormal mtight">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 1.3021em;"><span class=""></span></span></span></span></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord"><span style="margin-right: 0.1076em;" class="mord mathnormal">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3361em;"><span class="" style="top: -2.55em; margin-left: -0.1076em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">b</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mclose delimcenter" style="top: 0em;"><span class="delimsizing size4">)</span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 2.1771em; vertical-align: -0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.4911em;"><span class="" style="top: -2.314em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span style="margin-right: 0.0502em;" class="mord mathnormal">B</span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.677em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord"><span style="margin-right: 0.0359em;" class="mord mathnormal">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8141em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.686em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></span></div><p class="sb-prose">Averaging <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0502em;" class="mord mathnormal">B</span></span></span></span></span> models reduces variance <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0502em;" class="mord mathnormal">B</span></span></span></span></span>-fold. Works best with high-variance models (deep trees).</p></div>
+</section>
+<section class="sec" id="s3" data-sec="3" aria-labelledby="h3">
+<h2 id="h3"><span class="n">3</span><span>Gradient Boosting</span></h2><p class="sub">Sequential Error Correction</p>
+<div class="body"><p class="sb-prose">Boosting trains models sequentially, each correcting the errors of the previous ones.</p><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Gradient boosting</span></div><div class="sb-item-body"><p>Initialise: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo><mo>=</mo><mover accent="true"><mi>y</mi><mo>ˉ</mo></mover></mrow><annotation encoding="application/x-tex">F_0(\mathbf{x}) = \bar{y}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord"><span style="margin-right: 0.1389em;" class="mord mathnormal">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3011em;"><span class="" style="top: -2.55em; margin-left: -0.1389em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathbf">x</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.7622em; vertical-align: -0.1944em;"></span><span class="mord katex-accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.5678em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">y</span></span><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.1944em;"><span class="mord">ˉ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.1944em;"><span class=""></span></span></span></span></span></span></span></span></span></p><p>For <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">m = 1, 2, \ldots, M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.8778em; vertical-align: -0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span style="margin-right: 0.109em;" class="mord mathnormal">M</span></span></span></span></span>:</p><p>Compute residuals: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">(</mo><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">r_i = y_i - F_{m-1}(\mathbf{x}_i)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.5806em; vertical-align: -0.15em;"></span><span class="mord"><span style="margin-right: 0.0278em;" class="mord mathnormal">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: -0.0278em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.7778em; vertical-align: -0.1944em;"></span><span class="mord"><span style="margin-right: 0.0359em;" class="mord mathnormal">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: -0.0359em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord"><span style="margin-right: 0.1389em;" class="mord mathnormal">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3011em;"><span class="" style="top: -2.55em; margin-left: -0.1389em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.2083em;"><span class=""></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathbf">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3117em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span></p><p>Fit a new tree <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">h_m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.8444em; vertical-align: -0.15em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.1514em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span></span></span></span></span> to the residuals.</p><p>Update: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>m</mi></msub><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo><mo>+</mo><mi>η</mi><mo>⋅</mo><msub><mi>h</mi><mi>m</mi></msub><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \eta \cdot h_m(\mathbf{x})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord"><span style="margin-right: 0.1389em;" class="mord mathnormal">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.1514em;"><span class="" style="top: -2.55em; margin-left: -0.1389em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathbf">x</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord"><span style="margin-right: 0.1389em;" class="mord mathnormal">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3011em;"><span class="" style="top: -2.55em; margin-left: -0.1389em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.2083em;"><span class=""></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathbf">x</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6389em; vertical-align: -0.1944em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">η</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.1514em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathbf">x</span><span class="mclose">)</span></span></span></span></span></p></div></div><p class="sb-prose"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">η</span></span></span></span></span> = learning rate. Small <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">η</span></span></span></span></span> requires more trees but often achieves better generalization.</p><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">AdaBoost</span><span class="sb-item-desc">after each round, increase the weight of misclassified samples. The next model focuses on hard cases. Sensitive to noisy data and outliers.</span></div></div></div>
+</section>
+<aside class="qcheck" data-q="2" aria-label="Quick check"><p class="qc-label">Quick check</p><div class="qbox"></div></aside>
+<section class="sec" id="s4" data-sec="4" aria-labelledby="h4">
+<h2 id="h4"><span class="n">4</span><span>XGBoost, LightGBM, and Stacking</span></h2>
+<div class="body"><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">XGBoost</span></div><div class="sb-item-body"><p>Adds <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mn>1</mn></msub><mi mathvariant="normal">/</mi><msub><mi>L</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">L_1/L_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3011em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3011em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span></span></span></span></span> regularization to each tree's leaf values. Uses second-order gradient information (Newton's method): it looks at the curvature of the loss as well as its slope, so each step is better sized. Handles missing values natively.</p></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">LightGBM</span></div><div class="sb-item-body"><p>Histogram-based splitting: bins continuous features into <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.0502em;" class="mord mathnormal">B</span></span></span></span></span> discrete buckets.</p><p>Instead of <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span style="margin-right: 0.0278em;" class="mord mathcal">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span></span> split evaluations: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">O</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span style="margin-right: 0.0278em;" class="mord mathcal">O</span><span class="mopen">(</span><span style="margin-right: 0.0502em;" class="mord mathnormal">B</span><span class="mclose">)</span></span></span></span></span>.</p><p>Leaf-wise (best-first) tree growth — deeper, more asymmetric trees.</p><p>Dramatically faster on large datasets. scikit-learn's own HistGradientBoostingClassifier uses the same histogram trick.</p></div></div><div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">Stacking</span></div><div class="sb-item-body"><p>LEVEL 0 — Base learners: train diverse algorithms (LR, RF, XGBoost, KNN, SVM).</p><p>LEVEL 1 — Meta-learner: trains on out-of-fold predictions from base learners.</p></div></div><p class="sb-prose">Out-of-fold predictions prevent leakage — each training point is predicted by models that never saw it. They come from the same K-fold split you met in Chapter 4.</p></div>
+</section>
+<aside class="qcheck" data-q="4" aria-label="Quick check"><p class="qc-label">Quick check</p><div class="qbox"></div></aside>
+<section class="sec" id="s5" data-sec="5" aria-labelledby="h5">
+<h2 id="h5"><span class="n">5</span><span>Worked Example</span></h2><p class="sub">Voting and Boosting in Numbers</p>
+<div class="body worked"><p class="sb-prose">Why voting helps. Three classifiers are each right 70% of the time, and their mistakes are independent. A majority vote is right when at least two of the three are right:</p><div class="math-block"><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo>=</mo><msup><mn>0.7</mn><mn>3</mn></msup><mo>+</mo><mn>3</mn><mo>×</mo><msup><mn>0.7</mn><mn>2</mn></msup><mo>×</mo><mn>0.3</mn><mo>=</mo><mn>0.343</mn><mo>+</mo><mn>0.441</mn><mo>=</mo><mn>0.784</mn></mrow><annotation encoding="application/x-tex">P = 0.7^3 + 3 \times 0.7^2 \times 0.3 = 0.343 + 0.441 = 0.784</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.6833em;"></span><span style="margin-right: 0.1389em;" class="mord mathnormal">P</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.9474em; vertical-align: -0.0833em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">7</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8641em;"><span class="" style="top: -3.113em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.7278em; vertical-align: -0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.9474em; vertical-align: -0.0833em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">7</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8641em;"><span class="" style="top: -3.113em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">0.3</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.7278em; vertical-align: -0.0833em;"></span><span class="mord">0.343</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">0.441</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6444em;"></span><span class="mord">0.784</span></span></span></span></span></span></div><p class="sb-prose">The vote is right 78% of the time, better than any single member. With more independent members the gain grows, and with correlated members it shrinks toward 70%.</p><p class="sb-prose">How boosting fixes errors. Predict house prices (in hundreds of thousands) for three houses with true values <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false">[</mo><mn>3</mn><mo separator="true">,</mo><mn>5</mn><mo separator="true">,</mo><mn>7</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">y = [3, 5, 7]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">y</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">[</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">7</span><span class="mclose">]</span></span></span></span></span>, using learning rate 0.1.</p><div class="sb-item step"><div class="sb-item-header"><span class="sb-item-tag" data-n="1"><span class="sr">Step 1</span></span><span class="sb-item-desc">Start simple. Predict the mean, 5, for every house. Residuals: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>2</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[-2, 0, 2]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">[</span><span class="mord">−</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">2</span><span class="mclose">]</span></span></span></span></span>.</span></div></div><div class="sb-item step"><div class="sb-item-header"><span class="sb-item-tag" data-n="2"><span class="sr">Step 2</span></span><span class="sb-item-desc">Fit a small tree to the residuals. Suppose it predicts them exactly: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>2</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[-2, 0, 2]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">[</span><span class="mord">−</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">2</span><span class="mclose">]</span></span></span></span></span>.</span></div></div><div class="sb-item step"><div class="sb-item-header"><span class="sb-item-tag" data-n="3"><span class="sr">Step 3</span></span><span class="sb-item-desc">Add a fraction of it. New predictions: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>0.1</mn><mo>×</mo><mo stretchy="false">[</mo><mo>−</mo><mn>2</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">]</mo><mo>=</mo><mo stretchy="false">[</mo><mn>4.8</mn><mo separator="true">,</mo><mn>5.0</mn><mo separator="true">,</mo><mn>5.2</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">5 + 0.1 \times [-2, 0, 2] = [4.8, 5.0, 5.2]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.7278em; vertical-align: -0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.7278em; vertical-align: -0.0833em;"></span><span class="mord">0.1</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">[</span><span class="mord">−</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">2</span><span class="mclose">]</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">[</span><span class="mord">4.8</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">5.0</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">5.2</span><span class="mclose">]</span></span></span></span></span>.</span></div></div><div class="sb-item step last"><div class="sb-item-header"><span class="sb-item-tag" data-n="4"><span class="sr">Step 4</span></span><span class="sb-item-desc">New residuals: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>1.8</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>1.8</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[-1.8, 0, 1.8]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mopen">[</span><span class="mord">−</span><span class="mord">1.8</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">1.8</span><span class="mclose">]</span></span></span></span></span>. The next tree is fit to these, and so on.</span></div></div><p class="sb-prose">Each round removes 10% of the remaining error here, so after 50 rounds about <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.9</mn><mn>50</mn></msup><mo>≈</mo><mn>0.5</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">0.9^{50} \approx 0.5\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.8141em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">9</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8141em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">50</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.8056em; vertical-align: -0.0556em;"></span><span class="mord">0.5%</span></span></span></span></span> of it is left. The small learning rate makes each step cautious, which usually generalizes better than a few big steps. Early stopping on a validation set decides when to stop adding trees.</p></div>
+</section>
+<section class="sec" id="s6" data-sec="6" aria-labelledby="h6">
+<h2 id="h6"><span class="n">6</span><span>How It Connects</span></h2>
+<div class="body"><ul class="sb-ul"><li>From Chapter 6: Random Forest is bagging plus random feature choice, applied to the trees you learned to split by hand.</li><li>From Chapter 5: bagging cuts variance and boosting cuts bias. Boosting can still overfit, which is why learning rate, tree depth and early stopping matter.</li><li>From Chapter 2: each boosting round fits the residuals, the same errors you computed for linear regression.</li><li>From Chapter 4: stacking trains a final model on predictions made on held-out folds, so it never sees predictions on data it trained on.</li><li>Where to go next: on tabular data, a well-tuned gradient boosting model is the usual strong baseline. Start there, compare against a simple linear model, and use what this handbook taught you to evaluate both honestly.</li></ul></div>
+</section>
+<section class="part" id="code" aria-labelledby="hcode">
+<p class="part-kicker">Practise · about 10 min</p>
+<h2 id="hcode">Gradient Boosting on Residuals</h2>
+<p class="part-intro">The stump learner is done for you. Write the boosting loop: compute residuals, fit a stump to them, and add a shrunken step to the ensemble. Fill in the part marked TODO, press Run to see what it prints, then Check to test it.</p>
+<div class="code">
+  <div class="code-head"><span class="file">exercise.py</span><span>Python runs in your browser</span></div>
+  <label class="sr" for="editor">Your Python code</label>
+  <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
+  <div class="code-actions"><button class="btn primary" type="button" data-run="run">▶ Run</button><button class="btn" type="button" data-run="check">✓ Check</button><span class="spacer"></span><button class="btn quiet" type="button" data-run="solution">Solution</button><button class="btn quiet" type="button" data-run="reset">Reset</button></div>
+  <div class="out" id="out" aria-live="polite">Press Run to see the output, or Check to test your code.</div>
+</div>
+</section>
+<section class="part" id="recap" aria-labelledby="hrecap">
+<p class="part-kicker">Recap</p>
+<h2 id="hrecap">Key ideas</h2>
+<ul class="points"><li><b>Why Ensembles Work</b><span>Diverse models make different errors — combining them lets errors cancel.<br>Two requirements: individual accuracy + model diversity.</span></li><li><b>Bagging</b><span>Bootstrap samples → parallel models → vote/average.<br><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>Var</mtext><mo stretchy="false">(</mo><mover accent="true"><mi>f</mi><mo>ˉ</mo></mover><mo stretchy="false">)</mo><mo>≈</mo><msup><mi>σ</mi><mn>2</mn></msup><mi mathvariant="normal">/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">\text{Var}(\bar{f}) \approx \sigma^2/B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1.0812em; vertical-align: -0.25em;"></span><span class="mord text"><span class="mord">Var</span></span><span class="mopen">(</span><span class="mord katex-accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.8312em;"><span class="" style="top: -3em;"><span class="pstrut" style="height: 3em;"></span><span style="margin-right: 0.1076em;" class="mord mathnormal">f</span></span><span class="" style="top: -3.2634em;"><span class="pstrut" style="height: 3em;"></span><span class="accent-body" style="left: -0.0833em;"><span class="mord">ˉ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.1944em;"><span class=""></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1.1141em; vertical-align: -0.25em;"></span><span class="mord"><span style="margin-right: 0.0359em;" class="mord mathnormal">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8641em;"><span class="" style="top: -3.113em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span style="margin-right: 0.0502em;" class="mord mathnormal">B</span></span></span></span></span></span><br>Random Forest = bagging + random feature subsets.</span></li><li><b>Gradient Boosting</b><span><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>F</mi><mi>m</mi></msub><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo><mo>+</mo><mi>η</mi><mo>⋅</mo><msub><mi>h</mi><mi>m</mi></msub><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \eta\cdot h_m(\mathbf{x})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord"><span style="margin-right: 0.1389em;" class="mord mathnormal">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.1514em;"><span class="" style="top: -2.55em; margin-left: -0.1389em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathbf">x</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord"><span style="margin-right: 0.1389em;" class="mord mathnormal">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3011em;"><span class="" style="top: -2.55em; margin-left: -0.1389em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.2083em;"><span class=""></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathbf">x</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 0.6389em; vertical-align: -0.1944em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">η</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.1514em;"><span class="" style="top: -2.55em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathbf">x</span><span class="mclose">)</span></span></span></span></span></span><br>Each tree fits residuals of the ensemble.<br>Small <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">η</span></span></span></span></span> + more trees often beats large <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 0.625em; vertical-align: -0.1944em;"></span><span style="margin-right: 0.0359em;" class="mord mathnormal">η</span></span></span></span></span>.</span></li><li><b>XGBoost / LightGBM</b><span>XGBoost: regularized, second-order, handles missing values.<br>LightGBM: histogram splits <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">O</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height: 1em; vertical-align: -0.25em;"></span><span style="margin-right: 0.0278em;" class="mord mathcal">O</span><span class="mopen">(</span><span style="margin-right: 0.0502em;" class="mord mathnormal">B</span><span class="mclose">)</span></span></span></span></span>, leaf-wise growth — faster.<br>State-of-the-art for tabular ML.</span></li><li><b>Stacking</b><span>Base learners → out-of-fold predictions → meta-learner.<br>Meta-learner learns to combine base predictions.<br>Requires out-of-fold scheme to prevent data leakage.</span></li><li><b>Practical Hierarchy</b><span>1. Random Forest — fast, robust baseline<br>2. XGBoost/LightGBM — best tabular performance<br>3. Stacking — maximum performance, maximum complexity<br>Neural nets dominate images, text, audio — not tables.</span></li></ul>
+<div class="caution"><b>Watch out</b><p>More models doesn't always mean better performance. Ensemble diversity is essential — stacking five gradient boosters gives less benefit than combining a gradient booster, a random forest, and a linear model. Also: boosting is sensitive to noisy labels and outliers.</p></div>
+</section>
+<section class="part" id="review" aria-labelledby="hreview">
+<p class="part-kicker">Review · about 5 min</p>
+<h2 id="hreview">Review quiz</h2>
+<p class="part-intro">8 questions, including two from earlier chapters so they stay fresh. Each answer is explained. Score 80% or more to mark the chapter done.</p>
+<div class="quiz" id="quiz"></div>
+</section>
+<nav class="next" aria-label="Other chapters">
+<div class="next-row"><a class="" href="svm.html"><span class="dir">← Previous</span><span class="t">Support Vector Machines</span><span class="m">About 19 min</span></a><span></span></div>
+</nav>
+</main>
+<script>window.CHAPTER={"id":"ensemble","build":"20261215041744","store":"mlHandbook.v3","sections":["The Intuition","Bagging","Gradient Boosting","XGBoost, LightGBM, and Stacking","Worked Example","How It Connects"],"harness":"\n_results = []\ndef check(name, fn):\n    err = \"\"\n    try:\n        ok = bool(fn())\n    except Exception as e:\n        ok = False\n        err = str(e)\n    _results.append(ok)\n    print(\"__T__\" + (\"1\" if ok else \"0\") + \"|\" + name + (\"\" if not err else \" [error: \" + err + \"]\"))\n","questions":[{"q":"What two properties must base learners have for an ensemble to improve over a single model?","opts":["High precision and high recall","Each model must be better than random, and models must be diverse (make different errors)","All models must use the same algorithm and hyperparameters","Models must be trained on the exact same data"],"ans":1,"exp":"Two requirements: (1) accuracy — each model must be better than random guessing. (2) diversity — models must make different errors. Identical models averaging together is just one model."},{"q":"How does Gradient Boosting differ from Bagging?","opts":["Gradient Boosting trains models in parallel on random subsets; Bagging trains them sequentially","Gradient Boosting trains models sequentially, each correcting the errors of the ensemble so far; Bagging trains in parallel on different bootstrap samples","Gradient Boosting requires linear base learners; Bagging requires trees","Bagging uses gradient descent; Gradient Boosting uses random sampling"],"ans":1,"exp":"Bagging: parallel training on bootstrap samples, errors averaged. Gradient Boosting: sequential training where each new tree fits the residuals of the current ensemble."},{"q":"What does the learning rate η control in Gradient Boosting?","opts":["The depth of each decision tree","How much each new tree's contribution is shrunk before adding it to the ensemble","The number of bootstrap samples per tree","The proportion of features considered at each split"],"ans":1,"exp":"Each tree's predictions are multiplied by η: F_m(x) = F_{m-1}(x) + η × h_m(x). Small η makes each tree contribute less — requiring more trees but often better generalization."},{"q":"What is the main advantage of LightGBM over standard Gradient Boosting?","opts":["It uses second-order gradient information","Histogram-based binning and leaf-wise growth make it dramatically faster on large datasets","It applies L1/L2 regularization","It handles categorical features automatically"],"ans":1,"exp":"LightGBM bins continuous features into histograms, reducing split evaluation from O(n) to O(B). Combined with leaf-wise growth, it's dramatically faster on large datasets."},{"q":"In a stacking ensemble, what does the meta-learner train on?","opts":["The original training features directly","Out-of-fold predictions from base learners — generated on data each base learner never saw","The test set predictions from all base learners","A random subsample of the training set"],"ans":1,"exp":"The meta-learner trains on out-of-fold predictions to prevent data leakage. If base learners and meta-learner train on the same data, the meta-learner learns to trust whichever base learner overfits most."},{"q":"AdaBoost is sensitive to noisy data because:","opts":["It trains on bootstrap samples, amplifying noise","Misclassified samples get increased weight — noisy/mislabeled points become increasingly dominant","It uses very deep trees that memorize noise","It applies no regularization to individual learners"],"ans":1,"exp":"AdaBoost increases the weight of misclassified samples each round. Mislabeled or outlier points accumulate high weights, forcing subsequent learners to overfit to noise."},{"q":"Why is stacking rarely used in production despite winning competitions?","opts":["Stacking always overfits on real-world data","It requires labeled test data not available in production","Stacking adds significant complexity, maintenance burden, and fragility without always justifying the marginal gain","Stacking is protected by patents"],"ans":2,"exp":"Stacking requires careful out-of-fold schemes to prevent leakage. In production: more models to maintain, more failure points, harder to debug, and the gains over a well-tuned XGBoost are often marginal."},{"q":"In which order should you try ensemble methods when building a tabular ML model?","opts":["Stacking → XGBoost → Random Forest (most complex first)","Random Forest → XGBoost/LightGBM → Stacking (ascending complexity and tuning effort)","All three simultaneously, then pick the best","AdaBoost → Gradient Boosting → Stacking (historical order)"],"ans":1,"exp":"Start with Random Forest (fast, minimal tuning, strong baseline). If more needed: XGBoost/LightGBM. If still more needed: Stacking. Always start simple."}],"review":[{"q":"What two properties must base learners have for an ensemble to improve over a single model?","opts":["High precision and high recall","Each model must be better than random, and models must be diverse (make different errors)","All models must use the same algorithm and hyperparameters","Models must be trained on the exact same data"],"ans":1,"exp":"Two requirements: (1) accuracy — each model must be better than random guessing. (2) diversity — models must make different errors. Identical models averaging together is just one model.","from":null},{"q":"How does Gradient Boosting differ from Bagging?","opts":["Gradient Boosting trains models in parallel on random subsets; Bagging trains them sequentially","Gradient Boosting trains models sequentially, each correcting the errors of the ensemble so far; Bagging trains in parallel on different bootstrap samples","Gradient Boosting requires linear base learners; Bagging requires trees","Bagging uses gradient descent; Gradient Boosting uses random sampling"],"ans":1,"exp":"Bagging: parallel training on bootstrap samples, errors averaged. Gradient Boosting: sequential training where each new tree fits the residuals of the current ensemble.","from":null},{"q":"What is the main advantage of LightGBM over standard Gradient Boosting?","opts":["It uses second-order gradient information","Histogram-based binning and leaf-wise growth make it dramatically faster on large datasets","It applies L1/L2 regularization","It handles categorical features automatically"],"ans":1,"exp":"LightGBM bins continuous features into histograms, reducing split evaluation from O(n) to O(B). Combined with leaf-wise growth, it's dramatically faster on large datasets.","from":null},{"q":"AdaBoost is sensitive to noisy data because:","opts":["It trains on bootstrap samples, amplifying noise","Misclassified samples get increased weight — noisy/mislabeled points become increasingly dominant","It uses very deep trees that memorize noise","It applies no regularization to individual learners"],"ans":1,"exp":"AdaBoost increases the weight of misclassified samples each round. Mislabeled or outlier points accumulate high weights, forcing subsequent learners to overfit to noise.","from":null},{"q":"Why is stacking rarely used in production despite winning competitions?","opts":["Stacking always overfits on real-world data","It requires labeled test data not available in production","Stacking adds significant complexity, maintenance burden, and fragility without always justifying the marginal gain","Stacking is protected by patents"],"ans":2,"exp":"Stacking requires careful out-of-fold schemes to prevent leakage. In production: more models to maintain, more failure points, harder to debug, and the gains over a well-tuned XGBoost are often marginal.","from":null},{"q":"In which order should you try ensemble methods when building a tabular ML model?","opts":["Stacking → XGBoost → Random Forest (most complex first)","Random Forest → XGBoost/LightGBM → Stacking (ascending complexity and tuning effort)","All three simultaneously, then pick the best","AdaBoost → Gradient Boosting → Stacking (historical order)"],"ans":1,"exp":"Start with Random Forest (fast, minimal tuning, strong baseline). If more needed: XGBoost/LightGBM. If still more needed: Stacking. Always start simple.","from":null},{"q":"What is 'bootstrapping' in the context of Random Forest?","opts":["A method to reduce tree depth by pruning","Sampling n points with replacement — some repeat, some are omitted","Scaling features before building each tree","Initializing tree weights randomly"],"ans":1,"exp":"Bootstrap sampling draws n samples with replacement. Each sample includes ~63% unique points, giving each tree a different training set and creating model diversity.","from":"From Chapter 6: Decision Trees & Random Forest"},{"q":"What does L2 regularization add to the loss function?","opts":["A term proportional to the sum of absolute weight values","A term proportional to the sum of squared weight values","A penalty on the number of features used","A bonus for correctly classified examples"],"ans":1,"exp":"L2 adds λΣwi² to the loss. The squared term makes large weights quadratically expensive, pushing weights toward (but not to) zero.","from":"From Chapter 5: Overfitting & Regularization"}],"code":{"template":"import math, random\nrandom.seed(7)\n\ndef mean(v):\n    return sum(v)/len(v) if v else 0\n\ndef stump(X, r):\n    \"\"\"Best single split of X for targets r. Returns (threshold, left value, right value). (Provided.)\"\"\"\n    best = (None, 0, 0, float('inf'))\n    for t in sorted(set(X)):\n        L = [r[i] for i in range(len(X)) if X[i] \u003c= t]\n        R = [r[i] for i in range(len(X)) if X[i] > t]\n        if not L or not R:\n            continue\n        loss = sum((v - mean(L))**2 for v in L) + sum((v - mean(R))**2 for v in R)\n        if loss \u003c best[3]:\n            best = (t, mean(L), mean(R), loss)\n    return best[:3]\n\ndef stump_predict(x, t, left, right):\n    return left if x \u003c= t else right\n\ndef boost(X, y, lr=0.3, rounds=8):\n    \"\"\"Return (final predictions, RMSE before each round).\"\"\"\n    F = [mean(y)] * len(X)        # start from the mean\n    history = []\n    for _ in range(rounds):\n        # TODO: residuals = what the ensemble still gets wrong\n        res = [0 for i in range(len(X))]\n        history.append(math.sqrt(mean([r**2 for r in res])))\n        t, left, right = stump(X, res)\n        # TODO: add lr times the stump's prediction to F\n    return F, history\n\nX = [i*0.5 for i in range(1, 13)]\ny = [x**2 + random.gauss(0, 1) for x in X]\n\nF, history = boost(X, y, lr=0.3, rounds=8)\nprint(f\"Start: predict the mean, {mean(y):.2f}\")\nprint(f\"{'Round':>5} {'RMSE':>8}\")\nfor i, e in enumerate(history):\n    print(f\"{i+1:>5} {e:>8.3f} {'#'*int(e*2)}\")\nprint()\nprint(\"Final predictions (first 6):\")\nfor x, p, a in list(zip(X, F, y))[:6]:\n    print(f\"  x={x:.1f}: pred={p:.2f}, actual={a:.2f}\")\n","solution":"import math, random\nrandom.seed(7)\n\ndef mean(v):\n    return sum(v)/len(v) if v else 0\n\ndef stump(X, r):\n    \"\"\"Best single split of X for targets r. Returns (threshold, left value, right value). (Provided.)\"\"\"\n    best = (None, 0, 0, float('inf'))\n    for t in sorted(set(X)):\n        L = [r[i] for i in range(len(X)) if X[i] \u003c= t]\n        R = [r[i] for i in range(len(X)) if X[i] > t]\n        if not L or not R:\n            continue\n        loss = sum((v - mean(L))**2 for v in L) + sum((v - mean(R))**2 for v in R)\n        if loss \u003c best[3]:\n            best = (t, mean(L), mean(R), loss)\n    return best[:3]\n\ndef stump_predict(x, t, left, right):\n    return left if x \u003c= t else right\n\ndef boost(X, y, lr=0.3, rounds=8):\n    \"\"\"Return (final predictions, RMSE before each round).\"\"\"\n    F = [mean(y)] * len(X)        # start from the mean\n    history = []\n    for _ in range(rounds):\n        res = [y[i] - F[i] for i in range(len(X))]\n        history.append(math.sqrt(mean([r**2 for r in res])))\n        t, left, right = stump(X, res)\n        F = [F[i] + lr*stump_predict(X[i], t, left, right) for i in range(len(X))]\n    return F, history\n\nX = [i*0.5 for i in range(1, 13)]\ny = [x**2 + random.gauss(0, 1) for x in X]\n\nF, history = boost(X, y, lr=0.3, rounds=8)\nprint(f\"Start: predict the mean, {mean(y):.2f}\")\nprint(f\"{'Round':>5} {'RMSE':>8}\")\nfor i, e in enumerate(history):\n    print(f\"{i+1:>5} {e:>8.3f} {'#'*int(e*2)}\")\nprint()\nprint(\"Final predictions (first 6):\")\nfor x, p, a in list(zip(X, F, y))[:6]:\n    print(f\"  x={x:.1f}: pred={p:.2f}, actual={a:.2f}\")\n","tests":"_F, _h = boost([1,2,3,4], [1,1,5,5], lr=1.0, rounds=1)\ncheck(\"Round 1 starts from the mean, so RMSE is 2\", lambda: abs(_h[0] - 2) \u003c 1e-9)\ncheck(\"One full step on a perfect split fits [1,1,5,5]\", lambda: all(abs(a - b) \u003c 1e-9 for a, b in zip(_F, [1,1,5,5])))\n_F2, _h2 = boost([1,2,3,4,5,6], [2,4,3,8,9,7], lr=0.3, rounds=10)\ncheck(\"Error shrinks every round\", lambda: all(_h2[i+1] \u003c _h2[i] for i in range(len(_h2) - 1)))\ncheck(\"A smaller learning rate takes smaller steps\", lambda: boost([1,2,3,4], [1,1,5,5], lr=0.1, rounds=1)[0][0] > 2.5)\n"}};</script>
+<script>(function(){
+'use strict';
+const D=window.CHAPTER,STORE=D.store||'mlHandbook.v3';
+let store={};try{store=JSON.parse(localStorage.getItem(STORE))||{};}catch(e){}
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(store));}catch(e){}};
+const mine=store[D.id]||(store[D.id]={});
+mine.last=Date.now();store.lastId=D.id;save();
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduced=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── Top bar: reading progress and title, one cheap update per frame ──
+const bar=$('.bar'),fill=$('.bar-progress'),h1=$('h1');
+let ticking=false;
+function onScroll(){
+  if(ticking) return;ticking=true;
+  requestAnimationFrame(()=>{
+    ticking=false;
+    const y=window.scrollY,max=document.documentElement.scrollHeight-innerHeight;
+    fill.style.transform=`scaleX(${max>0?Math.min(1,y/max):0})`;
+    bar.classList.toggle('scrolled',y>4);
+    bar.classList.toggle('titled',h1.getBoundingClientRect().bottom<0);
+  });
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll,{passive:true});onScroll();
+
+// ── One multiple-choice question, used by the quick checks and the review quiz ──
+function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+let qid=0;
+function question(box,q,opts){
+  const id='q'+(++qid),ord=shuffle(q.opts.length);
+  box.innerHTML=`${opts.top||''}${q.from?`<p class="q-from">${esc(q.from)}</p>`:''}<p class="q-text" id="${id}">${q.q}</p>
+    <div class="opts" role="group" aria-labelledby="${id}">${ord.map((oi,k)=>`<button type="button" class="opt" data-oi="${oi}"><span class="k">${'ABCD'[k]}</span><span>${q.opts[oi]}</span></button>`).join('')}</div>
+    <div class="q-after" aria-live="polite"></div>`;
+  box.querySelector('.opts').addEventListener('click',e=>{
+    const o=e.target.closest('.opt');if(!o||o.disabled) return;
+    const oi=+o.dataset.oi,ok=oi===q.ans;
+    box.querySelectorAll('.opt').forEach(b=>{const v=+b.dataset.oi;b.disabled=true;b.classList.add(v===q.ans?'right':v===oi?'wrong':'dim');});
+    box.querySelector('.q-after').innerHTML=`<p class="why"><b>${ok?'Right.':'Not quite.'}</b> ${q.exp}</p>${opts.next?`<div class="q-next"><button class="btn primary" type="button" data-act="next">${opts.next}</button></div>`:''}`;
+    opts.onAnswer&&opts.onAnswer(ok);
+  });
+  if(opts.focus) box.querySelector('.q-text').scrollIntoView?.({block:'nearest',behavior:reduced?'auto':'smooth'});
+}
+
+// ── Quick checks after the main sections ──
+mine.checks=mine.checks||{};
+document.querySelectorAll('.qcheck').forEach(el=>{
+  const i=+el.dataset.q,q=D.questions[i],box=el.querySelector('.qbox');
+  const prior=mine.checks[i];
+  question(box,q,{top:prior!==undefined?`<p class="q-prior">${prior?'You got this one before. Still sure?':'You missed this one last time. Try it again.'}</p>`:'',onAnswer:ok=>{mine.checks[i]=ok;save();}});
+});
+
+// ── Review quiz at the end, one question at a time ──
+const qz=$('#quiz'),R=D.review;
+let marks=[],at=0;
+function dots(){return `<span class="dots" aria-hidden="true">${R.map((_,i)=>`<i class="${marks[i]===true?'ok':marks[i]===false?'no':i===at?'cur':''}"></i>`).join('')}</span>`;}
+function drawR(focus){
+  if(at>=R.length){
+    const right=marks.filter(Boolean).length,pct=Math.round(100*right/R.length);
+    const first=mine.bestPct===undefined||mine.bestPct<80;
+    if(mine.bestPct===undefined||pct>mine.bestPct){mine.bestPct=pct;mine.best=right;save();}
+    const pass=pct>=80;
+    const msg=pct===100?'Every one right.':pass?'That clears the 80% mark.':'Under 80% this time. The explanations above point to what to reread.';
+    const nxt=$('.next a.r');
+    qz.innerHTML=`<div class="result" role="status" tabindex="-1"><p class="big">${right} of ${R.length}</p><p>${msg}${pass&&first?' This chapter is marked done on the contents page.':''}</p><div class="result-actions"><button class="btn" type="button" data-act="again">Try again</button>${pass&&nxt?`<a class="btn primary" href="${nxt.getAttribute('href')}">Next chapter →</a>`:''}</div></div>`;
+    if(focus) $('.result',qz).focus?.();
+    return;
+  }
+  question(qz,R[at],{top:`<div class="q-top"><span>Question ${at+1} of ${R.length}</span>${dots()}</div>`,next:at===R.length-1?'See your score':'Next question',focus,
+    onAnswer:ok=>{marks[at]=ok;const d=qz.querySelector('.dots');if(d)d.outerHTML=dots();}});
+}
+qz.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');if(!a) return;
+  if(a.dataset.act==='next'){at++;drawR(true);}
+  if(a.dataset.act==='again'){marks=[];at=0;drawR(true);}
+});
+drawR(false);
+
+// ── Worked example: one step at a time, with a way to see them all ──
+document.querySelectorAll('.body.worked').forEach(body=>{
+  const kids=[...body.children],first=kids.findIndex(k=>k.classList.contains('step'));
+  if(first<0) return;
+  const chunks=[];let cur=null;
+  kids.slice(first+1).forEach(k=>{if(k.classList.contains('step')||!cur){cur=[];chunks.push(cur);}cur.push(k);});
+  if(!chunks.length) return;
+  const total=chunks.length+1;let shown=1;
+  chunks.forEach(c=>c.forEach(k=>k.hidden=true));
+  const ctl=document.createElement('div');ctl.className='step-ctl';
+  const nextB=document.createElement('button'),allB=document.createElement('button');
+  nextB.type=allB.type='button';nextB.className='btn primary';allB.className='btn quiet';allB.textContent='Show all steps';
+  ctl.append(nextB,allB);chunks[0][0].before(ctl);
+  const label=()=>{nextB.textContent=`Show step ${shown+1} of ${total}`;};label();
+  const showChunk=c=>{c.forEach(k=>k.hidden=false);};
+  const finish=()=>ctl.remove();
+  nextB.addEventListener('click',()=>{
+    const c=chunks[shown-1];showChunk(c);shown++;
+    if(shown>=total){finish();} else {c[c.length-1].after(ctl);label();}
+    c[0].scrollIntoView?.({block:'nearest',behavior:reduced?'auto':'smooth'});
+  });
+  allB.addEventListener('click',()=>{chunks.forEach(showChunk);finish();});
+});
+
+// ── Where the reader is: current section, and whether they reached the recap ──
+const secs=[...document.querySelectorAll('.sec')];
+if('IntersectionObserver' in window){
+  let saveT=0;
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){const n=+e.target.dataset.sec;if(n&&n!==mine.at){mine.at=n;clearTimeout(saveT);saveT=setTimeout(save,400);}}});
+  },{rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(s=>io.observe(s));
+  const recap=$('#recap');
+  if(recap){const ro=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){ro.disconnect();if(!mine.read){mine.read=true;save();}}});ro.observe(recap);}
+}
+// Offer a way back to the last section read, unless the link already points somewhere.
+(function(){
+  const n=mine.at,el=$('#resume-here');
+  if(!el||location.hash||!n||n<2||n>D.sections.length) return;
+  el.innerHTML=`<a href="#s${n}">Pick up where you left off: <b>${esc(D.sections[n-1])}</b> →</a>`;el.hidden=false;
+})();
+
+// ── Python exercise: Skulpt loads only when it is needed ──
+const CD=D.code,ta=$('#editor'),out=$('#out');
+if(CD&&ta){
+  ta.value=mine.code||CD.template;
+  const grow=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';};
+  grow();
+  ta.addEventListener('input',()=>{grow();if(ta.value===CD.template)delete mine.code;else mine.code=ta.value;save();});
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Tab'&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey){e.preventDefault();document.execCommand?document.execCommand('insertText',false,'    '):ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end');}
+    if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();run(false);}
+  });
+  let sk=null,busy=false;
+  const SK='https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/';
+  const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s);});
+  const loadSk=()=>sk||(sk=script(SK+'skulpt.min.js').then(()=>script(SK+'skulpt-stdlib.js')).catch(e=>{sk=null;throw e;}));
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();setTimeout(()=>loadSk().catch(()=>{}),300);}},{rootMargin:'600px'});io.observe(ta);}
+  const btns=[...document.querySelectorAll('[data-run]')];
+  const setBusy=v=>{busy=v;btns.forEach(b=>b.disabled=v);};
+  function py(code,onOut){
+    setBusy(true);
+    if(!window.Sk) out.textContent='Loading Python (first run only)…';
+    return loadSk().catch(()=>{throw new Error('Python could not load. Check your connection and try again.');}).then(()=>{
+      Sk.configure({output:onOut,execLimit:10000,yieldLimit:50,read:f=>{if(Sk.builtinFiles&&Sk.builtinFiles.files[f])return Sk.builtinFiles.files[f];throw new Error("File not found: '"+f+"'");}});
+      return Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true));
+    }).finally(()=>setBusy(false));
+  }
+  const perr=e=>/TimeLimitError/.test(String(e))?'Your code ran for more than 10 seconds and was stopped. Look for a loop that never ends.':String(e);
+  function run(check){
+    if(busy) return;
+    out.className='out';out.textContent=check?'Checking…':'Running…';
+    let txt='';
+    const code=check?ta.value+'\n'+D.harness+'\n'+CD.tests:ta.value;
+    py(code,t=>{txt+=t;if(!check)out.textContent=txt;}).then(()=>{
+      if(!check){if(!txt)out.textContent='(No output. Add a print() to see results.)';return;}
+      const res=txt.split('\n').filter(l=>l.startsWith('__T__')).map(l=>({ok:l[5]==='1',name:l.slice(7)}));
+      const pass=res.filter(r=>r.ok).length,all=res.length>0&&pass===res.length;
+      out.className='out'+(all?' ok':'');
+      out.innerHTML=`<ul>${res.map(r=>`<li class="${r.ok?'pass':'fail'}">${esc(r.name)}</li>`).join('')}</ul><p class="sum">${all?'All checks passed. Nice work.':`${pass} of ${res.length} checks passed. Fix the ones marked ✗ and check again.`}</p>`;
+      if(all){mine.passed=true;save();}
+    }).catch(e=>{out.className='out err';out.textContent=(txt&&!check?txt+'\n\n':'')+perr(e);});
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-run]');if(!b) return;
+    const a=b.dataset.run;
+    if(a==='run') run(false);
+    else if(a==='check') run(true);
+    else if(a==='solution'){
+      if(ta.value!==CD.template&&ta.value!==CD.solution&&!confirm('Replace your code with the solution? Reset brings back the starter.')) return;
+      ta.value=CD.solution;mine.code=CD.solution;save();grow();out.className='out';out.textContent='Solution loaded. Press Run to see it work.';
+    } else if(a==='reset'){ta.value=CD.template;delete mine.code;save();grow();out.className='out';out.textContent='Press Run to see the output, or Check to test your code.';}
+  });
+}
+
+// ── Fresh copy: reload once if this page is older than the published one ──
+(function(){
+  const B=D.build;if(!B||!window.fetch) return;
+  const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
+    if(!v||!v.build||v.build===B) return;
+    let t=null;try{t=sessionStorage.getItem('mlHandbook.reload');}catch(e){}
+    if(t===v.build) return;try{sessionStorage.setItem('mlHandbook.reload',v.build);}catch(e){}
+    location.replace(location.pathname+'?v='+encodeURIComponent(v.build)+location.hash);
+  }).catch(()=>{});
+  check();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
+})();
+})();
+</script>
+
+</body></html>
