@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Machine Learning Handbook</title>
+<meta name="description" content="A free, interactive machine learning handbook: 12 chapters with clear explanations, quizzes, live visualizations and Python exercises that run in your browser.">
+<meta name="theme-color" content="#FAF9F7">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Machine Learning Handbook">
+<meta property="og:description" content="12 interactive chapters on core machine learning: learn, review, quiz yourself, explore visualizations and write Python in the browser.">
+<meta property="og:url" content="https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231A1714'/%3E%3Ctext x='16' y='21.5' font-family='Arial,sans-serif' font-size='13' font-weight='700' fill='%23FAF9F7' text-anchor='middle'%3EML%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
@@ -456,15 +464,55 @@ canvas.viz-canvas{display:block;width:100%;height:auto;max-height:340px;touch-ac
 .viz-tab{padding:20px 20px 40px;}
 .viz-slider{width:80px;}
 canvas.viz-canvas{max-height:260px;}}
+
+/* ── Added: focus, progress, chapter nav, challenge checks ── */
+a.nav-item{text-decoration:none;color:inherit;}
+h1.topic-title{margin-top:0;}
+:focus-visible{outline:2px solid #3B6EA8;outline-offset:2px;border-radius:4px;}
+.nav-item:focus-visible,.tab:focus-visible,.option:focus-visible,.section-head:focus-visible{outline-offset:-2px;}
+.nav-badge{margin-left:auto;font-family:'Geist Mono',monospace;font-size:10px;color:var(--text-faint);white-space:nowrap;}
+.nav-badge.good{color:#2A5C3F;}
+.brand-progress{margin-top:6px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;width:150px;}
+.brand-progress span{display:block;height:100%;background:#3A7D55;width:0;transition:width .3s;}
+.chapter-nav{display:flex;justify-content:space-between;gap:12px;padding:0 48px 48px;flex-wrap:wrap;}
+.chapter-nav button{flex:1 1 220px;max-width:340px;text-align:left;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-panel);cursor:pointer;font-family:'Geist',sans-serif;color:var(--text-mid);transition:border-color .15s;}
+.chapter-nav button:hover{border-color:var(--text-mid);color:var(--text-strong);}
+.chapter-nav button.next{text-align:right;margin-left:auto;}
+.chapter-nav .cn-dir{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);margin-bottom:3px;}
+.chapter-nav .cn-title{font-size:13.5px;font-weight:600;}
+.result-breakdown{text-align:left;max-width:640px;margin:24px auto 0;font-family:'Geist',sans-serif;font-size:13px;color:var(--text-mid);}
+.rb-item{padding:10px 12px;border:1px solid var(--border-light);border-radius:6px;margin-bottom:8px;line-height:1.5;}
+.rb-item.ok .rb-mark{color:#2A5C3F;}
+.rb-item.miss{border-color:#E7CFC3;background:#FBF6F3;}
+.rb-item.miss .rb-mark{color:#8C3A20;}
+.rb-mark{font-weight:700;margin-right:6px;}
+.rb-detail{font-size:12px;color:var(--text-faint);margin-top:4px;}
+.rb-detail b{color:var(--text-mid);font-weight:600;}
+.best-score{font-size:12px;color:var(--text-faint);margin:-4px 0 16px;}
+.btn-check{padding:7px 16px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:#8BE9FD;color:#282A36;font-family:'Geist Mono',monospace;}
+.btn-check:hover{opacity:.85;}
+.editor-actions{flex-wrap:wrap;}
+.editor-actions .spacer{flex:1;}
+.challenge-status{font-family:'Geist Mono',monospace;font-size:11px;color:#2A5C3F;margin-top:6px;}
+.challenge-desc code{font-family:'Geist Mono',monospace;font-size:11.5px;background:var(--bg-input);padding:1px 4px;border-radius:3px;}
+.challenge-intro{font-size:13px;color:var(--text-mid);line-height:1.6;margin-bottom:16px;max-width:var(--content-w);}
+.test-list{list-style:none;margin:0;padding:0;}
+.test-list li{padding:2px 0;}
+.test-list .pass{color:#50FA7B;}
+.test-list .fail{color:#FF6E6E;}
+.test-summary{margin-top:8px;font-weight:600;}
+.output-box.ok{box-shadow:inset 3px 0 0 #50FA7B;}
+@media(max-width:768px){.chapter-nav{padding:0 20px 32px;}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
 </style>
 </head>
 <body>
-<button class="mobile-menu-btn" id="menuBtn"><span></span><span></span><span></span></button>
+<button class="mobile-menu-btn" id="menuBtn" aria-label="Open chapter list" aria-controls="sidebar" aria-expanded="false"><span></span><span></span><span></span></button>
 <div class="sidebar-overlay" id="overlay"></div>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-<div class="brand"><div><div class="brand-text">ML Handbook</div><div class="brand-sub">9 chapters · interactive</div></div></div>
-<nav class="nav-scroll" id="navList"></nav>
+<div class="brand"><div><div class="brand-text">ML Handbook</div><div class="brand-sub" id="brandSub">12 chapters · interactive</div><div class="brand-progress" aria-hidden="true"><span id="brandProgress"></span></div></div></div>
+<nav class="nav-scroll" id="navList" aria-label="Chapters"></nav>
 </aside>
 <main class="main" id="mainContent"></main>
 </div>
@@ -668,7 +716,7 @@ const topics=[
     {q:"Which metric is best for comparing two documents as word frequency vectors?",opts:["Euclidean distance","Manhattan distance","Cosine similarity","Hamming distance"],ans:2,exp:"Cosine similarity measures the angle between vectors, ignoring magnitude. A short and a long document discussing the same topic will have different lengths but similar directions."},
     {q:"Two features: age (0–100) and income (0–200,000). Without scaling in KNN:",opts:["Both contribute equally","Age dominates","Income dominates — differences in income dwarf age differences","The model normalizes features internally"],ans:2,exp:"Income differences (e.g. $50,000) contribute 50,000² = 2.5 billion to squared Euclidean distance. Age differences (e.g. 10 years) contribute 100. Income completely dominates."},
     {q:"What is the curse of dimensionality?",opts:["Too many hyperparameters","In high dimensions, all pairwise distances converge — data becomes sparse and 'nearest' loses meaning","The exponential increase in training time as features increase","When features exceed the number of training samples"],ans:1,exp:"As dimensions increase, data becomes increasingly sparse and all points become approximately equidistant. The concept of 'nearest neighbor' breaks down."},
-    {q:"Manhattan distance between (1,2) and (4,6):",opts:["5 (Euclidean)","7 (|4-1| + |6-2| = 3 + 4)","25 (squared Euclidean)","sqrt(25) = 5"],ans:1,exp:"Manhattan = Σ|ai-bi| = |4-1| + |6-2| = 3 + 4 = 7. Sum of absolute differences in each dimension."},
+    {q:"Manhattan distance between (1,2) and (4,6):",opts:["5","7","25","12"],ans:1,exp:"Manhattan = Σ|ai-bi| = |4-1| + |6-2| = 3 + 4 = 7: the sum of absolute differences in each dimension. 5 is the Euclidean (straight-line) distance, and 25 is its square."},
     {q:"Cosine similarity = 1.0 between two vectors means:",opts:["The vectors are perpendicular (unrelated)","The vectors point in exactly the same direction","The vectors are opposite in direction","The vectors have the same magnitude"],ans:1,exp:"cos(0°) = 1: vectors point in the same direction. cos(90°) = 0: perpendicular. cos(180°) = -1: opposite."},
     {q:"Why fit the scaler on training data only?",opts:["Fitting on full data is too expensive","Fitting on full data includes test set statistics, leaking test information into training — data leakage","The scaler can only process data it was trained on","Test data has different distributions that confuse the scaler"],ans:1,exp:"If you fit the scaler on train+test together, the test set's mean and variance influence the transformation applied during training. This is data leakage."},
     {q:"When is Manhattan distance preferable to Euclidean?",opts:["When you need straight-line distance between geographic coordinates","When features are high-dimensional and you want a metric less sensitive to outlier feature differences","When you need to compare direction of feature vectors","When all features are binary"],ans:1,exp:"Manhattan doesn't square differences, so a single feature with a very large difference doesn't dominate. In high dimensions, this makes Manhattan more robust."}
@@ -812,351 +860,21 @@ const topics=[
 ];
 
 // ── CODING CHALLENGES ────────────────────────────────────────────────────
+// Each challenge: template (starter with TODOs), solution, and tests run by Check.
+const CHECK_HARNESS="\n_results = []\ndef check(name, fn):\n    err = \"\"\n    try:\n        ok = bool(fn())\n    except Exception as e:\n        ok = False\n        err = str(e)\n    _results.append(ok)\n    print(\"__T__\" + (\"1\" if ok else \"0\") + \"|\" + name + (\"\" if not err else \" [error: \" + err + \"]\"))\n";
 const codingChallenges={
-
-'what-is-ml':[{title:"Classify ML Tasks by Paradigm",desc:"Given a list of ML tasks, classify each as supervised, unsupervised, semi-supervised, or reinforcement learning.",template:`def classify(task):
-    tasks = {
-        "spam detection with labeled emails": "supervised",
-        "grouping customers by purchase history": "unsupervised",
-        "robot learning to walk using rewards": "reinforcement",
-        "image classification with few labels and many unlabeled": "semi_supervised",
-        "predicting house prices from labeled data": "supervised",
-        "finding anomalies in server logs": "unsupervised",
-    }
-    return tasks.get(task, "unknown")
-
-for task in [
-    "spam detection with labeled emails",
-    "grouping customers by purchase history",
-    "robot learning to walk using rewards",
-    "image classification with few labels and many unlabeled",
-]:
-    print(f"{task[:48]:50s} -> {classify(task)}")`}],
-'linear-regression':[{title:"Linear Regression from Scratch",desc:"Implement gradient descent to find the best slope and intercept.",template:`hours  = [1,2,3,4,5,6,7,8]
-scores = [52,55,60,65,70,73,80,85]
-
-def train(X, y, lr=0.01, epochs=1000):
-    w, b, n = 0.0, 0.0, len(X)
-    for _ in range(epochs):
-        yh = [w*x+b for x in X]
-        dw = 2/n*sum((yh[i]-y[i])*X[i] for i in range(n))
-        db = 2/n*sum(yh[i]-y[i] for i in range(n))
-        w -= lr*dw; b -= lr*db
-    return w, b
-
-def mse(yt, yp): return sum((a-b)**2 for a,b in zip(yt,yp))/len(yt)
-
-w,b = train(hours, scores)
-preds = [w*x+b for x in hours]
-print(f"Model: score = {w:.2f}*hours + {b:.2f}")
-print(f"MSE: {mse(scores,preds):.2f}")
-print()
-for h,p,a in zip(hours,preds,scores):
-    print(f"  {h} hrs -> predicted: {p:.1f}, actual: {a}")`}],
-'logistic-regression':[{title:"Logistic Regression — Sigmoid and Log Loss",desc:"Implement the sigmoid, binary cross-entropy loss, and a simple logistic regression classifier.",template:`import math, random; random.seed(42)
-
-def sigmoid(z): return 1/(1+math.exp(-z))
-
-def bce(yt, yp):
-    return -sum(yt[i]*math.log(yp[i]+1e-9)+(1-yt[i])*math.log(1-yp[i]+1e-9)
-                for i in range(len(yt)))/len(yt)
-
-def train(X, y, lr=0.1, epochs=500):
-    w1,w2,b = 0.0,0.0,0.0
-    for _ in range(epochs):
-        p = [sigmoid(w1*x[0]+w2*x[1]+b) for x in X]
-        n = len(X)
-        dw1 = sum((p[i]-y[i])*X[i][0] for i in range(n))/n
-        dw2 = sum((p[i]-y[i])*X[i][1] for i in range(n))/n
-        db  = sum(p[i]-y[i] for i in range(n))/n
-        w1-=lr*dw1; w2-=lr*dw2; b-=lr*db
-    return w1,w2,b
-
-X=[[2.5,3],[3,4.5],[1.5,2],[4,5.5],[1,1.5],
-   [5,6],[2,1],[6,5],[1.5,3.5],[5.5,4.5]]
-y=[0,0,0,1,0,1,0,1,0,1]
-w1,w2,b = train(X,y)
-p = [sigmoid(w1*x[0]+w2*x[1]+b) for x in X]
-preds=[1 if v>0.5 else 0 for v in p]
-acc=sum(a==b for a,b in zip(preds,y))/len(y)
-print(f"w1={w1:.3f}, w2={w2:.3f}, b={b:.3f}")
-print(f"Loss={bce(y,p):.4f}  Accuracy={acc:.0%}")
-for i,(pr,ac) in enumerate(zip(preds,y)):
-    print(f"  [{i+1}] pred={pr} actual={ac} {'OK' if pr==ac else 'X'} (p={p[i]:.2f})")`}],
-'model-evaluation':[{title:"Confusion Matrix & Metrics from Scratch",desc:"Compute TP, TN, FP, FN and derive precision, recall, and F1.",template:`def metrics(yt, yp):
-    TP=sum(1 for t,p in zip(yt,yp) if t==1 and p==1)
-    TN=sum(1 for t,p in zip(yt,yp) if t==0 and p==0)
-    FP=sum(1 for t,p in zip(yt,yp) if t==0 and p==1)
-    FN=sum(1 for t,p in zip(yt,yp) if t==1 and p==0)
-    acc=( TP+TN)/(TP+TN+FP+FN)
-    prec=TP/(TP+FP) if TP+FP else 0
-    rec =TP/(TP+FN) if TP+FN else 0
-    f1  =2*prec*rec/(prec+rec) if prec+rec else 0
-    return TP,TN,FP,FN,acc,prec,rec,f1
-
-print("=== Balanced ===")
-yt=[1,0,1,1,0,0,1,0,1,0]; yp=[1,0,1,0,0,1,1,0,0,0]
-TP,TN,FP,FN,acc,prec,rec,f1=metrics(yt,yp)
-print(f"  TP={TP} TN={TN} FP={FP} FN={FN}")
-print(f"  Accuracy={acc:.2f}  Precision={prec:.2f}  Recall={rec:.2f}  F1={f1:.2f}")
-
-print()
-print("=== Imbalanced (always predict majority) ===")
-yt2=[0]*18+[1]*2; yp2=[0]*20
-TP,TN,FP,FN,acc,prec,rec,f1=metrics(yt2,yp2)
-print(f"  Accuracy={acc:.2f}  <- looks great!")
-print(f"  Precision={prec:.2f}  Recall={rec:.2f}  F1={f1:.2f}")
-print("  Caught 0 positive cases -- completely useless!")`}],
-'overfitting':[{title:"Observe Overfitting with Polynomial Degree",desc:"Fit polynomials of increasing degree and watch train vs test error diverge.",template:`import math, random; random.seed(0)
-
-def poly(x,d): return [x**i for i in range(d+1)]
-
-def fit(X,y,d):
-    n,k=len(X),d+1; F=[poly(x,d) for x in X]
-    FtF=[[sum(F[i][a]*F[i][b] for i in range(n)) for b in range(k)] for a in range(k)]
-    FtY=[sum(F[i][a]*y[i] for i in range(n)) for a in range(k)]
-    m=[FtF[r][:]+[FtY[r]] for r in range(k)]
-    for c in range(k):
-        pv=max(range(c,k),key=lambda r:abs(m[r][c])); m[c],m[pv]=m[pv],m[c]
-        for r in range(k):
-            if r!=c and m[c][c]!=0:
-                f=m[r][c]/m[c][c]; m[r]=[m[r][cc]-f*m[c][cc] for cc in range(k+1)]
-    return [m[r][k]/m[r][r] if m[r][r]!=0 else 0 for r in range(k)]
-
-def pred(x,w): return sum(c*x**i for i,c in enumerate(w))
-def rmse(yt,yp): return math.sqrt(sum((a-b)**2 for a,b in zip(yt,yp))/len(yt))
-
-X=[i*0.3 for i in range(20)]; y=[math.sin(x)+random.gauss(0,.15) for x in X]
-Xtr,ytr=X[:14],y[:14]; Xte,yte=X[14:],y[14:]
-
-print(f"{'Deg':>5} {'Train RMSE':>11} {'Test RMSE':>11}")
-print("-"*32)
-for d in [1,2,3,5,8,11]:
-    try:
-        w=fit(Xtr,ytr,d)
-        tr=rmse(ytr,[pred(x,w) for x in Xtr])
-        te=rmse(yte,[pred(x,w) for x in Xte])
-        print(f"{d:>5} {tr:>11.4f} {te:>11.4f}{'  <- OVERFIT!' if te>tr*3 else ''}")
-    except: print(f"{d:>5} {'error':>11} {'error':>11}")`}],
-'decision-trees':[{title:"Gini Impurity & Best Split",desc:"Implement Gini impurity and find the best split threshold for a single feature.",template:`def gini(labels):
-    if not labels: return 0
-    n=len(labels); c={}
-    for l in labels: c[l]=c.get(l,0)+1
-    return 1-sum((v/n)**2 for v in c.values())
-
-def best_split(X,y):
-    pg=gini(y); n=len(y); best=(-1,None)
-    for t in sorted(set(X)):
-        L=[y[i] for i in range(n) if X[i]<=t]
-        R=[y[i] for i in range(n) if X[i]>t]
-        if not L or not R: continue
-        g=pg-(len(L)/n*gini(L)+len(R)/n*gini(R))
-        if g>best[0]: best=(g,t)
-    return best
-
-ages=[22,25,28,30,35,38,42,45,50,55,60,65]
-buys=[0,0,0,1,1,0,1,1,1,0,0,0]
-print(f"Parent Gini: {gini(buys):.4f}")
-gain,t=best_split(ages,buys)
-L=[buys[i] for i in range(len(ages)) if ages[i]<=t]
-R=[buys[i] for i in range(len(ages)) if ages[i]>t]
-print(f"Best split: age <= {t}")
-print(f"Information Gain: {gain:.4f}")
-print(f"Left  (<= {t}): {L}  Gini={gini(L):.4f}")
-print(f"Right (>  {t}): {R}  Gini={gini(R):.4f}")`}],
-'distances':[{title:"Distance Metrics Comparison",desc:"Implement Euclidean distance, Manhattan distance, and cosine similarity, then compare them.",template:`import math
-
-def euclidean(a,b): return math.sqrt(sum((x-y)**2 for x,y in zip(a,b)))
-def manhattan(a,b): return sum(abs(x-y) for x,y in zip(a,b))
-def cosine(a,b):
-    dot=sum(x*y for x,y in zip(a,b))
-    na=math.sqrt(sum(x*x for x in a)); nb=math.sqrt(sum(x*x for x in b))
-    return dot/(na*nb) if na and nb else 0
-
-def standardize(pts):
-    n,d=len(pts),len(pts[0])
-    mu=[sum(p[j] for p in pts)/n for j in range(d)]
-    sg=[math.sqrt(sum((p[j]-mu[j])**2 for p in pts)/n) for j in range(d)]
-    sg=[s or 1 for s in sg]
-    return [[(p[j]-mu[j])/sg[j] for j in range(d)] for p in pts]
-
-pts=[[25,30000],[27,31000],[55,90000],[57,92000]]
-std=standardize(pts)
-lab=["Young A","Young B","Senior A","Senior B"]
-
-def compare(points, metric, name, digits=3):
-    print(f"=== {name} ===")
-    for i in range(len(points)):
-        for j in range(i+1,len(points)):
-            d=metric(points[i],points[j])
-            shown=round(d,digits)
-            print(f"  {lab[i]:<10} <-> {lab[j]:<10}: {shown}")
-    print()
-
-compare(pts, euclidean, "Euclidean distance (UNSCALED)", 0)
-compare(pts, manhattan, "Manhattan distance (UNSCALED)", 0)
-compare(std, euclidean, "Euclidean distance (SCALED)")
-compare(std, manhattan, "Manhattan distance (SCALED)")
-compare(std, cosine, "Cosine similarity (SCALED)")
-
-print("Note: cosine is similarity, so higher means more alike.")`}],
-'knn':[{title:"KNN Classifier from Scratch",desc:"Implement a KNN classifier using Euclidean distance. Test with different values of K.",template:`import math
-
-def eu(a,b): return math.sqrt(sum((x-y)**2 for x,y in zip(a,b)))
-
-def knn(Xtr,ytr,x,k):
-    d=sorted(zip([eu(x,xi) for xi in Xtr],ytr))[:k]
-    v={}
-    for dist,lab in d: v[lab]=v.get(lab,0)+1
-    return max(v,key=v.get),d
-
-def acc(Xtr,ytr,Xte,yte,k):
-    return sum(knn(Xtr,ytr,x,k)[0]==y for x,y in zip(Xte,yte))/len(yte)
-
-Xtr=[[.2,.8],[.8,.6],[.9,.9],[.1,.2],[.3,.3],
-     [.7,.7],[.4,.6],[.6,.4],[.2,.4],[.8,.3]]
-ytr=[0,1,1,0,0,1,0,1,0,1]
-Xte=[[.5,.5],[.1,.9],[.9,.1],[.7,.8]]; yte=[1,0,0,1]
-
-print("KNN accuracy for different K values:")
-for k in [1,3,5]:
-    print(f"  K={k}: {acc(Xtr,ytr,Xte,yte,k):.0%}")
-print()
-print("Prediction for [0.5, 0.5] with K=3:")
-p,neigh=knn(Xtr,ytr,[.5,.5],3)
-for d,l in neigh: print(f"  class={l}, dist={d:.3f}")
-print(f"  Prediction: {p}")`}],
-'clustering':[{title:"K-Means from Scratch",desc:"Implement the full K-Means algorithm and watch centroids converge.",template:`import math,random; random.seed(42)
-def dist(a,b): return math.sqrt(sum((x-y)**2 for x,y in zip(a,b)))
-
-def kmeans(X,k,iters=100):
-    C=[random.choice(X)[:]]; 
-    for _ in range(k-1):
-        ds=[min(dist(x,c)**2 for c in C) for x in X]
-        r=random.random()*sum(ds); cu=0
-        for i,d in enumerate(ds):
-            cu+=d
-            if cu>=r: C.append(X[i][:]); break
-    for _ in range(iters):
-        L=[min(range(k),key=lambda c:dist(x,C[c])) for x in X]
-        nC=[]
-        for c in range(k):
-            pts=[X[i] for i in range(len(X)) if L[i]==c]
-            nC.append([sum(p[d] for p in pts)/len(pts) for d in range(len(X[0]))] if pts else C[c][:])
-        if nC==C: break
-        C=nC
-    inertia=sum(dist(X[i],C[L[i]])**2 for i in range(len(X)))
-    return L,C,inertia
-
-data=([[random.gauss(1,.3),random.gauss(1,.3)] for _ in range(15)]+
-      [[random.gauss(5,.4),random.gauss(5,.4)] for _ in range(15)]+
-      [[random.gauss(9,.3),random.gauss(1,.3)] for _ in range(15)])
-
-L,C,iner=kmeans(data,3)
-print("K-Means Results (K=3):")
-for i,(c,n) in enumerate(zip(C,[L.count(i) for i in range(3)])):
-    print(f"  Cluster {i}: centroid=({c[0]:.2f},{c[1]:.2f}), {n} points")
-print(f"  Inertia: {iner:.2f}")
-print()
-print("Inertia vs K (look for the elbow):")
-for k in [1,2,3,4,5]:
-    _,_,iv=kmeans(data,k)
-    print(f"  K={k}: {iv:7.1f} {'#'*int(iv/30)}")`}],
-'naive-bayes':[{title:"Gaussian Naive Bayes from Scratch",desc:"Implement GNB: learn per-class mean and variance, predict using Bayes' theorem.",template:`import math
-
-def gpdf(x,mu,var):
-    if var==0: return 1.0 if x==mu else 0.0
-    return math.exp(-(x-mu)**2/(2*var))/math.sqrt(2*math.pi*var)
-
-class GNB:
-    def fit(self,X,y):
-        self.cls=list(set(y)); n=len(y)
-        self.prior={c:y.count(c)/n for c in self.cls}
-        self.stats={}
-        for c in self.cls:
-            pts=[X[i] for i in range(n) if y[i]==c]; d=len(pts[0])
-            mu=[sum(p[j] for p in pts)/len(pts) for j in range(d)]
-            va=[sum((p[j]-mu[j])**2 for p in pts)/len(pts) for j in range(d)]
-            self.stats[c]=(mu,va)
-    def predict(self,X):
-        res=[]
-        for x in X:
-            best,bsc=None,float('-inf')
-            for c in self.cls:
-                mu,va=self.stats[c]
-                lp=math.log(self.prior[c])
-                for j in range(len(x)): lp+=math.log(gpdf(x[j],mu[j],va[j])+1e-300)
-                if lp>bsc: bsc,best=lp,c
-            res.append(best)
-        return res
-
-X=[[5.1,1.4],[4.9,1.4],[6.7,5.6],[6.3,4.7],[5.8,5.1],
-   [4.7,1.3],[6.0,4.0],[5.4,1.7],[6.9,5.1],[5.0,1.6]]
-y=[0,0,2,1,2,0,1,0,2,0]
-nb=GNB(); nb.fit(X,y)
-preds=nb.predict(X)
-print(f"Training accuracy: {sum(p==a for p,a in zip(preds,y))/len(y):.0%}")
-print()
-print("Per-class statistics:")
-for c in nb.cls:
-    mu,_=nb.stats[c]; print(f"  Class {c}: mu=[{mu[0]:.2f},{mu[1]:.2f}] prior={nb.prior[c]:.2f}")
-print()
-print("New point predictions:")
-for pt,p in zip([[5.5,1.5],[6.5,5.0]],nb.predict([[5.5,1.5],[6.5,5.0]])):
-    print(f"  {pt} -> class {p}")`}],
-'svm':[{title:"SVM Margin — Support Vector Analysis",desc:"Visualize which points become support vectors and how the margin is defined.",template:`import math
-def dot(a,b): return sum(x*y for x,y in zip(a,b))
-
-X=[[1,1],[2,1],[1,2],[2,2],[3,3],[5,4],[4,5],[5,5],[6,4],[4,6]]
-y=[-1,-1,-1,-1,-1,1,1,1,1,1]
-w=[0.5,0.5]; b=-3.0  # fixed hyperplane for illustration
-
-margin_w=2/math.sqrt(sum(wi**2 for wi in w))
-print("Decision boundary: 0.5*x1 + 0.5*x2 - 3 = 0")
-print(f"Margin width = 2/||w|| = {margin_w:.3f}")
-print()
-print(f"{'Point':12} {'Class':>5} {'Score':>8} {'Functional':>11}")
-print("-"*44)
-for x,cls in zip(X,y):
-    score=dot(w,x)+b
-    fm=cls*score
-    sv=" <- SV" if abs(fm-1.0)<0.45 else ""
-    print(f"  {str(x):10} {cls:>+4}   {score:>7.2f}   {fm:>9.2f}{sv}")
-print()
-print("Key insight: only support vectors define the boundary.")
-print("All other points could be removed without changing the model.")`}],
-'ensemble':[{title:"Gradient Boosting on Residuals",desc:"Implement the core gradient boosting loop: fit a stump to residuals, update the ensemble.",template:`import math,random; random.seed(7)
-def mean(v): return sum(v)/len(v) if v else 0
-
-def stump(X,r):
-    best=(None,0,0,float('inf'))
-    for t in sorted(set(X)):
-        L=[r[i] for i in range(len(X)) if X[i]<=t]
-        R=[r[i] for i in range(len(X)) if X[i]>t]
-        if not L or not R: continue
-        loss=sum((v-mean(L))**2 for v in L)+sum((v-mean(R))**2 for v in R)
-        if loss<best[3]: best=(t,mean(L),mean(R),loss)
-    return best[:3]
-
-def sp(x,t,vl,vr): return vl if x<=t else vr
-
-X=[i*.5 for i in range(1,13)]
-y=[x**2+random.gauss(0,1) for x in X]
-lr=0.3; F=[mean(y)]*len(X)
-
-print(f"Initial prediction (mean): {mean(y):.2f}")
-print(f"{'Iter':>5} {'RMSE':>8}  Stump")
-print("-"*45)
-for it in range(8):
-    res=[y[i]-F[i] for i in range(len(X))]
-    rmse=math.sqrt(mean([r**2 for r in res]))
-    t,vl,vr=stump(X,res)
-    F=[F[i]+lr*sp(X[i],t,vl,vr) for i in range(len(X))]
-    print(f"{it+1:>5} {rmse:>8.3f}  x<={t} -> {vl:.2f}, else -> {vr:.2f}")
-print()
-print("Final predictions (first 6):")
-for x,p,a in list(zip(X,F,y))[:6]:
-    print(f"  x={x:.1f}: pred={p:.2f}, actual={a:.2f}")`}]
+"what-is-ml":[{"title": "Name the Learning Paradigm", "desc": "Write <code>paradigm()</code>: given how much of the data is labeled and whether an agent learns from rewards, return supervised, unsupervised, semi_supervised or reinforcement.", "template": "def paradigm(labeled_fraction, has_rewards):\n    \"\"\"labeled_fraction: share of examples that come with the correct answer (0 to 1).\n    has_rewards: True when an agent learns from reward signals.\"\"\"\n    # TODO: return \"reinforcement\", \"supervised\", \"unsupervised\" or \"semi_supervised\"\n    return \"unknown\"\n\ntasks = [\n    (\"Spam filter, 50,000 labeled emails\", 1.0, False),\n    (\"Group customers by purchase history\", 0.0, False),\n    (\"Robot learns to walk from rewards\", 0.0, True),\n    (\"X-rays: 300 labeled, 20,000 unlabeled\", 0.015, False),\n    (\"Predict house prices from past sales\", 1.0, False),\n    (\"Flag unusual server logs, no labels\", 0.0, False),\n]\nfor name, frac, rewards in tasks:\n    print(f\"{name:40s} -> {paradigm(frac, rewards)}\")\n", "solution": "def paradigm(labeled_fraction, has_rewards):\n    \"\"\"labeled_fraction: share of examples that come with the correct answer (0 to 1).\n    has_rewards: True when an agent learns from reward signals.\"\"\"\n    if has_rewards:\n        return \"reinforcement\"\n    if labeled_fraction == 1:\n        return \"supervised\"\n    if labeled_fraction == 0:\n        return \"unsupervised\"\n    return \"semi_supervised\"\n\ntasks = [\n    (\"Spam filter, 50,000 labeled emails\", 1.0, False),\n    (\"Group customers by purchase history\", 0.0, False),\n    (\"Robot learns to walk from rewards\", 0.0, True),\n    (\"X-rays: 300 labeled, 20,000 unlabeled\", 0.015, False),\n    (\"Predict house prices from past sales\", 1.0, False),\n    (\"Flag unusual server logs, no labels\", 0.0, False),\n]\nfor name, frac, rewards in tasks:\n    print(f\"{name:40s} -> {paradigm(frac, rewards)}\")\n", "tests": "check(\"Fully labeled data is supervised\", lambda: paradigm(1, False) == \"supervised\")\ncheck(\"No labels is unsupervised\", lambda: paradigm(0, False) == \"unsupervised\")\ncheck(\"A few labels is semi_supervised\", lambda: paradigm(0.2, False) == \"semi_supervised\")\ncheck(\"Learning from rewards is reinforcement\", lambda: paradigm(0, True) == \"reinforcement\")\ncheck(\"Rewards win even when labels exist\", lambda: paradigm(1, True) == \"reinforcement\")\n"}],
+"linear-regression":[{"title": "Linear Regression from Scratch", "desc": "Fill in the gradients of the mean squared error and the <code>mse()</code> function, then watch gradient descent find the slope and intercept.", "template": "hours  = [1, 2, 3, 4, 5, 6, 7, 8]\nscores = [52, 55, 60, 65, 70, 73, 80, 85]\n\ndef train(X, y, lr=0.01, epochs=1000):\n    w, b, n = 0.0, 0.0, len(X)\n    for _ in range(epochs):\n        yh = [w*x + b for x in X]\n        # TODO: gradients of MSE = (1/n)*sum((yh - y)^2) with respect to w and b\n        dw = 0.0\n        db = 0.0\n        w -= lr*dw\n        b -= lr*db\n    return w, b\n\ndef mse(y_true, y_pred):\n    # TODO: the mean of the squared differences\n    return 0.0\n\nw, b = train(hours, scores)\npreds = [w*x + b for x in hours]\nprint(f\"Model: score = {w:.2f}*hours + {b:.2f}\")\nprint(f\"MSE: {mse(scores, preds):.2f}\")\nprint()\nfor h, p, a in zip(hours, preds, scores):\n    print(f\"  {h} hrs -> predicted: {p:.1f}, actual: {a}\")\n", "solution": "hours  = [1, 2, 3, 4, 5, 6, 7, 8]\nscores = [52, 55, 60, 65, 70, 73, 80, 85]\n\ndef train(X, y, lr=0.01, epochs=1000):\n    w, b, n = 0.0, 0.0, len(X)\n    for _ in range(epochs):\n        yh = [w*x + b for x in X]\n        dw = 2/n * sum((yh[i] - y[i]) * X[i] for i in range(n))\n        db = 2/n * sum(yh[i] - y[i] for i in range(n))\n        w -= lr*dw\n        b -= lr*db\n    return w, b\n\ndef mse(y_true, y_pred):\n    return sum((a - b)**2 for a, b in zip(y_true, y_pred)) / len(y_true)\n\nw, b = train(hours, scores)\npreds = [w*x + b for x in hours]\nprint(f\"Model: score = {w:.2f}*hours + {b:.2f}\")\nprint(f\"MSE: {mse(scores, preds):.2f}\")\nprint()\nfor h, p, a in zip(hours, preds, scores):\n    print(f\"  {h} hrs -> predicted: {p:.1f}, actual: {a}\")\n", "tests": "check(\"mse([1,2,3], [1,2,5]) is 4/3\", lambda: abs(mse([1,2,3], [1,2,5]) - 4/3) < 1e-9)\ncheck(\"mse of a perfect fit is 0\", lambda: mse([2,4], [2,4]) == 0)\n_w, _b = train([1,2,3,4], [3,5,7,9], lr=0.05, epochs=3000)\ncheck(\"Recovers y = 2x + 1 (slope)\", lambda: abs(_w - 2) < 0.05)\ncheck(\"Recovers y = 2x + 1 (intercept)\", lambda: abs(_b - 1) < 0.05)\n_w2, _b2 = train(hours, scores)\ncheck(\"Study-hours model has MSE under 1.5\", lambda: mse(scores, [_w2*x + _b2 for x in hours]) < 1.5)\n"}],
+"logistic-regression":[{"title": "Logistic Regression: Sigmoid and Log Loss", "desc": "Write the sigmoid, the binary cross-entropy loss and the gradient step, then train a classifier on ten points.", "template": "import math\n\ndef sigmoid(z):\n    # TODO: squash z into (0, 1)\n    return 0.5\n\ndef bce(y_true, y_prob):\n    # TODO: average of -[y*log(p) + (1-y)*log(1-p)]  (add 1e-9 inside each log)\n    return 0.0\n\ndef train(X, y, lr=0.1, epochs=500):\n    w1, w2, b = 0.0, 0.0, 0.0\n    n = len(X)\n    for _ in range(epochs):\n        p = [sigmoid(w1*x[0] + w2*x[1] + b) for x in X]\n        # TODO: gradients of the average log loss: mean of (p - y) times the input\n        dw1 = 0.0\n        dw2 = 0.0\n        db = 0.0\n        w1 -= lr*dw1; w2 -= lr*dw2; b -= lr*db\n    return w1, w2, b\n\nX = [[2.5,3],[3,4.5],[1.5,2],[4,5.5],[1,1.5],\n     [5,6],[2,1],[6,5],[1.5,3.5],[5.5,4.5]]\ny = [0,0,0,1,0,1,0,1,0,1]\nw1, w2, b = train(X, y)\np = [sigmoid(w1*x[0] + w2*x[1] + b) for x in X]\npreds = [1 if v > 0.5 else 0 for v in p]\nacc = sum(a == t for a, t in zip(preds, y)) / len(y)\nprint(f\"w1={w1:.3f}, w2={w2:.3f}, b={b:.3f}\")\nprint(f\"Loss={bce(y, p):.4f}  Accuracy={acc:.0%}\")\nfor i, (pr, ac) in enumerate(zip(preds, y)):\n    print(f\"  [{i+1}] pred={pr} actual={ac} {'OK' if pr == ac else 'X'} (p={p[i]:.2f})\")\n", "solution": "import math\n\ndef sigmoid(z):\n    return 1 / (1 + math.exp(-z))\n\ndef bce(y_true, y_prob):\n    n = len(y_true)\n    return -sum(y_true[i]*math.log(y_prob[i] + 1e-9) + (1 - y_true[i])*math.log(1 - y_prob[i] + 1e-9)\n                for i in range(n)) / n\n\ndef train(X, y, lr=0.1, epochs=500):\n    w1, w2, b = 0.0, 0.0, 0.0\n    n = len(X)\n    for _ in range(epochs):\n        p = [sigmoid(w1*x[0] + w2*x[1] + b) for x in X]\n        dw1 = sum((p[i] - y[i]) * X[i][0] for i in range(n)) / n\n        dw2 = sum((p[i] - y[i]) * X[i][1] for i in range(n)) / n\n        db = sum(p[i] - y[i] for i in range(n)) / n\n        w1 -= lr*dw1; w2 -= lr*dw2; b -= lr*db\n    return w1, w2, b\n\nX = [[2.5,3],[3,4.5],[1.5,2],[4,5.5],[1,1.5],\n     [5,6],[2,1],[6,5],[1.5,3.5],[5.5,4.5]]\ny = [0,0,0,1,0,1,0,1,0,1]\nw1, w2, b = train(X, y)\np = [sigmoid(w1*x[0] + w2*x[1] + b) for x in X]\npreds = [1 if v > 0.5 else 0 for v in p]\nacc = sum(a == t for a, t in zip(preds, y)) / len(y)\nprint(f\"w1={w1:.3f}, w2={w2:.3f}, b={b:.3f}\")\nprint(f\"Loss={bce(y, p):.4f}  Accuracy={acc:.0%}\")\nfor i, (pr, ac) in enumerate(zip(preds, y)):\n    print(f\"  [{i+1}] pred={pr} actual={ac} {'OK' if pr == ac else 'X'} (p={p[i]:.2f})\")\n", "tests": "check(\"sigmoid(0) is 0.5\", lambda: abs(sigmoid(0) - 0.5) < 1e-9)\ncheck(\"sigmoid(4) is about 0.982\", lambda: abs(sigmoid(4) - 0.98201) < 1e-4)\ncheck(\"sigmoid(-4) is about 0.018\", lambda: abs(sigmoid(-4) - 0.01799) < 1e-4)\ncheck(\"Confident and right gives a small loss (about 0.105)\", lambda: abs(bce([1,0], [0.9,0.1]) - 0.10536) < 1e-3)\ncheck(\"Confident and wrong costs more than confident and right\", lambda: bce([1], [0.1]) > bce([1], [0.9]))\n_X = [[2.5,3],[3,4.5],[1.5,2],[4,5.5],[1,1.5],[5,6],[2,1],[6,5],[1.5,3.5],[5.5,4.5]]\n_y = [0,0,0,1,0,1,0,1,0,1]\n_a, _c, _d = train(_X, _y)\ncheck(\"Trained model classifies all 10 points correctly\",\n      lambda: all((1 if sigmoid(_a*x[0] + _c*x[1] + _d) > 0.5 else 0) == t for x, t in zip(_X, _y)))\n"}],
+"model-evaluation":[{"title": "Confusion Matrix and Metrics from Scratch", "desc": "Count TP, TN, FP and FN, then derive accuracy, precision, recall and F1. Guard against dividing by zero.", "template": "def metrics(y_true, y_pred):\n    pairs = list(zip(y_true, y_pred))\n    # TODO: count each cell of the confusion matrix\n    TP = 0\n    TN = 0\n    FP = 0\n    FN = 0\n    # TODO: accuracy, precision, recall, F1 (use 0 when a denominator is 0)\n    acc = 0\n    prec = 0\n    rec = 0\n    f1 = 0\n    return TP, TN, FP, FN, acc, prec, rec, f1\n\nprint(\"=== Balanced ===\")\nyt = [1,0,1,1,0,0,1,0,1,0]; yp = [1,0,1,0,0,1,1,0,0,0]\nTP, TN, FP, FN, acc, prec, rec, f1 = metrics(yt, yp)\nprint(f\"  TP={TP} TN={TN} FP={FP} FN={FN}\")\nprint(f\"  Accuracy={acc:.2f}  Precision={prec:.2f}  Recall={rec:.2f}  F1={f1:.2f}\")\nprint()\nprint(\"=== Imbalanced (always predict the majority) ===\")\nyt2 = [0]*18 + [1]*2; yp2 = [0]*20\nTP, TN, FP, FN, acc, prec, rec, f1 = metrics(yt2, yp2)\nprint(f\"  Accuracy={acc:.2f}  <- looks great!\")\nprint(f\"  Precision={prec:.2f}  Recall={rec:.2f}  F1={f1:.2f}\")\nprint(\"  Caught 0 positive cases: the model is useless.\")\n", "solution": "def metrics(y_true, y_pred):\n    pairs = list(zip(y_true, y_pred))\n    TP = sum(1 for t, p in pairs if t == 1 and p == 1)\n    TN = sum(1 for t, p in pairs if t == 0 and p == 0)\n    FP = sum(1 for t, p in pairs if t == 0 and p == 1)\n    FN = sum(1 for t, p in pairs if t == 1 and p == 0)\n    acc = (TP + TN) / len(pairs)\n    prec = TP / (TP + FP) if TP + FP else 0\n    rec = TP / (TP + FN) if TP + FN else 0\n    f1 = 2*prec*rec / (prec + rec) if prec + rec else 0\n    return TP, TN, FP, FN, acc, prec, rec, f1\n\nprint(\"=== Balanced ===\")\nyt = [1,0,1,1,0,0,1,0,1,0]; yp = [1,0,1,0,0,1,1,0,0,0]\nTP, TN, FP, FN, acc, prec, rec, f1 = metrics(yt, yp)\nprint(f\"  TP={TP} TN={TN} FP={FP} FN={FN}\")\nprint(f\"  Accuracy={acc:.2f}  Precision={prec:.2f}  Recall={rec:.2f}  F1={f1:.2f}\")\nprint()\nprint(\"=== Imbalanced (always predict the majority) ===\")\nyt2 = [0]*18 + [1]*2; yp2 = [0]*20\nTP, TN, FP, FN, acc, prec, rec, f1 = metrics(yt2, yp2)\nprint(f\"  Accuracy={acc:.2f}  <- looks great!\")\nprint(f\"  Precision={prec:.2f}  Recall={rec:.2f}  F1={f1:.2f}\")\nprint(\"  Caught 0 positive cases: the model is useless.\")\n", "tests": "_m = metrics([1,0,1,1,0,0,1,0,1,0], [1,0,1,0,0,1,1,0,0,0])\ncheck(\"Counts TP=3, TN=4, FP=1, FN=2\", lambda: _m[:4] == (3, 4, 1, 2))\ncheck(\"Accuracy is 0.7\", lambda: abs(_m[4] - 0.7) < 1e-9)\ncheck(\"Precision is 0.75\", lambda: abs(_m[5] - 0.75) < 1e-9)\ncheck(\"Recall is 0.6\", lambda: abs(_m[6] - 0.6) < 1e-9)\ncheck(\"F1 is 2/3\", lambda: abs(_m[7] - 2/3) < 1e-9)\n_z = metrics([0]*18 + [1]*2, [0]*20)\ncheck(\"No positive predictions: accuracy 0.9, precision and F1 are 0\", lambda: abs(_z[4] - 0.9) < 1e-9 and _z[5] == 0 and _z[7] == 0)\n"}],
+"overfitting":[{"title": "Watch Overfitting Happen", "desc": "The polynomial fitter is done for you. Write <code>predict()</code> and <code>rmse()</code>, then see train and test error drift apart as the degree grows.", "template": "import math, random\nrandom.seed(2)\n\ndef fit(X, y, d):\n    \"\"\"Least-squares polynomial fit of degree d. Returns weights w[0..d]. (Provided.)\"\"\"\n    n, k = len(X), d + 1\n    F = [[x**i for i in range(k)] for x in X]\n    A = [[sum(F[i][a]*F[i][c] for i in range(n)) for c in range(k)] for a in range(k)]\n    v = [sum(F[i][a]*y[i] for i in range(n)) for a in range(k)]\n    m = [A[r][:] + [v[r]] for r in range(k)]\n    for c in range(k):\n        pv = max(range(c, k), key=lambda r: abs(m[r][c])); m[c], m[pv] = m[pv], m[c]\n        for r in range(k):\n            if r != c and m[c][c] != 0:\n                f = m[r][c] / m[c][c]\n                m[r] = [m[r][cc] - f*m[c][cc] for cc in range(k + 1)]\n    return [m[r][k] / m[r][r] if m[r][r] != 0 else 0 for r in range(k)]\n\ndef predict(x, w):\n    # TODO: w[0] + w[1]*x + w[2]*x**2 + ...\n    return 0\n\ndef rmse(y_true, y_pred):\n    # TODO: square root of the mean squared error\n    return 0\n\nX = [i*0.3 for i in range(20)]\ny = [math.sin(x) + random.gauss(0, 0.15) for x in X]\nXte, yte = X[1::3], y[1::3]          # every third point is held out for testing\nXtr = [x for i, x in enumerate(X) if i % 3 != 1]\nytr = [v for i, v in enumerate(y) if i % 3 != 1]\n\nrows = []\nfor d in [1, 3, 5, 8, 10, 12]:\n    w = fit(Xtr, ytr, d)\n    rows.append((d, rmse(ytr, [predict(x, w) for x in Xtr]), rmse(yte, [predict(x, w) for x in Xte])))\nbest = min(rows, key=lambda r: r[2])[0]\n\nprint(f\"{'Degree':>6} {'Train RMSE':>11} {'Test RMSE':>11}\")\nprint(\"-\"*31)\nfor d, tr, te in rows:\n    note = \"  <- best on test\" if d == best else (\"  <- overfit\" if te > 3*tr else \"\")\n    print(f\"{d:>6} {tr:>11.4f} {te:>11.4f}{note}\")\nprint()\nprint(\"Train error keeps falling. Test error falls, then climbs: that climb is overfitting.\")\n", "solution": "import math, random\nrandom.seed(2)\n\ndef fit(X, y, d):\n    \"\"\"Least-squares polynomial fit of degree d. Returns weights w[0..d]. (Provided.)\"\"\"\n    n, k = len(X), d + 1\n    F = [[x**i for i in range(k)] for x in X]\n    A = [[sum(F[i][a]*F[i][c] for i in range(n)) for c in range(k)] for a in range(k)]\n    v = [sum(F[i][a]*y[i] for i in range(n)) for a in range(k)]\n    m = [A[r][:] + [v[r]] for r in range(k)]\n    for c in range(k):\n        pv = max(range(c, k), key=lambda r: abs(m[r][c])); m[c], m[pv] = m[pv], m[c]\n        for r in range(k):\n            if r != c and m[c][c] != 0:\n                f = m[r][c] / m[c][c]\n                m[r] = [m[r][cc] - f*m[c][cc] for cc in range(k + 1)]\n    return [m[r][k] / m[r][r] if m[r][r] != 0 else 0 for r in range(k)]\n\ndef predict(x, w):\n    return sum(c * x**i for i, c in enumerate(w))\n\ndef rmse(y_true, y_pred):\n    return math.sqrt(sum((a - b)**2 for a, b in zip(y_true, y_pred)) / len(y_true))\n\nX = [i*0.3 for i in range(20)]\ny = [math.sin(x) + random.gauss(0, 0.15) for x in X]\nXte, yte = X[1::3], y[1::3]          # every third point is held out for testing\nXtr = [x for i, x in enumerate(X) if i % 3 != 1]\nytr = [v for i, v in enumerate(y) if i % 3 != 1]\n\nrows = []\nfor d in [1, 3, 5, 8, 10, 12]:\n    w = fit(Xtr, ytr, d)\n    rows.append((d, rmse(ytr, [predict(x, w) for x in Xtr]), rmse(yte, [predict(x, w) for x in Xte])))\nbest = min(rows, key=lambda r: r[2])[0]\n\nprint(f\"{'Degree':>6} {'Train RMSE':>11} {'Test RMSE':>11}\")\nprint(\"-\"*31)\nfor d, tr, te in rows:\n    note = \"  <- best on test\" if d == best else (\"  <- overfit\" if te > 3*tr else \"\")\n    print(f\"{d:>6} {tr:>11.4f} {te:>11.4f}{note}\")\nprint()\nprint(\"Train error keeps falling. Test error falls, then climbs: that climb is overfitting.\")\n", "tests": "check(\"predict(2, [1, 2, 3]) is 1 + 4 + 12 = 17\", lambda: predict(2, [1, 2, 3]) == 17)\ncheck(\"predict with no x terms returns the constant\", lambda: predict(5, [7]) == 7)\ncheck(\"rmse([0,0], [3,4]) is about 3.536\", lambda: abs(rmse([0,0], [3,4]) - math.sqrt(12.5)) < 1e-9)\n_X = [i*0.3 for i in range(14)]\n_y = [math.sin(x) for x in _X]\ncheck(\"A degree-8 fit has lower train error than a straight line\",\n      lambda: rmse(_y, [predict(x, fit(_X, _y, 8)) for x in _X]) < rmse(_y, [predict(x, fit(_X, _y, 1)) for x in _X]))\n"}],
+"decision-trees":[{"title": "Gini Impurity and the Best Split", "desc": "Write <code>gini()</code>, then try every threshold on one feature and keep the split with the largest impurity drop.", "template": "def gini(labels):\n    # TODO: 1 - sum of squared class proportions (0 for an empty list)\n    return 0\n\ndef best_split(X, y):\n    \"\"\"Return (gain, threshold) for the split X <= threshold with the largest Gini drop.\"\"\"\n    parent, n = gini(y), len(y)\n    best = (-1, None)\n    for t in sorted(set(X)):\n        left = [y[i] for i in range(n) if X[i] <= t]\n        right = [y[i] for i in range(n) if X[i] > t]\n        if not left or not right:\n            continue\n        # TODO: gain = parent - weighted Gini of the two sides; keep the best\n    return best\n\nages = [22, 25, 28, 30, 35, 38, 42, 45, 50, 55, 60, 65]\nbuys = [0, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0]\nprint(f\"Parent Gini: {gini(buys):.4f}\")\ngain, t = best_split(ages, buys)\nprint(f\"Best split: age <= {t}   (Gini drop {gain:.4f})\")\nif t is not None:\n    L = [buys[i] for i in range(len(ages)) if ages[i] <= t]\n    R = [buys[i] for i in range(len(ages)) if ages[i] > t]\n    print(f\"Left  (<= {t}): {L}  Gini={gini(L):.4f}\")\n    print(f\"Right (>  {t}): {R}  Gini={gini(R):.4f}\")\n", "solution": "def gini(labels):\n    if not labels:\n        return 0\n    n, counts = len(labels), {}\n    for c in labels:\n        counts[c] = counts.get(c, 0) + 1\n    return 1 - sum((v/n)**2 for v in counts.values())\n\ndef best_split(X, y):\n    \"\"\"Return (gain, threshold) for the split X <= threshold with the largest Gini drop.\"\"\"\n    parent, n = gini(y), len(y)\n    best = (-1, None)\n    for t in sorted(set(X)):\n        left = [y[i] for i in range(n) if X[i] <= t]\n        right = [y[i] for i in range(n) if X[i] > t]\n        if not left or not right:\n            continue\n        gain = parent - (len(left)/n*gini(left) + len(right)/n*gini(right))\n        if gain > best[0]:\n            best = (gain, t)\n    return best\n\nages = [22, 25, 28, 30, 35, 38, 42, 45, 50, 55, 60, 65]\nbuys = [0, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0]\nprint(f\"Parent Gini: {gini(buys):.4f}\")\ngain, t = best_split(ages, buys)\nprint(f\"Best split: age <= {t}   (Gini drop {gain:.4f})\")\nif t is not None:\n    L = [buys[i] for i in range(len(ages)) if ages[i] <= t]\n    R = [buys[i] for i in range(len(ages)) if ages[i] > t]\n    print(f\"Left  (<= {t}): {L}  Gini={gini(L):.4f}\")\n    print(f\"Right (>  {t}): {R}  Gini={gini(R):.4f}\")\n", "tests": "check(\"A 50/50 node has Gini 0.5\", lambda: abs(gini([0,0,1,1]) - 0.5) < 1e-9)\ncheck(\"A pure node has Gini 0\", lambda: gini([1,1,1]) == 0)\ncheck(\"An empty node has Gini 0\", lambda: gini([]) == 0)\ncheck(\"Three equal classes give Gini 2/3\", lambda: abs(gini([0,1,2]) - 2/3) < 1e-9)\ncheck(\"A perfectly separable feature splits at 3\", lambda: best_split([1,2,3,4,5,6], [0,0,0,1,1,1])[1] == 3)\ncheck(\"The perfect split removes all impurity (gain 0.5)\", lambda: abs(best_split([1,2,3,4,5,6], [0,0,0,1,1,1])[0] - 0.5) < 1e-9)\n"}],
+"distances":[{"title": "Distance Metrics and Scaling", "desc": "Write Euclidean distance, Manhattan distance and cosine similarity, then see how scaling changes which points look close.", "template": "import math\n\ndef euclidean(a, b):\n    # TODO: straight-line distance\n    return 0\n\ndef manhattan(a, b):\n    # TODO: sum of absolute differences\n    return 0\n\ndef cosine(a, b):\n    # TODO: dot(a, b) / (|a| * |b|), or 0 if either vector is all zeros\n    return 0\n\ndef standardize(points):\n    \"\"\"Z-score each column. (Provided.)\"\"\"\n    n, d = len(points), len(points[0])\n    mu = [sum(p[j] for p in points)/n for j in range(d)]\n    sd = [math.sqrt(sum((p[j] - mu[j])**2 for p in points)/n) or 1 for j in range(d)]\n    return [[(p[j] - mu[j])/sd[j] for j in range(d)] for p in points]\n\npts = [[25, 30000], [27, 31000], [55, 90000], [57, 92000]]   # [age, income]\nstd = standardize(pts)\nnames = [\"Young A\", \"Young B\", \"Senior A\", \"Senior B\"]\n\ndef compare(points, metric, title, digits=3):\n    print(f\"=== {title} ===\")\n    for i in range(len(points)):\n        for j in range(i + 1, len(points)):\n            print(f\"  {names[i]:<9} <-> {names[j]:<9}: {round(metric(points[i], points[j]), digits)}\")\n    print()\n\ncompare(pts, euclidean, \"Euclidean (unscaled: income dominates)\", 0)\ncompare(std, euclidean, \"Euclidean (scaled)\")\ncompare(std, manhattan, \"Manhattan (scaled)\")\ncompare(std, cosine, \"Cosine similarity (scaled, higher = more alike)\")\n", "solution": "import math\n\ndef euclidean(a, b):\n    return math.sqrt(sum((x - y)**2 for x, y in zip(a, b)))\n\ndef manhattan(a, b):\n    return sum(abs(x - y) for x, y in zip(a, b))\n\ndef cosine(a, b):\n    dot = sum(x*y for x, y in zip(a, b))\n    na = math.sqrt(sum(x*x for x in a))\n    nb = math.sqrt(sum(x*x for x in b))\n    return dot / (na*nb) if na and nb else 0\n\ndef standardize(points):\n    \"\"\"Z-score each column. (Provided.)\"\"\"\n    n, d = len(points), len(points[0])\n    mu = [sum(p[j] for p in points)/n for j in range(d)]\n    sd = [math.sqrt(sum((p[j] - mu[j])**2 for p in points)/n) or 1 for j in range(d)]\n    return [[(p[j] - mu[j])/sd[j] for j in range(d)] for p in points]\n\npts = [[25, 30000], [27, 31000], [55, 90000], [57, 92000]]   # [age, income]\nstd = standardize(pts)\nnames = [\"Young A\", \"Young B\", \"Senior A\", \"Senior B\"]\n\ndef compare(points, metric, title, digits=3):\n    print(f\"=== {title} ===\")\n    for i in range(len(points)):\n        for j in range(i + 1, len(points)):\n            print(f\"  {names[i]:<9} <-> {names[j]:<9}: {round(metric(points[i], points[j]), digits)}\")\n    print()\n\ncompare(pts, euclidean, \"Euclidean (unscaled: income dominates)\", 0)\ncompare(std, euclidean, \"Euclidean (scaled)\")\ncompare(std, manhattan, \"Manhattan (scaled)\")\ncompare(std, cosine, \"Cosine similarity (scaled, higher = more alike)\")\n", "tests": "check(\"euclidean([0,0], [3,4]) is 5\", lambda: abs(euclidean([0,0], [3,4]) - 5) < 1e-9)\ncheck(\"manhattan([1,2], [4,6]) is 7\", lambda: manhattan([1,2], [4,6]) == 7)\ncheck(\"Perpendicular vectors have cosine 0\", lambda: abs(cosine([1,0], [0,1])) < 1e-9)\ncheck(\"Same direction has cosine 1, whatever the length\", lambda: abs(cosine([1,2], [3,6]) - 1) < 1e-9)\ncheck(\"Opposite directions have cosine -1\", lambda: abs(cosine([1,1], [-2,-2]) + 1) < 1e-9)\ncheck(\"A zero vector gives cosine 0 instead of an error\", lambda: cosine([0,0], [1,2]) == 0)\n"}],
+"knn":[{"title": "KNN Classifier from Scratch", "desc": "Find the K nearest training points and take a majority vote. Then compare accuracy for K = 1, 3 and 5.", "template": "import math\n\ndef distance(a, b):\n    return math.sqrt(sum((x - y)**2 for x, y in zip(a, b)))\n\ndef knn(X_train, y_train, x, k):\n    \"\"\"Return (predicted_label, the k nearest (distance, label) pairs).\"\"\"\n    # TODO: sort (distance, label) pairs, keep the first k, count votes per label\n    nearest = []\n    return None, nearest\n\ndef accuracy(X_train, y_train, X_test, y_test, k):\n    return sum(knn(X_train, y_train, x, k)[0] == t for x, t in zip(X_test, y_test)) / len(y_test)\n\nX_train = [[.2,.8],[.8,.6],[.9,.9],[.1,.2],[.3,.3],\n           [.7,.7],[.4,.6],[.6,.4],[.2,.4],[.8,.3]]\ny_train = [0,1,1,0,0,1,0,1,0,1]\nX_test = [[.5,.5],[.1,.9],[.9,.1],[.7,.8]]\ny_test = [1,0,1,1]\n\nprint(\"Accuracy for different K:\")\nfor k in [1, 3, 5]:\n    print(f\"  K={k}: {accuracy(X_train, y_train, X_test, y_test, k):.0%}\")\nprint()\nlabel, nearest = knn(X_train, y_train, [.5,.5], 3)\nprint(\"Neighbours of [0.5, 0.5] with K=3:\")\nfor d, l in nearest:\n    print(f\"  class={l}, distance={d:.3f}\")\nprint(f\"  Prediction: {label}\")\n", "solution": "import math\n\ndef distance(a, b):\n    return math.sqrt(sum((x - y)**2 for x, y in zip(a, b)))\n\ndef knn(X_train, y_train, x, k):\n    \"\"\"Return (predicted_label, the k nearest (distance, label) pairs).\"\"\"\n    pairs = sorted(zip([distance(x, xi) for xi in X_train], y_train))\n    nearest = pairs[:k]\n    votes = {}\n    for d, label in nearest:\n        votes[label] = votes.get(label, 0) + 1\n    return max(votes, key=votes.get), nearest\n\ndef accuracy(X_train, y_train, X_test, y_test, k):\n    return sum(knn(X_train, y_train, x, k)[0] == t for x, t in zip(X_test, y_test)) / len(y_test)\n\nX_train = [[.2,.8],[.8,.6],[.9,.9],[.1,.2],[.3,.3],\n           [.7,.7],[.4,.6],[.6,.4],[.2,.4],[.8,.3]]\ny_train = [0,1,1,0,0,1,0,1,0,1]\nX_test = [[.5,.5],[.1,.9],[.9,.1],[.7,.8]]\ny_test = [1,0,1,1]\n\nprint(\"Accuracy for different K:\")\nfor k in [1, 3, 5]:\n    print(f\"  K={k}: {accuracy(X_train, y_train, X_test, y_test, k):.0%}\")\nprint()\nlabel, nearest = knn(X_train, y_train, [.5,.5], 3)\nprint(\"Neighbours of [0.5, 0.5] with K=3:\")\nfor d, l in nearest:\n    print(f\"  class={l}, distance={d:.3f}\")\nprint(f\"  Prediction: {label}\")\n", "tests": "_X = [[0,0],[0,1],[1,0],[5,5],[5,6],[6,5]]\n_y = [\"a\",\"a\",\"a\",\"b\",\"b\",\"b\"]\ncheck(\"A point near the 'a' group is labeled 'a'\", lambda: knn(_X, _y, [0.5,0.5], 3)[0] == \"a\")\ncheck(\"A point near the 'b' group is labeled 'b'\", lambda: knn(_X, _y, [5.2,5.1], 3)[0] == \"b\")\ncheck(\"Returns exactly k neighbours\", lambda: len(knn(_X, _y, [1,1], 4)[1]) == 4)\ncheck(\"Neighbours come nearest first\", lambda: [p[0] for p in knn(_X, _y, [0,0], 3)[1]] == sorted([p[0] for p in knn(_X, _y, [0,0], 3)[1]]))\ncheck(\"With K=1 a training point predicts its own label\", lambda: knn(_X, _y, [5,6], 1)[0] == \"b\")\n"}],
+"clustering":[{"title": "K-Means from Scratch", "desc": "Write the two K-Means steps: assign each point to its nearest centroid, then move each centroid to the mean of its points.", "template": "import math, random\nrandom.seed(42)\n\ndef dist(a, b):\n    return math.sqrt(sum((x - y)**2 for x, y in zip(a, b)))\n\ndef assign(X, C):\n    \"\"\"Return a list: the index of the nearest centroid for each point.\"\"\"\n    # TODO\n    return [0 for x in X]\n\ndef update(X, labels, C):\n    \"\"\"Return new centroids: the mean of the points in each cluster.\n    Keep the old centroid if a cluster has no points.\"\"\"\n    # TODO\n    return [c[:] for c in C]\n\ndef init_plus_plus(X, k):\n    \"\"\"K-Means++ start: spread the first centroids out. (Provided.)\"\"\"\n    C = [random.choice(X)[:]]\n    while len(C) < k:\n        d2 = [min(dist(x, c)**2 for c in C) for x in X]\n        r, acc = random.random()*sum(d2), 0\n        for i, d in enumerate(d2):\n            acc += d\n            if acc >= r:\n                C.append(X[i][:]); break\n    return C\n\ndef kmeans(X, k, iters=100):\n    C = init_plus_plus(X, k)\n    for _ in range(iters):\n        labels = assign(X, C)\n        new = update(X, labels, C)\n        if new == C:\n            break\n        C = new\n    inertia = sum(dist(X[i], C[labels[i]])**2 for i in range(len(X)))\n    return labels, C, inertia\n\ndata = ([[random.gauss(1,.3), random.gauss(1,.3)] for _ in range(15)] +\n        [[random.gauss(5,.4), random.gauss(5,.4)] for _ in range(15)] +\n        [[random.gauss(9,.3), random.gauss(1,.3)] for _ in range(15)])\n\nlabels, C, inertia = kmeans(data, 3)\nprint(\"K-Means with K=3:\")\nfor i, c in enumerate(C):\n    print(f\"  Cluster {i}: centroid=({c[0]:.2f}, {c[1]:.2f}), {labels.count(i)} points\")\nprint(f\"  Inertia: {inertia:.2f}\")\nprint()\nprint(\"Inertia vs K (look for the elbow):\")\nfor k in [1, 2, 3, 4, 5]:\n    iv = kmeans(data, k)[2]\n    print(f\"  K={k}: {iv:7.1f} {'#'*int(iv/30)}\")\n", "solution": "import math, random\nrandom.seed(42)\n\ndef dist(a, b):\n    return math.sqrt(sum((x - y)**2 for x, y in zip(a, b)))\n\ndef assign(X, C):\n    \"\"\"Return a list: the index of the nearest centroid for each point.\"\"\"\n    return [min(range(len(C)), key=lambda c: dist(x, C[c])) for x in X]\n\ndef update(X, labels, C):\n    \"\"\"Return new centroids: the mean of the points in each cluster.\n    Keep the old centroid if a cluster has no points.\"\"\"\n    new = []\n    for c in range(len(C)):\n        pts = [X[i] for i in range(len(X)) if labels[i] == c]\n        if pts:\n            new.append([sum(p[d] for p in pts)/len(pts) for d in range(len(X[0]))])\n        else:\n            new.append(C[c][:])\n    return new\n\ndef init_plus_plus(X, k):\n    \"\"\"K-Means++ start: spread the first centroids out. (Provided.)\"\"\"\n    C = [random.choice(X)[:]]\n    while len(C) < k:\n        d2 = [min(dist(x, c)**2 for c in C) for x in X]\n        r, acc = random.random()*sum(d2), 0\n        for i, d in enumerate(d2):\n            acc += d\n            if acc >= r:\n                C.append(X[i][:]); break\n    return C\n\ndef kmeans(X, k, iters=100):\n    C = init_plus_plus(X, k)\n    for _ in range(iters):\n        labels = assign(X, C)\n        new = update(X, labels, C)\n        if new == C:\n            break\n        C = new\n    inertia = sum(dist(X[i], C[labels[i]])**2 for i in range(len(X)))\n    return labels, C, inertia\n\ndata = ([[random.gauss(1,.3), random.gauss(1,.3)] for _ in range(15)] +\n        [[random.gauss(5,.4), random.gauss(5,.4)] for _ in range(15)] +\n        [[random.gauss(9,.3), random.gauss(1,.3)] for _ in range(15)])\n\nlabels, C, inertia = kmeans(data, 3)\nprint(\"K-Means with K=3:\")\nfor i, c in enumerate(C):\n    print(f\"  Cluster {i}: centroid=({c[0]:.2f}, {c[1]:.2f}), {labels.count(i)} points\")\nprint(f\"  Inertia: {inertia:.2f}\")\nprint()\nprint(\"Inertia vs K (look for the elbow):\")\nfor k in [1, 2, 3, 4, 5]:\n    iv = kmeans(data, k)[2]\n    print(f\"  K={k}: {iv:7.1f} {'#'*int(iv/30)}\")\n", "tests": "check(\"Each point goes to its nearest centroid\", lambda: assign([[0,0],[10,10],[9,8]], [[1,1],[9,9]]) == [0,1,1])\ncheck(\"Centroids move to the mean of their points\",\n      lambda: update([[0,0],[2,2],[10,10]], [0,0,1], [[5,5],[5,5]]) == [[1,1],[10,10]])\ncheck(\"An empty cluster keeps its old centroid\", lambda: update([[0,0]], [0], [[0,0],[7,7]])[1] == [7,7])\nrandom.seed(1)\n_d = ([[random.gauss(0,.2), random.gauss(0,.2)] for _ in range(10)] +\n      [[random.gauss(6,.2), random.gauss(6,.2)] for _ in range(10)])\n_C = [[0.5,0.5],[5,5]]\nfor _i in range(10):\n    _C = update(_d, assign(_d, _C), _C)\ncheck(\"Two clear blobs end up with 10 points each\", lambda: sorted([assign(_d, _C).count(0), assign(_d, _C).count(1)]) == [10, 10])\n"}],
+"naive-bayes":[{"title": "Gaussian Naive Bayes from Scratch", "desc": "Learn each class's prior, mean and variance, write the Gaussian density, and predict with Bayes' theorem in log space.", "template": "import math\n\ndef gaussian(x, mu, var):\n    # TODO: normal density exp(-(x-mu)^2 / (2 var)) / sqrt(2 pi var)\n    return 1.0\n\nclass GaussianNB:\n    def fit(self, X, y):\n        self.classes = sorted(set(y))\n        n, d = len(y), len(X[0])\n        self.prior, self.mean, self.var = {}, {}, {}\n        for c in self.classes:\n            rows = [X[i] for i in range(n) if y[i] == c]\n            # TODO: share of samples in class c, and per-feature mean and variance\n            self.prior[c] = 1 / len(self.classes)\n            self.mean[c] = [0.0]*d\n            self.var[c] = [1.0]*d\n\n    def predict(self, X):\n        out = []\n        for x in X:\n            scores = {}\n            for c in self.classes:\n                s = math.log(self.prior[c])\n                for j in range(len(x)):\n                    s += math.log(gaussian(x[j], self.mean[c][j], self.var[c][j]) + 1e-300)\n                scores[c] = s\n            out.append(max(scores, key=scores.get))\n        return out\n\nX = [[5.1,1.4],[4.9,1.4],[6.7,5.6],[6.3,4.7],[5.8,5.1],\n     [4.7,1.3],[6.0,4.0],[5.4,1.7],[6.9,5.1],[5.0,1.6]]   # [sepal length, petal length]\ny = [0,0,2,1,2,0,1,0,2,0]\nnb = GaussianNB(); nb.fit(X, y)\npreds = nb.predict(X)\nprint(f\"Training accuracy: {sum(p == t for p, t in zip(preds, y))/len(y):.0%}\")\nprint()\nfor c in nb.classes:\n    m = nb.mean[c]\n    print(f\"  Class {c}: prior={nb.prior[c]:.2f}  mean=[{m[0]:.2f}, {m[1]:.2f}]\")\nprint()\nfor pt, p in zip([[5.5,1.5],[6.5,5.0]], nb.predict([[5.5,1.5],[6.5,5.0]])):\n    print(f\"  {pt} -> class {p}\")\n", "solution": "import math\n\ndef gaussian(x, mu, var):\n    return math.exp(-(x - mu)**2 / (2*var)) / math.sqrt(2*math.pi*var)\n\nclass GaussianNB:\n    def fit(self, X, y):\n        self.classes = sorted(set(y))\n        n, d = len(y), len(X[0])\n        self.prior, self.mean, self.var = {}, {}, {}\n        for c in self.classes:\n            rows = [X[i] for i in range(n) if y[i] == c]\n            self.prior[c] = len(rows) / n\n            self.mean[c] = [sum(r[j] for r in rows)/len(rows) for j in range(d)]\n            self.var[c] = [sum((r[j] - self.mean[c][j])**2 for r in rows)/len(rows) + 1e-9 for j in range(d)]\n\n    def predict(self, X):\n        out = []\n        for x in X:\n            scores = {}\n            for c in self.classes:\n                s = math.log(self.prior[c])\n                for j in range(len(x)):\n                    s += math.log(gaussian(x[j], self.mean[c][j], self.var[c][j]) + 1e-300)\n                scores[c] = s\n            out.append(max(scores, key=scores.get))\n        return out\n\nX = [[5.1,1.4],[4.9,1.4],[6.7,5.6],[6.3,4.7],[5.8,5.1],\n     [4.7,1.3],[6.0,4.0],[5.4,1.7],[6.9,5.1],[5.0,1.6]]   # [sepal length, petal length]\ny = [0,0,2,1,2,0,1,0,2,0]\nnb = GaussianNB(); nb.fit(X, y)\npreds = nb.predict(X)\nprint(f\"Training accuracy: {sum(p == t for p, t in zip(preds, y))/len(y):.0%}\")\nprint()\nfor c in nb.classes:\n    m = nb.mean[c]\n    print(f\"  Class {c}: prior={nb.prior[c]:.2f}  mean=[{m[0]:.2f}, {m[1]:.2f}]\")\nprint()\nfor pt, p in zip([[5.5,1.5],[6.5,5.0]], nb.predict([[5.5,1.5],[6.5,5.0]])):\n    print(f\"  {pt} -> class {p}\")\n", "tests": "check(\"Standard normal density at 0 is about 0.3989\", lambda: abs(gaussian(0, 0, 1) - 0.398942) < 1e-5)\ncheck(\"Standard normal density at 1 is about 0.2420\", lambda: abs(gaussian(1, 0, 1) - 0.241971) < 1e-5)\n_nb = GaussianNB()\n_nb.fit([[1.0],[2.0],[3.0],[10.0],[12.0]], [\"a\",\"a\",\"a\",\"b\",\"b\"])\ncheck(\"Prior is the share of each class (0.6 and 0.4)\", lambda: abs(_nb.prior[\"a\"] - 0.6) < 1e-9 and abs(_nb.prior[\"b\"] - 0.4) < 1e-9)\ncheck(\"Class mean is learned (a: 2.0, b: 11.0)\", lambda: abs(_nb.mean[\"a\"][0] - 2) < 1e-9 and abs(_nb.mean[\"b\"][0] - 11) < 1e-9)\ncheck(\"Class variance is learned (a: 2/3)\", lambda: abs(_nb.var[\"a\"][0] - 2/3) < 1e-6)\ncheck(\"Predicts the nearer class\", lambda: _nb.predict([[2.5],[11.0]]) == [\"a\",\"b\"])\n"}],
+"svm":[{"title": "SVM Margin and Support Vectors", "desc": "For a maximum-margin line, compute the margin width and each point's functional margin, then find the support vectors.", "template": "import math\n\ndef dot(a, b):\n    return sum(x*y for x, y in zip(a, b))\n\nX = [[1,1],[2,1],[1,2],[2,2],[3,3],[5,4],[4,5],[5,5],[6,4],[4,6]]\ny = [-1,-1,-1,-1,-1, 1, 1, 1, 1, 1]\nw = [2/3, 2/3]; b = -5     # the maximum-margin line for this data: x1 + x2 = 7.5\n\ndef margin_width(w):\n    # TODO: 2 / ||w||\n    return 0\n\ndef functional_margin(x, label, w, b):\n    # TODO: label * (w . x + b). At least 1 means correct and outside the margin.\n    return 0\n\ndef support_vectors(X, y, w, b, tol=1e-6):\n    # TODO: the points whose functional margin is exactly 1 (within tol)\n    return []\n\nprint(f\"Margin width = 2/||w|| = {margin_width(w):.3f}\")\nprint()\nsvs = support_vectors(X, y, w, b)\nprint(f\"{'Point':10} {'Class':>5} {'Margin':>8}\")\nprint(\"-\"*27)\nfor x, label in zip(X, y):\n    tag = \"  <- support vector\" if x in svs else \"\"\n    print(f\"{str(x):10} {label:>+5} {functional_margin(x, label, w, b):>8.2f}{tag}\")\nprint()\nprint(\"Only the support vectors fix the line.\")\nprint(\"Delete any other point and the maximum-margin line stays the same.\")\n", "solution": "import math\n\ndef dot(a, b):\n    return sum(x*y for x, y in zip(a, b))\n\nX = [[1,1],[2,1],[1,2],[2,2],[3,3],[5,4],[4,5],[5,5],[6,4],[4,6]]\ny = [-1,-1,-1,-1,-1, 1, 1, 1, 1, 1]\nw = [2/3, 2/3]; b = -5     # the maximum-margin line for this data: x1 + x2 = 7.5\n\ndef margin_width(w):\n    return 2 / math.sqrt(dot(w, w))\n\ndef functional_margin(x, label, w, b):\n    return label * (dot(w, x) + b)\n\ndef support_vectors(X, y, w, b, tol=1e-6):\n    return [x for x, label in zip(X, y) if abs(functional_margin(x, label, w, b) - 1) < tol]\n\nprint(f\"Margin width = 2/||w|| = {margin_width(w):.3f}\")\nprint()\nsvs = support_vectors(X, y, w, b)\nprint(f\"{'Point':10} {'Class':>5} {'Margin':>8}\")\nprint(\"-\"*27)\nfor x, label in zip(X, y):\n    tag = \"  <- support vector\" if x in svs else \"\"\n    print(f\"{str(x):10} {label:>+5} {functional_margin(x, label, w, b):>8.2f}{tag}\")\nprint()\nprint(\"Only the support vectors fix the line.\")\nprint(\"Delete any other point and the maximum-margin line stays the same.\")\n", "tests": "check(\"margin_width([3, 4]) is 2/5\", lambda: abs(margin_width([3,4]) - 0.4) < 1e-9)\ncheck(\"Margin for this data is about 2.121\", lambda: abs(margin_width(w) - 3/math.sqrt(2)) < 1e-9)\ncheck(\"[3,3] sits exactly on the margin (functional margin 1)\", lambda: abs(functional_margin([3,3], -1, w, b) - 1) < 1e-9)\ncheck(\"A misclassified point has a negative functional margin\", lambda: functional_margin([1,1], 1, w, b) < 0)\ncheck(\"Every training point is correct and outside the margin\", lambda: all(functional_margin(x, l, w, b) >= 1 - 1e-9 for x, l in zip(X, y)))\ncheck(\"Support vectors are [3,3], [5,4] and [4,5]\", lambda: support_vectors(X, y, w, b) == [[3,3],[5,4],[4,5]])\n"}],
+"ensemble":[{"title": "Gradient Boosting on Residuals", "desc": "The stump learner is done for you. Write the boosting loop: compute residuals, fit a stump to them, and add a shrunken step to the ensemble.", "template": "import math, random\nrandom.seed(7)\n\ndef mean(v):\n    return sum(v)/len(v) if v else 0\n\ndef stump(X, r):\n    \"\"\"Best single split of X for targets r. Returns (threshold, left value, right value). (Provided.)\"\"\"\n    best = (None, 0, 0, float('inf'))\n    for t in sorted(set(X)):\n        L = [r[i] for i in range(len(X)) if X[i] <= t]\n        R = [r[i] for i in range(len(X)) if X[i] > t]\n        if not L or not R:\n            continue\n        loss = sum((v - mean(L))**2 for v in L) + sum((v - mean(R))**2 for v in R)\n        if loss < best[3]:\n            best = (t, mean(L), mean(R), loss)\n    return best[:3]\n\ndef stump_predict(x, t, left, right):\n    return left if x <= t else right\n\ndef boost(X, y, lr=0.3, rounds=8):\n    \"\"\"Return (final predictions, RMSE before each round).\"\"\"\n    F = [mean(y)] * len(X)        # start from the mean\n    history = []\n    for _ in range(rounds):\n        # TODO: residuals = what the ensemble still gets wrong\n        res = [0 for i in range(len(X))]\n        history.append(math.sqrt(mean([r**2 for r in res])))\n        t, left, right = stump(X, res)\n        # TODO: add lr times the stump's prediction to F\n    return F, history\n\nX = [i*0.5 for i in range(1, 13)]\ny = [x**2 + random.gauss(0, 1) for x in X]\n\nF, history = boost(X, y, lr=0.3, rounds=8)\nprint(f\"Start: predict the mean, {mean(y):.2f}\")\nprint(f\"{'Round':>5} {'RMSE':>8}\")\nfor i, e in enumerate(history):\n    print(f\"{i+1:>5} {e:>8.3f} {'#'*int(e*2)}\")\nprint()\nprint(\"Final predictions (first 6):\")\nfor x, p, a in list(zip(X, F, y))[:6]:\n    print(f\"  x={x:.1f}: pred={p:.2f}, actual={a:.2f}\")\n", "solution": "import math, random\nrandom.seed(7)\n\ndef mean(v):\n    return sum(v)/len(v) if v else 0\n\ndef stump(X, r):\n    \"\"\"Best single split of X for targets r. Returns (threshold, left value, right value). (Provided.)\"\"\"\n    best = (None, 0, 0, float('inf'))\n    for t in sorted(set(X)):\n        L = [r[i] for i in range(len(X)) if X[i] <= t]\n        R = [r[i] for i in range(len(X)) if X[i] > t]\n        if not L or not R:\n            continue\n        loss = sum((v - mean(L))**2 for v in L) + sum((v - mean(R))**2 for v in R)\n        if loss < best[3]:\n            best = (t, mean(L), mean(R), loss)\n    return best[:3]\n\ndef stump_predict(x, t, left, right):\n    return left if x <= t else right\n\ndef boost(X, y, lr=0.3, rounds=8):\n    \"\"\"Return (final predictions, RMSE before each round).\"\"\"\n    F = [mean(y)] * len(X)        # start from the mean\n    history = []\n    for _ in range(rounds):\n        res = [y[i] - F[i] for i in range(len(X))]\n        history.append(math.sqrt(mean([r**2 for r in res])))\n        t, left, right = stump(X, res)\n        F = [F[i] + lr*stump_predict(X[i], t, left, right) for i in range(len(X))]\n    return F, history\n\nX = [i*0.5 for i in range(1, 13)]\ny = [x**2 + random.gauss(0, 1) for x in X]\n\nF, history = boost(X, y, lr=0.3, rounds=8)\nprint(f\"Start: predict the mean, {mean(y):.2f}\")\nprint(f\"{'Round':>5} {'RMSE':>8}\")\nfor i, e in enumerate(history):\n    print(f\"{i+1:>5} {e:>8.3f} {'#'*int(e*2)}\")\nprint()\nprint(\"Final predictions (first 6):\")\nfor x, p, a in list(zip(X, F, y))[:6]:\n    print(f\"  x={x:.1f}: pred={p:.2f}, actual={a:.2f}\")\n", "tests": "_F, _h = boost([1,2,3,4], [1,1,5,5], lr=1.0, rounds=1)\ncheck(\"Round 1 starts from the mean, so RMSE is 2\", lambda: abs(_h[0] - 2) < 1e-9)\ncheck(\"One full step on a perfect split fits [1,1,5,5]\", lambda: all(abs(a - b) < 1e-9 for a, b in zip(_F, [1,1,5,5])))\n_F2, _h2 = boost([1,2,3,4,5,6], [2,4,3,8,9,7], lr=0.3, rounds=10)\ncheck(\"Error shrinks every round\", lambda: all(_h2[i+1] < _h2[i] for i in range(len(_h2) - 1)))\ncheck(\"A smaller learning rate takes smaller steps\", lambda: boost([1,2,3,4], [1,1,5,5], lr=0.1, rounds=1)[0][0] > 2.5)\n"}]
 };
 
 
@@ -2299,10 +2017,14 @@ const transitions={
 'linear-regression':'Linear regression predicts continuous values. But what if the output is categorical — spam or not spam, fraud or legitimate? That leads directly into Logistic Regression.',
 'logistic-regression':'A model that predicts probabilities is useless unless we know how to evaluate it correctly. Next: Model Evaluation and the accuracy trap.',
 'model-evaluation':'Once you know how to measure performance, the next challenge is controlling overfitting and achieving generalization.',
-'overfitting':'One way to combat overfitting while preserving power is through ensemble methods like Random Forests.',
+'overfitting':'Next come decision trees: flexible models that overfit easily on their own, and Random Forests, which average many trees to keep that in check.',
 'decision-trees':'Tree methods rely on splitting space. But many algorithms reason directly in terms of distance and similarity.',
 'distances':'Once we can measure similarity, we can classify new points using their neighbors.',
-'knn':'KNN groups by proximity. Clustering extends that idea by discovering hidden structure automatically.'
+'knn':'KNN groups by proximity. Clustering extends that idea by discovering hidden structure automatically.',
+'clustering':'Back to supervised learning, with a different lens: instead of distances, Naive Bayes reasons with probabilities and Bayes\' theorem.',
+'naive-bayes':'Naive Bayes models how each class generates data. Support Vector Machines ignore that and look only for the widest possible gap between classes.',
+'svm':'You have now met most of the classic single models. The last chapter shows how combining many of them often beats any one: ensemble methods.',
+'ensemble':'That is the whole handbook. Revisit any chapter\'s Practice tab to check what stuck, or finish the Build exercises you skipped.'
 };
 return transitions[id]||'Continue building intuition through the next chapter.';
 }
@@ -2373,6 +2095,27 @@ const summaries={
 'Centroids',
 'Cluster quality',
 'Real-world clustering'
+],
+'naive-bayes':[
+'Bayes\' theorem',
+'The independence assumption',
+'Gaussian, multinomial, Bernoulli',
+'Laplace smoothing',
+'Calibration pitfalls'
+],
+'svm':[
+'Maximum margin',
+'Support vectors',
+'Soft margin and C',
+'The kernel trick',
+'RBF and gamma'
+],
+'ensemble':[
+'Why ensembles work',
+'Bagging',
+'Gradient boosting',
+'XGBoost and LightGBM',
+'Stacking'
 ]
 };
 
@@ -2388,13 +2131,63 @@ const topicGroups=[
   {title:'Foundations', ids:['what-is-ml','linear-regression','logistic-regression']},
   {title:'Evaluation', ids:['model-evaluation','overfitting']},
   {title:'Tree Methods', ids:['decision-trees']},
-  {title:'Geometry & Similarity', ids:['distances','knn','clustering']}
+  {title:'Geometry & Similarity', ids:['distances','knn','clustering']},
+  {title:'Probability & Margins', ids:['naive-bayes','svm']},
+  {title:'Ensembles', ids:['ensemble']}
 ];
 const visibleTopicIds=topicGroups.flatMap(g=>g.ids);
 
-// ── SIDEBAR ──────────────────────────────────────────────────────────────
+// ── PROGRESS (kept in this browser only) ─────────────────────────────────
+const STORE_KEY='mlHandbook.v1';
+function loadProgress(){
+  try{
+    const p=JSON.parse(localStorage.getItem(STORE_KEY)||'{}')||{};
+    return {best:p.best||{},passed:p.passed||{},code:p.code||{},last:p.last||null};
+  }catch(e){return {best:{},passed:{},code:{},last:null};}
+}
+let progress=loadProgress();
+function saveProgress(){try{localStorage.setItem(STORE_KEY,JSON.stringify(progress));}catch(e){}}
+function topicById(id){return topics.find(t=>t.id===id);}
+function quizPassed(id){const t=topicById(id),b=progress.best[id];return t&&b!==undefined&&b/t.content.questions.length>=0.8;}
 
+// ── ROUTING (#chapter or #chapter/tab) ───────────────────────────────────
+const TAB_SLUG={explain:'learn',review:'review',practice:'practice',viz:'see',coding:'build'};
+const SLUG_TAB=Object.fromEntries(Object.entries(TAB_SLUG).map(([k,v])=>[v,k]));
+function tabAvailable(id,tab){
+  if(tab==='viz') return !!vizRenderers[id];
+  if(tab==='coding') return !!(codingChallenges[id]&&codingChallenges[id].length);
+  return !!TAB_SLUG[tab];
+}
+function routeFrom(id,tab){
+  const i=topics.findIndex(t=>t.id===id);
+  if(i<0||!visibleTopicIds.includes(id)) return null;
+  return {i,tab:tab&&tabAvailable(id,tab)?tab:'explain'};
+}
+function parseHash(){
+  const h=decodeURIComponent((location.hash||'').replace(/^#/,''));
+  if(!h) return null;
+  const [id,slug]=h.split('/');
+  return routeFrom(id,SLUG_TAB[slug]);
+}
+function syncHash(){
+  const t=topics[currentTopic];
+  const h='#'+t.id+(currentTab!=='explain'?'/'+TAB_SLUG[currentTab]:'');
+  if(location.hash!==h){try{history.replaceState(null,'',h);}catch(e){}}
+  progress.last={id:t.id,tab:currentTab};saveProgress();
+}
+function go(i,tab,focusTitle){
+  currentTopic=i;currentTab=tab;
+  renderNav();renderMain(true);closeSidebar();
+  if(focusTitle){const h=document.querySelector('.topic-title');if(h)h.focus({preventScroll:true});}
+}
+
+// ── SIDEBAR ──────────────────────────────────────────────────────────────
 function renderNav(){
+  const total=visibleTopicIds.length,done=visibleTopicIds.filter(quizPassed).length;
+  const sub=document.getElementById('brandSub');
+  if(sub) sub.textContent=`${total} chapters · `+(done?`${done} of ${total} quizzes passed`:'interactive');
+  const bar=document.getElementById('brandProgress');
+  if(bar) bar.style.width=(done/total*100)+'%';
   document.getElementById('navList').innerHTML=topicGroups.map(g=>`
     <div>
       <div class="sidebar-section-title">${g.title}</div>
@@ -2402,30 +2195,43 @@ function renderNav(){
         const i=topics.findIndex(t=>t.id===id);
         const t=topics[i];
         if(!t) return '';
+        const n=t.content.questions.length,b=progress.best[id];
+        const badge=b!==undefined?`<span class="nav-badge${quizPassed(id)?' good':''}" title="Best quiz score">${b}/${n}</span>`:'';
         return `
-        <div class="nav-item${i===currentTopic?' active':''}" onclick="selectTopic(${i})">
-          <span class="nav-num">${String(i+1).padStart(2,'0')}</span>
+        <a class="nav-item${i===currentTopic?' active':''}" href="#${id}"${i===currentTopic?' aria-current="page"':''}>
+          <span class="nav-num">${String(visibleTopicIds.indexOf(id)+1).padStart(2,'0')}</span>
           <span class="nav-dot" style="background:${t.color}"></span>
-          <span class="nav-label">${t.label}</span>
-        </div>`;
+          <span class="nav-label">${t.label}</span>${badge}
+        </a>`;
       }).join('')}
     </div>
   `).join('');
-
 }
 
 
 // ── MAIN CONTENT ─────────────────────────────────────────────────────────
-function renderMain(){
+function tabButton(key,label){
+  const on=currentTab===key;
+  return `<div class="tab${on?' active':''}" role="tab" id="tabbtn-${key}" aria-selected="${on}" aria-controls="tab-${key}" tabindex="${on?0:-1}" onclick="switchTab('${key}')">${label}</div>`;
+}
+function renderChapterNav(){
+  const pos=visibleTopicIds.indexOf(topics[currentTopic].id);
+  const prevId=visibleTopicIds[pos-1],nextId=visibleTopicIds[pos+1];
+  const btn=(id,dir,cls)=>{const i=topics.findIndex(t=>t.id===id);return `<button class="${cls}" onclick="selectTopic(${i})"><span class="cn-dir">${dir}</span><span class="cn-title">${topics[i].label}</span></button>`;};
+  return `<nav class="chapter-nav" aria-label="Previous and next chapter">${prevId?btn(prevId,'&#8592; Previous','prev'):''}${nextId?btn(nextId,'Next &#8594;','next'):''}</nav>`;
+}
+function renderMain(resetScroll){
   const t=topics[currentTopic],c=t.content;
   started[t.id]=true;
-  const hasCode=!!(codingChallenges[t.id]&&codingChallenges[t.id].length);
-  const hasViz=!!(vizRenderers[t.id]);
+  if(!tabAvailable(t.id,currentTab)) currentTab='explain';
+  const hasCode=tabAvailable(t.id,'coding');
+  const hasViz=tabAvailable(t.id,'viz');
+  document.title=`${t.label} · The Machine Learning Handbook`;
   document.getElementById('mainContent').innerHTML=`
     <div class="topic-header">
       <div>
         <div class="topic-tag"><span class="topic-dot" style="background:${t.color}"></span>Chapter ${String(visibleTopicIds.indexOf(t.id)+1).padStart(2,'0')} of ${visibleTopicIds.length}</div>
-        <div class="topic-title">${t.label}</div>
+        <h1 class="topic-title" tabindex="-1">${t.label}</h1>
         <div class="topic-def">${c.definition}</div>
       </div>
 
@@ -2434,22 +2240,22 @@ function renderMain(){
         <ul>${getChapterSummary(t.id)}</ul>
       </div>
     </div>
-    
 
-<div class="tabs">
-
-      <div class="tab${currentTab==='explain'?' active':''}" onclick="switchTab('explain')">Learn</div>
-      <div class="tab${currentTab==='review'?' active':''}" onclick="switchTab('review')">Review</div>
-      <div class="tab${currentTab==='practice'?' active':''}" onclick="switchTab('practice')">Practice</div>
-      ${hasViz?`<div class="tab${currentTab==='viz'?' active':''}" onclick="switchTab('viz')">See</div>`:''}
-      ${hasCode?`<div class="tab${currentTab==='coding'?' active':''}" onclick="switchTab('coding')">Build</div>`:''}
+    <div class="tabs" role="tablist" aria-label="Chapter sections">
+      ${tabButton('explain','Learn')}
+      ${tabButton('review','Review')}
+      ${tabButton('practice','Practice')}
+      ${hasViz?tabButton('viz','See'):''}
+      ${hasCode?tabButton('coding','Build'):''}
     </div>
-    <div id="tab-explain" class="tab-content${currentTab==='explain'?' active':''}"><div class="content-shell">${renderExplain(c)}</div></div>
-    <div id="tab-review"  class="tab-content${currentTab==='review'?' active':''}"><div class="content-shell">${renderReview(c)}</div></div>
-    <div id="tab-practice"class="tab-content${currentTab==='practice'?' active':''}">${renderPractice(t.id,c)}</div>
-    ${hasViz?`<div id="tab-viz" class="tab-content viz-tab${currentTab==='viz'?' active':''}" ></div>`:''}
-    ${hasCode?`<div id="tab-coding" class="tab-content${currentTab==='coding'?' active':''}">${renderCoding(t.id)}</div>`:''}`;
-  document.getElementById('mainContent').scrollTop=0;
+    <div id="tab-explain" role="tabpanel" aria-labelledby="tabbtn-explain" class="tab-content${currentTab==='explain'?' active':''}"><div class="content-shell">${renderExplain(c)}</div></div>
+    <div id="tab-review" role="tabpanel" aria-labelledby="tabbtn-review" class="tab-content${currentTab==='review'?' active':''}"><div class="content-shell">${renderReview(c)}</div></div>
+    <div id="tab-practice" role="tabpanel" aria-labelledby="tabbtn-practice" class="tab-content${currentTab==='practice'?' active':''}">${renderPractice(t.id,c)}</div>
+    ${hasViz?`<div id="tab-viz" role="tabpanel" aria-labelledby="tabbtn-viz" class="tab-content viz-tab${currentTab==='viz'?' active':''}" ></div>`:''}
+    ${hasCode?`<div id="tab-coding" role="tabpanel" aria-labelledby="tabbtn-coding" class="tab-content${currentTab==='coding'?' active':''}">${renderCoding(t.id)}</div>`:''}
+    ${renderChapterNav()}`;
+  if(resetScroll) document.getElementById('mainContent').scrollTop=0;
+  syncHash();
   setTimeout(()=>{const a=document.querySelector('.tab-content.active');if(a)renderMath(a);},20);
   if(currentTab==='coding') setTimeout(()=>initEditors(t.id),50);
   if(currentTab==='viz') setTimeout(()=>initViz(t.id),60);
@@ -2648,13 +2454,13 @@ function formatBody(raw){
 function renderExplain(c){
   return`<div class="sections">${c.explanation.map((s,i)=>`
     <div class="section" id="sec-${i}">
-      <div class="section-head" onclick="toggleSection(${i})">
+      <div class="section-head" role="button" tabindex="0" aria-expanded="false" aria-controls="secbody-${i}" onclick="toggleSection(${i})">
         <span class="section-heading">${s.heading}</span>
-        <span class="section-chevron">&#9660;</span>
+        <span class="section-chevron" aria-hidden="true">&#9660;</span>
       </div>
-      <div class="section-body">${formatBody(s.body)}</div>
+      <div class="section-body" id="secbody-${i}">${formatBody(s.body)}</div>
     </div>`).join('')}</div>
-<div class="transition-next"><strong>Next Concept →</strong> ${getNarrativeTransition(topics[currentTopic].id)}</div>`;
+<div class="transition-next"><strong>${topics[currentTopic].id==='ensemble'?'You made it':'Next Concept &#8594;'}</strong> ${getNarrativeTransition(topics[currentTopic].id)}</div>`;
 }
 
 function renderReview(c){
@@ -2669,111 +2475,226 @@ function renderReview(c){
   </div>`;
 }
 
+// Options are shuffled for every attempt, so the answer is never in a fixed spot.
+function shuffledIndices(n){
+  const a=[...Array(n).keys()];
+  for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function newQuiz(c){return {idx:0,answers:[],score:0,order:c.questions.map(q=>shuffledIndices(q.opts.length))};}
+
 function renderPractice(id,c){
-  if(!quizState[id]) quizState[id]={idx:0,answers:[],score:0};
+  if(!quizState[id]) quizState[id]=newQuiz(c);
   const st=quizState[id];
   if(st.idx>=c.questions.length) return renderResult(id,c);
   const q=c.questions[st.idx],answered=st.answers[st.idx]!==undefined;
+  const done=st.answers.filter(a=>a!==undefined).length;
   const dots=c.questions.map((_,i)=>{
     let cl='';
     if(i<st.answers.length&&st.answers[i]!==undefined) cl=st.answers[i]===c.questions[i].ans?'correct':'wrong';
     else if(i===st.idx) cl='current';
     return`<div class="quiz-dot ${cl}"></div>`;
   }).join('');
-  const opts=q.opts.map((o,i)=>{
+  const opts=st.order[st.idx].map(i=>{
+    const o=q.opts[i];
     let cl='';
     if(answered){if(i===q.ans) cl='correct-ans';else if(i===st.answers[st.idx]) cl='wrong-ans';}
-    return`<div class="option${cl?' '+cl:''}" onclick="answerQuiz('${id}',${st.idx},${i})">${o}</div>`;
+    return`<div class="option${cl?' '+cl:''}" role="button" tabindex="${answered?-1:0}"${answered?' aria-disabled="true"':''} onclick="answerQuiz('${id}',${st.idx},${i})">${o}</div>`;
   }).join('');
-  return`<div class="quiz-progress"><div class="quiz-prog-dots">${dots}</div><div class="quiz-score">${st.score} / ${st.answers.filter(a=>a!==undefined).length||'?'} correct</div></div>
+  return`<div class="quiz-progress"><div class="quiz-prog-dots" aria-hidden="true">${dots}</div><div class="quiz-score">Question ${st.idx+1} of ${c.questions.length} · ${st.score} / ${done||'?'} correct</div></div>
   <div class="question-card">
     <div class="question-text">Q${st.idx+1}. ${q.q}</div>
-    <div class="options">${opts}</div>
-    ${answered?`<div class="explanation"><div class="explanation-label">Why?</div>${q.exp}</div>`:''}
-    ${answered?`<div class="quiz-nav"><button class="btn btn-primary" onclick="nextQuestion('${id}',${c.questions.length})">${st.idx<c.questions.length-1?'Next Question &#8594;':'See Results'}</button></div>`:''}
+    <div class="options" role="group" aria-label="Answer options">${opts}</div>
+    <div aria-live="polite">${answered?`<div class="explanation"><div class="explanation-label">${st.answers[st.idx]===q.ans?'Correct. ':'Not quite. '}Why?</div>${q.exp}</div>`:''}</div>
+    ${answered?`<div class="quiz-nav"><button class="btn btn-primary" id="quizNext" onclick="nextQuestion('${id}',${c.questions.length})">${st.idx<c.questions.length-1?'Next Question &#8594;':'See Results'}</button></div>`:''}
   </div>`;
 }
 
 function renderResult(id,c){
   const st=quizState[id],n=c.questions.length,pct=Math.round(st.score/n*100);
-  const msg=pct>=80?'Strong work.':pct>=60?'Good foundation &#8212; review the misses.':'Review the Learn tab and try again.';
+  const msg=pct>=80?'Strong work.':pct>=60?'Good foundation &#8212; review the misses below.':'Review the Learn tab and try again.';
+  const best=progress.best[id];
+  const items=c.questions.map((q,i)=>{
+    const a=st.answers[i],ok=a===q.ans;
+    return `<div class="rb-item ${ok?'ok':'miss'}"><span class="rb-mark" aria-label="${ok?'Correct':'Missed'}">${ok?'&#10003;':'&#10007;'}</span>Q${i+1}. ${q.q}
+      ${ok?'':`<div class="rb-detail">Your answer: <b>${a===undefined?'none':q.opts[a]}</b><br>Correct: <b>${q.opts[q.ans]}</b></div>`}</div>`;
+  }).join('');
   return`<div class="quiz-result">
     <div class="result-score">${st.score}/${n}</div>
     <div class="result-label">${pct}% &#8212; ${msg}</div>
-    <button class="btn btn-primary" onclick="resetQuiz('${id}')">Retake Quiz</button>
-    <div class="result-breakdown" style="margin-top:20px">${c.questions.map((q,i)=>`<div style="margin-bottom:4px">${st.answers[i]===q.ans?'&#10003;':'&#10007;'} Q${i+1}: ${q.q.substring(0,50)}...</div>`).join('')}</div>
+    ${best!==undefined?`<div class="best-score">Best score in this browser: ${best}/${n}</div>`:''}
+    <button class="btn btn-primary" id="quizRetake" onclick="resetQuiz('${id}')">Retake Quiz</button>
+    <div class="result-breakdown">${items}</div>
   </div>`;
 }
 
 function renderCoding(id){
-  return`<div class="coding-challenges">${(codingChallenges[id]||[]).map((ch,i)=>`
+  return`<p class="challenge-intro">Fill in the parts marked TODO. <b>Run</b> shows your output, <b>Check</b> tests your code, and <b>Solution</b> shows one way to do it. Your code is saved in this browser.</p>
+  <div class="coding-challenges">${(codingChallenges[id]||[]).map((ch,i)=>{
+    const k=`${id}-${i}`;
+    const code=progress.code[k]!==undefined?progress.code[k]:ch.template;
+    return `
     <div class="challenge-card">
-      <div class="challenge-head"><div class="challenge-title">${ch.title}</div><div class="challenge-desc">${ch.desc}</div></div>
-      <div><textarea id="ed-${id}-${i}">${ch.template}</textarea>
+      <div class="challenge-head"><div class="challenge-title">${ch.title}</div><div class="challenge-desc">${ch.desc}</div>
+        <div class="challenge-status" id="status-${k}">${progress.passed[k]?'&#10003; All checks passed':''}</div></div>
+      <div><textarea id="ed-${k}" aria-label="Python editor for ${ch.title}">${esc(code)}</textarea>
       <div class="editor-actions">
         <button class="btn-run" onclick="runCode('${id}',${i})">&#9654; Run</button>
+        <button class="btn-check" onclick="checkCode('${id}',${i})">&#10003; Check</button>
+        <span class="spacer"></span>
+        <button class="btn-reset" onclick="showSolution('${id}',${i})">Solution</button>
         <button class="btn-reset" onclick="resetCode('${id}',${i})">Reset</button>
       </div>
-      <div class="output-box" id="out-${id}-${i}"><span class="output-placeholder">Press &#9654; Run to execute.</span></div>
+      <div class="output-box" id="out-${k}" aria-live="polite"><span class="output-placeholder">Press &#9654; Run to execute, or &#10003; Check to test your code.</span></div>
       </div>
-    </div>`).join('')}</div>`;
+    </div>`;}).join('')}</div>`;
 }
 
 // ── INTERACTIONS ─────────────────────────────────────────────────────────
-function selectTopic(i){currentTopic=i;currentTab='explain';renderNav();renderMain();closeSidebar();}
+function selectTopic(i){
+  const h='#'+topics[i].id;
+  if(location.hash===h) go(i,'explain',true);
+  else location.hash=h;          // the hashchange handler renders it
+}
 function switchTab(tab){
-  currentTab=tab;renderMain();
-  if(tab==='coding') setTimeout(()=>initEditors(topics[currentTopic].id),60);
-  if(tab==='viz') setTimeout(()=>initViz(topics[currentTopic].id),60);
+  currentTab=tab;renderMain(false);
+  const b=document.getElementById('tabbtn-'+tab);if(b&&document.activeElement!==b)b.focus({preventScroll:true});
 }
 function toggleSection(i){
   const el=document.getElementById('sec-'+i),wasOpen=el.classList.contains('open');
-  document.querySelectorAll('.section').forEach(s=>s.classList.remove('open'));
+  document.querySelectorAll('.section').forEach(s=>{s.classList.remove('open');const h=s.querySelector('.section-head');if(h)h.setAttribute('aria-expanded','false');});
   if(!wasOpen){
     el.classList.add('open');
+    el.querySelector('.section-head').setAttribute('aria-expanded','true');
     setTimeout(()=>{const b=el.querySelector('.section-body');if(b)renderMath(b);},20);
   }
 }
+function refreshPractice(id,focusSel){
+  const pane=document.getElementById('tab-practice');
+  if(!pane) return;
+  pane.innerHTML=renderPractice(id,topicById(id).content);
+  renderMath(pane);
+  if(focusSel){const f=pane.querySelector(focusSel);if(f)f.focus({preventScroll:true});}
+}
 function answerQuiz(id,qi,oi){
-  const st=quizState[id];
+  const st=quizState[id],c=topicById(id).content;
   if(st.answers[qi]!==undefined) return;
   st.answers[qi]=oi;
-  if(oi===topics.find(t=>t.id===id).content.questions[qi].ans) st.score++;
-  renderMain();
+  if(oi===c.questions[qi].ans) st.score++;
+  if(st.answers.filter(a=>a!==undefined).length===c.questions.length){
+    if(progress.best[id]===undefined||st.score>progress.best[id]){progress.best[id]=st.score;saveProgress();}
+    renderNav();
+  }
+  refreshPractice(id,'#quizNext');
 }
-function nextQuestion(id,total){quizState[id].idx=Math.min(quizState[id].idx+1,total);renderMain();}
-function resetQuiz(id){quizState[id]={idx:0,answers:[],score:0};renderMain();}
+function nextQuestion(id,total){
+  quizState[id].idx=Math.min(quizState[id].idx+1,total);
+  refreshPractice(id,quizState[id].idx>=total?'#quizRetake':'.option');
+}
+function resetQuiz(id){quizState[id]=newQuiz(topicById(id).content);refreshPractice(id,'.option');}
 
 // ── CODE EDITOR ──────────────────────────────────────────────────────────
 function initEditors(id){
-  (codingChallenges[id]||[]).forEach((_,i)=>{
+  (codingChallenges[id]||[]).forEach((ch,i)=>{
     const k=`${id}-${i}`,ta=document.getElementById(`ed-${k}`);
-    if(!ta||editors[k]) return;
-    editors[k]=CodeMirror.fromTextArea(ta,{mode:'python',theme:'dracula',lineNumbers:true,indentUnit:4,indentWithTabs:false,extraKeys:{"Tab":cm=>cm.execCommand("insertSoftTab")}});
+    if(!ta) return;
+    // A tab switch re-renders the page, so an old editor may be detached: rebuild it.
+    if(editors[k]&&document.body.contains(editors[k].getWrapperElement())) return;
+    const ed=CodeMirror.fromTextArea(ta,{mode:'python',theme:'dracula',lineNumbers:true,indentUnit:4,indentWithTabs:false,extraKeys:{"Tab":cm=>cm.execCommand("insertSoftTab"),"Ctrl-Enter":()=>runCode(id,i),"Cmd-Enter":()=>runCode(id,i)}});
+    ed.on('change',()=>{
+      const v=ed.getValue();
+      if(v===ch.template) delete progress.code[k]; else progress.code[k]=v;
+      saveProgress();
+    });
+    editors[k]=ed;
   });
+}
+function editorValue(k){
+  if(editors[k]&&document.body.contains(editors[k].getWrapperElement())) return editors[k].getValue();
+  const ta=document.getElementById(`ed-${k}`);return ta?ta.value:'';
+}
+function runPython(code,onOut){
+  Sk.configure({output:onOut,execLimit:20000,read:f=>{if(Sk.builtinFiles?.files[f])return Sk.builtinFiles.files[f];throw new Error(`File not found: '${f}'`);}});
+  return Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true));
 }
 function runCode(id,i){
   const k=`${id}-${i}`,el=document.getElementById(`out-${k}`);
-  el.textContent='';el.className='output-box';
-  const code=editors[k]?editors[k].getValue():'';
+  el.textContent='Running...';el.className='output-box';
   let out='';
-  Sk.configure({output:t=>{out+=t;el.textContent=out;},read:f=>{if(Sk.builtinFiles?.files[f])return Sk.builtinFiles.files[f];throw new Error(`File not found: '${f}'`);}});
-  Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true)).catch(e=>{el.className='output-box error';el.textContent=(out?out+'\n\n':'')+String(e);});
+  runPython(editorValue(k),t=>{out+=t;el.textContent=out;})
+    .then(()=>{if(!out) el.textContent='(No output. Add a print() to see results.)';})
+    .catch(e=>{el.className='output-box error';el.textContent=(out?out+'\n\n':'')+String(e);});
+}
+function checkCode(id,i){
+  const k=`${id}-${i}`,ch=codingChallenges[id][i],el=document.getElementById(`out-${k}`);
+  el.textContent='Checking...';el.className='output-box';
+  let out='';
+  const code=editorValue(k)+'\n'+CHECK_HARNESS+'\n'+ch.tests;
+  runPython(code,t=>{out+=t;}).then(()=>{
+    const res=out.split('\n').filter(l=>l.startsWith('__T__')).map(l=>({ok:l[5]==='1',name:l.slice(7)}));
+    const passed=res.filter(r=>r.ok).length,all=res.length&&passed===res.length;
+    el.className='output-box'+(all?' ok':'');
+    el.innerHTML=`<ul class="test-list">${res.map(r=>`<li class="${r.ok?'pass':'fail'}">${r.ok?'&#10003;':'&#10007;'} ${esc(r.name)}</li>`).join('')}</ul>
+      <div class="test-summary">${all?'All checks passed. Nice work.':`${passed} of ${res.length} checks passed. Fix the ones marked &#10007; and check again.`}</div>`;
+    if(all&&!progress.passed[k]){progress.passed[k]=true;saveProgress();}
+    const s=document.getElementById(`status-${k}`);if(s&&all)s.innerHTML='&#10003; All checks passed';
+  }).catch(e=>{
+    el.className='output-box error';
+    el.textContent='Your code stopped with an error before the checks could run:\n\n'+String(e);
+  });
+}
+function showSolution(id,i){
+  const k=`${id}-${i}`,ch=codingChallenges[id][i];
+  const cur=editorValue(k);
+  if(cur!==ch.template&&cur!==ch.solution&&typeof confirm==='function'&&!confirm('Replace your code with the solution? Reset brings back the starter.')) return;
+  if(editors[k]) editors[k].setValue(ch.solution);
+  const el=document.getElementById(`out-${k}`);
+  if(el){el.className='output-box';el.textContent='Solution loaded. Press Run to see it work, or Reset to go back to the starter.';}
 }
 function resetCode(id,i){
   const k=`${id}-${i}`;
   if(editors[k]) editors[k].setValue((codingChallenges[id]||[])[i]?.template||'');
+  delete progress.code[k];saveProgress();
   const el=document.getElementById(`out-${k}`);
-  if(el){el.className='output-box';el.innerHTML='<span class="output-placeholder">Press &#9654; Run to execute.</span>';}
+  if(el){el.className='output-box';el.innerHTML='<span class="output-placeholder">Press &#9654; Run to execute, or &#10003; Check to test your code.</span>';}
 }
 
+// ── KEYBOARD ─────────────────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  const el=e.target;
+  if(e.key==='Escape'){closeSidebar();return;}
+  if(!el||!el.getAttribute) return;
+  const role=el.getAttribute('role');
+  if(role==='tab'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+    const tabs=[...document.querySelectorAll('[role="tab"]')],n=tabs.indexOf(el);
+    const next=tabs[(n+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];
+    if(next){e.preventDefault();next.click();}
+    return;
+  }
+  if((role==='button'||role==='tab')&&(e.key==='Enter'||e.key===' ')){
+    if(el.getAttribute('aria-disabled')==='true') return;
+    e.preventDefault();el.click();
+  }
+});
+
 // ── MOBILE ───────────────────────────────────────────────────────────────
-function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('open');}
-document.getElementById('menuBtn').addEventListener('click',()=>{document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('open');});
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('open');
+  document.getElementById('menuBtn').setAttribute('aria-expanded','false');
+}
+document.getElementById('menuBtn').addEventListener('click',()=>{
+  const open=document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open',open);
+  document.getElementById('menuBtn').setAttribute('aria-expanded',String(open));
+});
 document.getElementById('overlay').addEventListener('click',closeSidebar);
 
 // ── INIT ─────────────────────────────────────────────────────────────────
-renderNav();renderMain();
+window.addEventListener('hashchange',()=>{const r=parseHash();if(r)go(r.i,r.tab,true);});
+(function init(){
+  const r=parseHash()||(progress.last&&routeFrom(progress.last.id,progress.last.tab))||{i:0,tab:'explain'};
+  go(r.i,r.tab,false);
+})();
 </script>
 </body>
 </html>

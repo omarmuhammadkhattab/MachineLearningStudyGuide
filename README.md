@@ -2,39 +2,48 @@
 
 An interactive, single-file study guide covering the core concepts of machine learning. Built for beginners and practitioners who want a rigorous but approachable reference — from first principles through ensemble methods.
 
+**Open it here: [omarmuhammadkhattab.github.io/MachineLearningStudyGuide](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/)**
+
 ## Contents
 
 The guide is structured as a narrative arc rather than an isolated list of algorithms. Each chapter builds on the previous one.
 
 | Chapter | Topic |
 |---------|-------|
-| 00 | What is Machine Learning? |
-| 01 | Linear Regression |
-| 02 | Logistic Regression |
-| 03 | Model Evaluation |
-| 04 | Overfitting and Regularization |
-| 05 | Decision Trees and Random Forest |
-| 06 | Distance and Similarity |
-| 07 | K-Nearest Neighbors |
-| 08 | Clustering |
-| 09 | Naive Bayes |
-| 10 | Support Vector Machines |
-| 11 | Ensemble Methods |
+| 01 | What is Machine Learning? |
+| 02 | Linear Regression |
+| 03 | Logistic Regression |
+| 04 | Model Evaluation |
+| 05 | Overfitting and Regularization |
+| 06 | Decision Trees and Random Forest |
+| 07 | Distance and Similarity |
+| 08 | K-Nearest Neighbors |
+| 09 | Clustering |
+| 10 | Naive Bayes |
+| 11 | Support Vector Machines |
+| 12 | Ensemble Methods |
+
+Every chapter has a direct link, for example [`#knn`](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/#knn) or [`#knn/practice`](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/#knn/practice).
 
 ## Features
 
-Each chapter includes four sections:
+Each chapter has up to five tabs:
 
-- **Deep Dive** — Detailed explanations with real-world intuition before the math
-- **Key Points** — Condensed reference cards for quick review
-- **Practice Quiz** — 8 questions per chapter with scored feedback and explanations
-- **Coding** — In-browser Python challenges that run without any setup
+- **Learn** — Detailed explanations with real-world intuition before the math
+- **Review** — Condensed key-point cards and a "watch out" note for quick revision
+- **Practice** — An 8-question quiz with explanations. Answer options are shuffled on every attempt, and the results page shows your answer next to the correct one
+- **See** — Interactive visualizations (gradient descent, decision boundaries, bias and variance, KNN, K-Means and more)
+- **Build** — A Python exercise with TODOs to fill in. **Run** shows your output, **Check** runs automatic checks on your code, and **Solution** shows a worked answer
 
-All coding challenges execute directly in the browser via [Skulpt](https://skulpt.org). No installation, no server, no dependencies.
+All code runs directly in the browser via [Skulpt](https://skulpt.org). No installation, no server, no account.
+
+Your best quiz scores, passed exercises, code drafts and last open chapter are saved in your own browser (`localStorage`), so you can close the tab and pick up where you left off. Nothing is sent anywhere.
+
+The site also works from the keyboard: Tab through chapters, sections, quiz options and buttons, use the arrow keys to move between tabs, and press Escape to close the chapter menu on mobile.
 
 ## Usage
 
-Download `index.html` and open it in any modern browser. That is the entire application.
+Use the [live site](https://omarmuhammadkhattab.github.io/MachineLearningStudyGuide/), or download `index.html` and open it in any modern browser. That is the entire application. An internet connection is needed, because fonts and the libraries (CodeMirror, Skulpt, KaTeX, Chart.js) load from public CDNs.
 
 Alternatively, serve it with any static file server:
 
@@ -46,11 +55,11 @@ Then open `http://localhost:8000` in your browser.
 
 ## Design Decisions
 
-**Single file.** Everything — HTML, CSS, JavaScript, and all content — lives in one file. No build step, no framework, no network requests at runtime (beyond loading fonts and CodeMirror from CDN on first load).
+**Single file.** Everything — HTML, CSS, JavaScript, and all content — lives in one file. No build step and no framework. The only network requests are for fonts and the CodeMirror, Skulpt, KaTeX and Chart.js libraries from public CDNs.
 
 **No backend.** Code execution uses Skulpt, a Python-to-JavaScript compiler. This means pure Python only — no NumPy, Pandas, or scikit-learn. All challenges are implemented from scratch, which is intentional: building KNN or K-Means by hand is a better learning exercise than calling `.fit()`.
 
-**Narrative ordering.** Topics are sequenced so each chapter provides context for the next. Model Evaluation (Ch. 03) comes immediately after seeing two algorithms — so the question "but is it any good?" feels real. Overfitting (Ch. 04) is covered before introducing additional algorithms, so every algorithm after it is taught with that lens already in place.
+**Narrative ordering.** Topics are sequenced so each chapter provides context for the next. Model Evaluation (Ch. 04) comes immediately after seeing two algorithms — so the question "but is it any good?" feels real. Overfitting (Ch. 05) is covered before introducing additional algorithms, so every algorithm after it is taught with that lens already in place.
 
 ## Browser Compatibility
 
