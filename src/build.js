@@ -99,7 +99,8 @@ function connections(c) {
     if (!m) return null;
     const id = order[+m[1] - 1];
     const html = li.innerHTML.replace(/^\s*From Chapters? [\d, and]+:\s*/, '');
-    return id && id !== c.id ? { id, html } : null;
+    const cap = html.replace(/^([a-z])/, m => m.toUpperCase());
+    return id && id !== c.id ? { id, html: cap } : null;
   }).filter(Boolean);
 }
 

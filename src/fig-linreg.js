@@ -11,7 +11,7 @@ let w=1,b=60;
 const st=K.canvas(fig,.72,(s,p)=>{
   const {ctx,W,H}=s,pad=34,X=x=>pad+(x/10)*(W-pad*1.5),Y=y=>H-pad-((y-30)/80)*(H-pad*1.5);
   K.frame(ctx,W,H,p,pad);
-  K.text(ctx,'hours studied',W-pad*.5,H-10,p.ink3,'right');K.text(ctx,'score',pad+4,pad*.5+10,p.ink3,'left');
+  K.text(ctx,'hours studied →',W-pad*.5,H-pad-8,p.ink3,'right');K.text(ctx,'score',pad+4,pad*.5+10,p.ink3,'left');
   [0,5,10].forEach(v=>K.text(ctx,String(v),X(v),H-pad+16,p.ink3,'center'));[40,70,100].forEach(v=>K.text(ctx,String(v),pad-6,Y(v)+4,p.ink3,'right'));
   // Errors as vertical sticks
   ctx.lineWidth=2;ctx.strokeStyle=p.c[1];ctx.globalAlpha=.7;

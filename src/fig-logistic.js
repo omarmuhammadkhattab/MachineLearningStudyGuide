@@ -9,7 +9,7 @@ const sig=z=>1/(1+Math.exp(-z));
 const st=K.canvas(fig,.66,(s,p)=>{
   const {ctx,W,H}=s,pad=34,X=x=>pad+(x/10)*(W-pad*1.5),Y=y=>H-pad-y*(H-pad*1.8);
   K.frame(ctx,W,H,p,pad);
-  K.text(ctx,'hours studied',W-pad*.5,H-10,p.ink3,'right');
+  K.text(ctx,'hours studied →',W-pad*.5,H-pad-8,p.ink3,'right');
   [0,.5,1].forEach(v=>K.text(ctx,v===.5?'0.5':String(v),pad-6,Y(v)+4,p.ink3,'right'));
   // Threshold line
   ctx.setLineDash([5,5]);ctx.strokeStyle=p.ink3;ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(pad,Y(t));ctx.lineTo(W-pad*.5,Y(t));ctx.stroke();ctx.setLineDash([]);
