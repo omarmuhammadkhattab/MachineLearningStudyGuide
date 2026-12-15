@@ -37,7 +37,7 @@ Each chapter has up to five tabs:
 
 All code runs directly in the browser via [Skulpt](https://skulpt.org). No installation, no server, no account.
 
-Your best quiz scores, passed exercises, code drafts and last open chapter are saved in your own browser (`localStorage`), so you can close the tab and pick up where you left off. Nothing is sent anywhere.
+Your best quiz scores, passed exercises, code drafts and last open chapter are saved in your own browser (`localStorage`), so you can close the tab and pick up where you left off: the home page shows every chapter with your progress and a Continue button. Nothing is sent anywhere.
 
 The site also works from the keyboard: Tab through chapters, sections, quiz options and buttons, use the arrow keys to move between tabs, and press Escape to close the chapter menu on mobile.
 
