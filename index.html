@@ -18,11 +18,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
-<script src="https://skulpt.org/js/skulpt.min.js"></script>
-<script src="https://skulpt.org/js/skulpt-stdlib.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
 :root{--bg:#FAF9F7;--bg-panel:#F4F2EE;--bg-input:#EDEAE4;--border:#DDD9D1;--border-light:#E8E4DC;--text-strong:#1A1714;--text-mid:#3D3830;--text-faint:#8C8278;--radius:8px;--sidebar-w:260px;}
 
@@ -576,7 +573,7 @@ html,body{background:var(--paper);-webkit-text-size-adjust:100%;text-rendering:o
 .chapter-panel{border-top:4px solid var(--accent)!important;}
 
 /* ── Tabs: sticky pills ── */
-.tabs{position:sticky!important;top:0;z-index:30;display:flex;gap:6px;background:rgba(251,250,247,.9)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:none!important;border-bottom:1px solid var(--border-light)!important;padding-top:10px!important;padding-bottom:10px!important;margin-top:0!important;overflow-x:auto;scrollbar-width:none;}
+.tabs{position:sticky!important;top:0;z-index:30;display:flex;gap:6px;background:var(--paper)!important;border-top:none!important;border-bottom:1px solid var(--border-light)!important;padding-top:10px!important;padding-bottom:10px!important;margin-top:0!important;overflow-x:auto;scrollbar-width:none;}
 .tabs::-webkit-scrollbar{display:none;}
 .tab{margin:0!important;padding:8px 18px!important;border-radius:999px;border:1px solid transparent!important;font-size:13.5px!important;font-weight:600!important;color:var(--text-mid)!important;}
 .tab:hover{background:rgba(var(--accent-rgb),.08);}
@@ -634,7 +631,7 @@ html,body{background:var(--paper);-webkit-text-size-adjust:100%;text-rendering:o
 
 /* ── Phone ── */
 @media(max-width:768px){
-  .appbar{display:flex;position:fixed;top:0;left:0;right:0;height:56px;z-index:150;align-items:center;gap:12px;padding:0 12px;background:rgba(251,250,247,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--border-light);}
+  .appbar{display:flex;position:fixed;top:0;left:0;right:0;height:56px;z-index:150;align-items:center;gap:12px;padding:0 12px;background:var(--paper);border-bottom:1px solid var(--border-light);}
   .appbar .mobile-menu-btn{position:static!important;display:flex;width:40px;height:40px;border-radius:12px;flex-shrink:0;flex-direction:column;gap:4px;}
   .appbar-title{flex:1;min-width:0;font-weight:700;font-size:15px;letter-spacing:-.01em;color:var(--text-strong);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .appbar-count{font-family:'Geist Mono',monospace;font-size:12px;color:var(--text-faint);flex-shrink:0;}
@@ -671,6 +668,79 @@ html,body{background:var(--paper);-webkit-text-size-adjust:100%;text-rendering:o
   .chapter-nav{padding:4px 12px 32px!important;}
   .chapter-nav button{max-width:none!important;}
 }
+
+/* Smooth, contained scrolling; no blur layers (they made phones stutter while scrolling). */
+.main{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.viz-loading{padding:40px 16px;text-align:center;color:var(--text-faint);font-size:15px;}
+.btn-run:disabled,.btn-check:disabled{opacity:.55;cursor:wait;}
+
+/* ===== v3: guided steps, open lessons, calmer reading ===== */
+.tabs{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+.tabs.steps{position:sticky!important;gap:8px!important;padding-bottom:12px!important;}
+.tab.step{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 7px!important;background:#fff;border:1px solid var(--card-line)!important;flex:0 0 auto;}
+.step-n{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:600 12px 'Geist Mono',monospace;background:rgba(var(--accent-rgb),.1);color:var(--accent);}
+.tab.step.done .step-n{background:#2D7A50;color:#fff;}
+.tab.step.active{background:var(--accent);border-color:var(--accent)!important;color:#fff!important;}
+.tab.step.active .step-n{background:rgba(255,255,255,.22);color:#fff;}
+.read-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent;pointer-events:none;}
+.read-bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .12s linear;}
+.chapter-progress{margin-top:12px;font:500 12.5px 'Geist Mono',monospace;color:var(--text-faint);letter-spacing:.02em;}
+
+.toc{margin:4px 0 36px;padding:18px 20px;border:1px solid var(--card-line);border-radius:16px;background:#fff;}
+.toc-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;}
+.toc-title{font:600 11px 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);}
+.toc-time{font-size:12.5px;color:var(--text-faint);}
+.toc ol{margin:0;padding:0;list-style:none;counter-reset:toc;display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;}
+.toc li{counter-increment:toc;}
+.toc button{display:flex;gap:10px;width:100%;text-align:left;border:none;background:none;padding:7px 4px;border-radius:8px;font:500 14px 'Geist',sans-serif;color:var(--text-mid);cursor:pointer;line-height:1.35;}
+.toc button::before{content:counter(toc,decimal-leading-zero);font:600 11.5px 'Geist Mono',monospace;color:var(--accent);padding-top:2px;}
+.toc button:hover{background:rgba(var(--accent-rgb),.07);color:var(--text-strong);}
+
+.lesson-sec{margin:0 0 44px;scroll-margin-top:80px;}
+.lesson-h{display:flex;align-items:flex-start;gap:14px;margin:0 0 14px;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-.015em;color:var(--text-strong);}
+.lesson-h .sec-num{flex:0 0 32px;height:32px;margin-top:-1px;background:var(--accent);color:#fff;font-size:13px;}
+.lesson-sub{display:block;margin-top:4px;font-size:15.5px;font-weight:500;color:var(--text-faint);letter-spacing:0;}
+.lesson-body{font-size:17px;line-height:1.78;color:#352F28;}
+.lesson-body .sb-prose{margin:0 0 14px;}
+.lesson-body .sb-ul li,.lesson-body .sb-ol li{font-size:16.5px;line-height:1.7;color:#352F28;}
+.lesson-body .sb-item{margin:14px 0;padding:14px 16px;border-radius:12px;background:rgba(var(--accent-rgb),.05);border:1px solid rgba(var(--accent-rgb),.12);}
+.lesson-body .sb-item-header{flex-wrap:wrap;margin:0;}
+.lesson-body .sb-item-tag{background:var(--accent);font-size:10.5px;}
+.lesson-body .sb-item-desc{font-size:16px;line-height:1.65;color:#352F28;font-weight:400;flex:1 1 220px;}
+.lesson-body .sb-item-body{margin-top:8px;font-size:15.5px;line-height:1.75;color:#352F28;border-left-color:rgba(var(--accent-rgb),.3);}
+.lesson-body .math-block{font-size:16px;}
+
+.next-step{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:44px 0 12px;padding:22px 24px;border-radius:18px;background:rgba(var(--accent-rgb),.07);border:1px solid rgba(var(--accent-rgb),.2);max-width:var(--content-w);}
+.ns-text{display:flex;flex-direction:column;gap:4px;flex:1 1 260px;}
+.ns-kicker{font:600 11px 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);}
+.ns-title{font-size:16px;line-height:1.55;color:var(--text-strong);font-weight:500;}
+.next-step .transition-next{margin:0!important;padding:0!important;background:none!important;border:none!important;font-size:16px!important;}
+.ns-btn{flex:0 0 auto;padding:13px 20px;border-radius:12px;border:none;background:var(--accent);color:#fff;font:600 15px 'Geist',sans-serif;cursor:pointer;}
+.ns-btn:hover{filter:brightness(1.08);}
+.next-step.final{background:var(--ink);border-color:var(--ink);}
+.next-step.final .ns-kicker{color:rgba(251,250,247,.6);}
+.next-step.final .ns-title{color:#FBFAF7;}
+.next-step.final .ns-btn{background:#FBFAF7;color:var(--ink);}
+#tab-viz .next-step,#tab-practice .next-step,#tab-coding .next-step{margin-left:0;}
+
+.ch-steps{display:block;height:4px;border-radius:99px;background:rgba(var(--accent-rgb),.12);overflow:hidden;margin-top:6px;}
+.ch-steps span{display:block;height:100%;background:var(--accent);}
+
+@media(max-width:768px){
+  .tabs.steps{gap:6px!important;}
+  .tab.step{padding:6px 12px 6px 6px!important;font-size:14px!important;}
+  .step-n{width:22px;height:22px;font-size:11px;}
+  .toc{padding:14px 14px;margin-bottom:28px;}
+  .toc ol{grid-template-columns:1fr;}
+  .lesson-h{font-size:20px;gap:12px;}
+  .lesson-h .sec-num{flex-basis:28px;height:28px;font-size:12px;}
+  .lesson-body{font-size:17px;}
+  .lesson-body .sb-item{padding:12px 13px;}
+  .next-step{padding:18px;margin-top:32px;}
+  .ns-btn{width:100%;padding:15px 18px;font-size:16px;}
+  .lesson-sec{scroll-margin-top:72px;}
+}
+@media (prefers-reduced-motion: reduce){.read-bar span{transition:none;}}
 </style>
 </head>
 <body>
@@ -1047,6 +1117,20 @@ const codingChallenges={
 
 // ── VIZ RENDERERS ─────────────────────────────────────────────────────────
 // Shared canvas helpers
+// Visual lifecycle: everything a visual starts is stopped when you leave the chapter.
+const vizCleanup=[],vizResizers=[];
+let vizResizeQueued=false;
+function vizRedraw(){vizResizers.forEach(f=>{try{f();}catch(e){}});}
+function vizOnResize(fn){vizResizers.push(fn);}
+window.addEventListener('resize',()=>{
+  if(vizResizeQueued||!vizResizers.length) return;
+  vizResizeQueued=true;
+  requestAnimationFrame(()=>{vizResizeQueued=false;const p=document.getElementById('tab-viz');if(p&&p.classList.contains('active'))vizRedraw();});
+});
+function vizTeardown(){
+  while(vizCleanup.length){try{vizCleanup.pop()();}catch(e){}}
+  vizResizers.length=0;
+}
 function getCanvas(id,w,h){
   const c=document.getElementById(id);
   if(!c) return null;
@@ -1182,6 +1266,7 @@ function vizGradientDescent(containerId){
     history.push(w);
     step++;
     draw();
+    if(!document.getElementById('gd-canvas')){running=false;return;}
     animId=requestAnimationFrame(animate);
   }
 
@@ -1196,7 +1281,8 @@ function vizGradientDescent(containerId){
   };
   history.push(w);
   draw();
-  window.addEventListener('resize',draw);
+  vizOnResize(draw);
+  vizCleanup.push(()=>{cancelAnimationFrame(animId);running=false;});
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -1309,7 +1395,7 @@ function vizDecisionBoundary(containerId){
 
   slider.oninput=draw;
   draw();
-  window.addEventListener('resize',draw);
+  vizOnResize(draw);
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -1447,6 +1533,7 @@ function vizOverfitting(containerId){
     else if(isUnder){badge.textContent='UNDERFITTING';badge.style.background='var(--bg-input)';badge.style.color='var(--text-faint)';}
     else{badge.textContent='GOOD FIT';badge.style.background='#EDF5F0';badge.style.color='#2D6B4A';}
   }
+  vizCleanup.push(()=>{try{chartInst.destroy();}catch(e){}});
   document.getElementById('ov-deg').addEventListener('input',updateOv);
   updateOv();
 }
@@ -1549,7 +1636,7 @@ function vizBiasVariance(containerId){
     ctx.fillText('Error',0,0); ctx.restore();
   }
   draw();
-  window.addEventListener('resize',draw);
+  vizOnResize(draw);
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -1636,7 +1723,7 @@ function vizKNN(containerId){
   }
   kSlider.oninput=draw;
   draw();
-  window.addEventListener('resize',draw);
+  vizOnResize(draw);
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -1772,7 +1859,7 @@ function vizKMeans(containerId){
   K=parseInt(kSlider.value);
   initCentroids(K);
   draw();
-  window.addEventListener('resize',draw);
+  vizOnResize(draw);
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -1897,7 +1984,7 @@ function vizDecisionTree(containerId){
 
   splitSlider.oninput=draw;
   draw();
-  window.addEventListener('resize',draw);
+  vizOnResize(draw);
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -2170,11 +2257,22 @@ const vizRenderers={
   'clustering': (id)=>vizKMeans(id),
 };
 
+const VIZ_NEEDS={'overfitting':'chart'};
 function initViz(topicId){
-  const container=document.getElementById('tab-viz');
+  const container=document.getElementById('vizBox');
   if(!container||!vizRenderers[topicId]) return;
-  if(container.children.length>0) return; // already rendered
-  vizRenderers[topicId](container.id);
+  if(container.dataset.ready){vizRedraw();return;} // already drawn: just fit it to the screen again
+  container.dataset.ready='1';
+  const need=VIZ_NEEDS[topicId];
+  if(!need||libReady(need)){vizRenderers[topicId](container.id);return;}
+  container.innerHTML='<p class="viz-loading">Loading the chart&hellip;</p>';
+  loadLib(need).then(()=>{
+    if(!document.body.contains(container)) return;
+    container.innerHTML='';vizRenderers[topicId](container.id);
+  }).catch(()=>{
+    container.dataset.ready='';
+    container.innerHTML='<p class="viz-loading">The chart could not load. Check your connection, then open this tab again.</p>';
+  });
 }
 
 
@@ -2304,18 +2402,384 @@ const topicGroups=[
 ];
 const visibleTopicIds=topicGroups.flatMap(g=>g.ids);
 
+// ── EXPANDED EXPLANATIONS ────────────────────────────────────────────────
+// Each chapter gets an intuition-first opening, a worked example with real
+// numbers you can check by hand, and a section on how it connects to the
+// chapters before and after it.
+const EXPANSIONS={
+'what-is-ml':{
+first:{heading:"The Intuition — Rules You Write vs Rules It Finds",body:String.raw`Imagine writing a spam filter by hand. You start with rules: if the email says "free money", mark it spam. Then spammers write "fr3e m0ney", and you add another rule. After a few months you have hundreds of fragile rules and the filter still misses new tricks.
+Machine learning flips the job around. Instead of writing the rules, you collect examples (emails already marked spam or not spam) and let an algorithm find the rules that best separate them. When spammers change their wording, you retrain on fresh examples instead of rewriting code.
+A useful definition from Tom Mitchell: a program learns from experience E, with respect to a task T and a performance measure P, if its performance on T, measured by P, improves with E.
+- Task T: decide whether an email is spam.
+- Experience E: 50,000 emails that people already labeled.
+- Performance P: the share of new emails it labels correctly.
+Keep this triple in mind. Every chapter in this handbook is a different answer to the same question: how do we turn experience into better performance on a task?`},
+worked:{heading:"Worked Example — Framing a Real Problem",body:String.raw`A friend wants to predict apartment rents in their city. Here is how you would turn that wish into a machine learning problem, one decision at a time.
+STEP 1: Name the task. Predict the monthly rent of an apartment. The answer is a number, so this is regression (Chapter 2). If the question were "will it rent within a week, yes or no?", it would be classification (Chapter 3).
+STEP 2: Choose the features. Things you know before the rent is set: size in square metres, number of bedrooms, distance to the city centre, floor.
+STEP 3: Get labeled experience. Past listings with their actual rents. Each row is one apartment: four feature values and one label.
+STEP 4: Hold some data back. Keep about 20% of the listings aside as a test set and never train on them. That is the only honest way to know how the model will do on apartments it has never seen (Chapter 4).
+STEP 5: Pick a baseline. Before any model, predict the average rent for every apartment. If the average is off by 300 a month on the test set, any model you build must beat 300 to be worth using.
+STEP 6: Train, measure, improve. Fit a model on the training rows, measure its error on the test rows, and compare it with the baseline.
+Notice that most of the work happened before any algorithm appeared. Framing the task, choosing features and setting up an honest test decide whether a project succeeds far more often than the choice of model.`},
+connect:{heading:"How It Connects — Your Map of This Handbook",body:String.raw`Everything that follows plugs into the pipeline you just met:
+1. Linear and logistic regression (Chapters 2 and 3) — the two simplest models: one predicts numbers, the other predicts classes. They introduce loss functions and gradient descent, which almost every later model reuses.
+2. Model evaluation (Chapter 4) — how to measure honestly, so you can trust any number you report.
+3. Overfitting (Chapter 5) — why a model that is perfect on training data can fail on new data, and how to control it.
+4. Decision trees, distances, KNN and clustering (Chapters 6 to 9) — models that reason with yes/no questions or with similarity between points.
+5. Naive Bayes and SVM (Chapters 10 and 11) — classifiers built on probability and on geometry.
+6. Ensembles (Chapter 12) — combining many models into one stronger one.
+When a later chapter says "the loss" or "the test set", it means exactly what you learned here.`}
+},
+'linear-regression':{
+first:{heading:"The Intuition — Drawing the Best Line",body:String.raw`Plot hours studied against exam score and the dots drift upward. Linear regression draws the single straight line that runs through the middle of that cloud, then uses it to predict a score for any number of hours.
+The line has two numbers. The slope $w$ says how much the prediction rises for one more unit of $x$: with $w = 5$, each extra hour adds 5 points. The intercept $b$ is the prediction when $x = 0$.
+"Best" needs a definition. For each dot, the vertical gap between the dot and the line is the error, also called the residual. Linear regression picks the line that makes the squared errors as small as possible on average. Squaring does two things: it treats a miss of +3 and −3 the same, and it punishes one big miss more than several small ones.
+Learning means finding the $w$ and $b$ with the smallest average squared error. You can solve for them directly with a formula, or walk toward them step by step with gradient descent. Both appear below, and both are worked through with real numbers.`},
+worked:{heading:"Worked Example — Fitting a Line by Hand",body:String.raw`Three students: $x$ = hours studied, $y$ = score out of 10.
+$$x = [1, 2, 3], \quad y = [2, 4, 5]$$
+STEP 1: Means. $\bar{x} = 2$ and $\bar{y} = 11/3 \approx 3.667$.
+STEP 2: Slope. $w = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2} = \frac{(-1)(-1.667) + 0 + (1)(1.333)}{1 + 0 + 1} = \frac{3}{2} = 1.5$
+STEP 3: Intercept. $b = \bar{y} - w\bar{x} = 3.667 - 3 = 0.667$. The line is $\hat{y} = 1.5x + 0.667$.
+STEP 4: Predictions and errors. $\hat{y} = [2.167, 3.667, 5.167]$, so the residuals are $[-0.167, 0.333, -0.167]$.
+STEP 5: MSE. $(0.0278 + 0.1111 + 0.0278)/3 \approx 0.056$.
+STEP 6: R squared. The total variation around the mean is $SS_{tot} = 2.778 + 0.111 + 1.778 = 4.667$ and the leftover is $SS_{res} = 0.167$, so $R^2 = 1 - 0.167/4.667 \approx 0.96$. The line explains about 96% of the variation in scores.
+Now the same data with one step of gradient descent, starting at $w = 0$, $b = 0$ with learning rate $\alpha = 0.1$:
+- Every prediction is 0, so the errors are $y - \hat{y} = [2, 4, 5]$ and the MSE is $(4+16+25)/3 = 15$.
+- Gradients: $\frac{\partial \text{MSE}}{\partial w} = -\frac{2}{n}\sum x_i e_i = -\frac{2}{3}(2 + 8 + 15) = -16.67$ and $\frac{\partial \text{MSE}}{\partial b} = -\frac{2}{3}(2+4+5) = -7.33$.
+- Update: $w = 0 - 0.1 \times (-16.67) = 1.667$ and $b = 0 - 0.1 \times (-7.33) = 0.733$.
+- New MSE: about 0.234, down from 15 after a single step.
+Repeat the step and $w$, $b$ settle at 1.5 and 0.667, the same answer the formula gave. Gradient descent is slower here, but it still works when there are millions of rows or features and the formula becomes too expensive.`},
+connect:{heading:"How It Connects",body:String.raw`- From Chapter 1: the hours column is a feature, the score is the label, and MSE is the performance measure P made precise.
+- To Chapter 3: logistic regression keeps the same score $w \cdot x + b$ and the same gradient descent, then passes the score through a curve that turns it into a probability.
+- To Chapter 4: MSE, RMSE and $R^2$ come back as the standard regression metrics, always measured on a held-out test set.
+- To Chapter 5: with many features, a linear model can fit noise. Ridge and Lasso add a penalty to this exact MSE loss to keep the weights small.
+- To Chapter 12: gradient boosting fits each new tree to the residuals you computed in Step 4, one round at a time.`}
+},
+'logistic-regression':{
+first:{heading:"The Intuition — Turning a Score into a Probability",body:String.raw`Suppose you want to predict whether a student passes an exam. You could reuse linear regression and compute a score $z = w \cdot x + b$, but a score can be −7 or 12, and a probability must stay between 0 and 1.
+Logistic regression fixes this with one extra step. It feeds the score into the sigmoid curve, which squeezes any number into the range 0 to 1:
+$$\sigma(z) = \frac{1}{1 + e^{-z}}$$
+- A large positive score gives a probability close to 1.
+- A large negative score gives a probability close to 0.
+- A score of exactly 0 gives 0.5, the point of maximum doubt.
+So the model still draws a line (or a flat surface with many features), and the distance from that line becomes confidence. Points far on one side are almost surely class 1, points near the line are a coin flip.
+Another way to read the weights: each one changes the log-odds. If $w = 2$, one more unit of that feature multiplies the odds of class 1 by $e^2 \approx 7.4$.`},
+worked:{heading:"Worked Example — Predict, Score the Mistake, Update",body:String.raw`One feature: hours studied. The model has learned $w = 2$ and $b = -3$.
+STEP 1: Scores. A student who studied 1 hour gets $z = 2(1) - 3 = -1$. A student who studied 2 hours gets $z = 2(2) - 3 = 1$.
+STEP 2: Probabilities. $\sigma(-1) \approx 0.27$ and $\sigma(1) \approx 0.73$. With the usual 0.5 threshold, the first is predicted to fail and the second to pass.
+STEP 3: The boundary. The probability is exactly 0.5 where $z = 0$, so $2x - 3 = 0$ gives $x = 1.5$ hours. Every student above 1.5 hours is predicted to pass.
+STEP 4: The loss. Say both students actually passed ($y = 1$). Cross-entropy loss is $-\ln(p)$ for a true 1:
+  - Student with 2 hours: $-\ln(0.73) \approx 0.31$, a small penalty for a confident correct answer.
+  - Student with 1 hour: $-\ln(0.27) \approx 1.31$, a big penalty for being confidently wrong.
+STEP 5: The gradient. For one example, the gradient of the loss with respect to $w$ is $(p - y)\,x$. For the 1-hour student: $(0.27 - 1)(1) = -0.73$. Gradient descent subtracts it, so $w$ grows and the next prediction for that student moves up.
+STEP 6: Odds. Going from 1 to 2 hours raises the odds of passing from $0.27/0.73 \approx 0.37$ to $0.73/0.27 \approx 2.7$, a factor of $e^2 \approx 7.4$, exactly as the weight predicts.`},
+connect:{heading:"How It Connects",body:String.raw`- From Chapter 2: the score $w \cdot x + b$ and gradient descent are unchanged. Only the output step (sigmoid) and the loss (cross-entropy instead of MSE) are new.
+- To Chapter 4: the 0.5 threshold is a choice. Precision, recall and the ROC curve show what you gain and lose as you move it.
+- To Chapter 5: L1 and L2 penalties work on logistic regression too. In scikit-learn the strength is set with C, where a smaller C means a stronger penalty.
+- To Chapter 10: Naive Bayes also outputs class probabilities, but it gets there by modelling how each class generates the features. Logistic regression models the boundary directly.
+- To Chapter 11: an SVM draws the same kind of straight boundary but uses a different loss that cares only about points near the boundary.`}
+},
+'model-evaluation':{
+first:{heading:"The Intuition — An Exam You Have Already Seen",body:String.raw`If a teacher hands out the exam questions a week early, a perfect score proves only that you memorised them. Testing a model on the data it trained on is the same mistake: the score looks great and tells you nothing about new data.
+Evaluation is about one honest question: how well will this model do on data it has never seen? Everything in this chapter serves that question.
+- Hold data back: a test set the model never touches during training or tuning.
+- Repeat the hold-out: cross-validation trains and tests several times on different splits, so one lucky split cannot fool you.
+- Pick the right yardstick: accuracy can look excellent while the model misses everything that matters. The worked example below shows how.
+A good habit: before you look at any model's score, write down the score of a dumb baseline (always predict the most common class, or the average value). A model is only useful by the margin it beats that baseline.`},
+worked:{heading:"Worked Example — A 97% Accurate Model That Misses Cases",body:String.raw`A screening model looks at 1,000 patients. 50 of them are actually sick. The model flags 60 people as sick.
+STEP 1: Fill in the confusion matrix.
+  - True positives (sick and flagged): 40
+  - False negatives (sick but missed): 10
+  - False positives (healthy but flagged): 20
+  - True negatives (healthy and not flagged): 930
+STEP 2: Accuracy. $(40 + 930)/1000 = 97\%$. It sounds excellent, but a model that says "healthy" to everyone scores 95% and catches nobody.
+STEP 3: Precision. Of the 60 flagged, 40 are sick: $40/60 \approx 0.67$. One flag in three is a false alarm.
+STEP 4: Recall. Of the 50 sick, 40 were caught: $40/50 = 0.80$. One sick patient in five is missed.
+STEP 5: F1 score. $2 \times \frac{0.67 \times 0.80}{0.67 + 0.80} \approx 0.73$, a single number that drops if either precision or recall is poor.
+STEP 6: Specificity. Of the 950 healthy, 930 were cleared: $\approx 0.98$. The false positive rate is $20/950 \approx 0.02$, the x-axis of the ROC curve.
+Which number matters depends on the cost of each mistake. For screening, a missed patient is worse than a false alarm, so you would lower the threshold to raise recall and accept lower precision.
+Cross-validation in numbers: 5-fold CV on the same model gives scores of 0.81, 0.84, 0.79, 0.86 and 0.80. Report the mean, 0.82, together with the spread from 0.79 to 0.86. If two models' ranges overlap this much, the difference between them may be luck.`},
+connect:{heading:"How It Connects",body:String.raw`- From Chapter 2: MSE, RMSE and $R^2$ are the regression yardsticks, now always computed on held-out data.
+- From Chapter 3: the threshold that turns probabilities into classes is exactly what the ROC curve sweeps through.
+- To Chapter 5: cross-validation is also how you choose model complexity, for example the tree depth or the strength of regularization.
+- To Chapters 8 and 12: choosing K in KNN and stacking models both rely on the K-fold splits introduced here.
+- Rule for every later chapter: tune on validation folds, and touch the test set once, at the very end.`}
+},
+'overfitting':{
+first:{heading:"The Intuition — Memorising vs Understanding",body:String.raw`Two students prepare for a maths exam. One memorises the answers to last year's paper. The other learns the methods. On last year's paper both score 100%. On this year's paper, with new numbers, only the second student does well.
+Models behave the same way. A very flexible model can bend itself through every training point, including the random noise, and score perfectly on training data. That is overfitting: low training error, high error on new data.
+The opposite failure is underfitting: a model too simple to capture the real pattern, like a straight line through data that curves. It does badly on training and test data alike.
+The goal sits in between: a model flexible enough to capture the real pattern and no more. The two signals to watch:
+- Training error much lower than validation error: overfitting. Simplify, regularize or get more data.
+- Both errors high and close together: underfitting. Add features or use a more flexible model.`},
+worked:{heading:"Worked Example — Watching Complexity and Regularization",body:String.raw`Fit polynomials of increasing degree to 20 noisy points that follow a gentle curve. Typical errors (illustrative numbers):
+  - Degree 1: training error 0.40, validation error 0.42. Both high: underfitting.
+  - Degree 3: training error 0.12, validation error 0.15. Both low and close: a good fit.
+  - Degree 9: training error 0.01, validation error 0.95. Training looks perfect, validation is terrible: overfitting.
+You choose the degree with the lowest validation error, here degree 3. The See tab lets you drag the degree and watch this happen.
+Now regularization with real numbers. Fit $y \approx wx$ (no intercept) to $x = [1, 2, 3]$ and $y = [2, 4, 5]$ with Ridge, which minimises $\sum (y_i - wx_i)^2 + \alpha w^2$.
+STEP 1: Setting the derivative to zero gives $w = \frac{\sum x_i y_i}{\sum x_i^2 + \alpha}$.
+STEP 2: Here $\sum x_i y_i = 2 + 8 + 15 = 25$ and $\sum x_i^2 = 1 + 4 + 9 = 14$.
+STEP 3: With $\alpha = 0$: $w = 25/14 \approx 1.79$ (plain least squares).
+STEP 4: With $\alpha = 1$: $w = 25/15 \approx 1.67$. With $\alpha = 10$: $w = 25/24 \approx 1.04$.
+The penalty pulls the weight toward zero, and a bigger $\alpha$ pulls harder. With many features, that shrinking stops the model from leaning heavily on noisy ones. Lasso uses $|w|$ instead of $w^2$, which can push some weights all the way to exactly zero and so drops those features.`},
+connect:{heading:"How It Connects",body:String.raw`- From Chapter 2: Ridge and Lasso are the MSE loss you already know plus a penalty on the weights.
+- From Chapter 4: cross-validation is the tool that picks the degree, the depth or $\alpha$. Never pick them by looking at the test set.
+- To Chapter 6: a fully grown decision tree is the classic overfitter. Limiting its depth is regularization by another name.
+- To Chapter 8: in KNN, a small K overfits (it follows single noisy neighbours) and a large K underfits.
+- To Chapter 11: the C parameter of an SVM plays the same role as $1/\alpha$.
+- To Chapter 12: bagging attacks variance (overfitting) and boosting attacks bias (underfitting).`}
+},
+'decision-trees':{
+first:{heading:"The Intuition — A Game of Twenty Questions",body:String.raw`A decision tree predicts the way you play twenty questions. Is the applicant's income above 40,000? If yes, is their debt below 10,000? Each question splits the data in two, and each final box (a leaf) gives a prediction: the majority class for classification, or the average value for regression.
+The tree learns which questions to ask. At every step it tries every feature and every cut-off, and keeps the one that makes the two resulting groups the most pure, meaning each group is mostly one class.
+Trees are easy to read and need no feature scaling, because a question like "income above 40,000?" does not care about units. Their weakness: left to grow, a tree keeps asking questions until every leaf holds a single training example. It has memorised the training set, and it changes a lot if you change a few rows.
+A Random Forest fixes that by growing hundreds of different trees, each on a random sample of rows and with random subsets of features at each split, then letting them vote. Individual trees make different mistakes, and the vote cancels many of them out.`},
+worked:{heading:"Worked Example — Choosing a Split with Gini",body:String.raw`A node holds 10 loan applicants: 5 repaid (yes) and 5 defaulted (no).
+STEP 1: Gini of the parent. $G = 1 - \sum p_k^2 = 1 - (0.5^2 + 0.5^2) = 0.5$, the most mixed a two-class node can be.
+STEP 2: Candidate split A (income above 40,000?).
+  - Left: 4 applicants, 4 yes and 0 no. Gini $= 1 - (1^2 + 0^2) = 0$.
+  - Right: 6 applicants, 1 yes and 5 no. Gini $= 1 - ((1/6)^2 + (5/6)^2) \approx 0.278$.
+  - Weighted Gini $= 0.4 \times 0 + 0.6 \times 0.278 \approx 0.167$. Improvement: $0.5 - 0.167 = 0.333$.
+STEP 3: Candidate split B (age above 30?).
+  - Left: 5 applicants, 3 yes and 2 no. Gini $= 1 - (0.36 + 0.16) = 0.48$.
+  - Right: 5 applicants, 2 yes and 3 no. Gini $= 0.48$.
+  - Weighted Gini $= 0.48$. Improvement: only 0.02.
+STEP 4: Pick split A. It produces one perfectly pure group and one nearly pure group.
+STEP 5: Repeat on each child until a stopping rule is met, such as a maximum depth or a minimum number of samples per leaf.
+How a forest predicts: three trees vote yes, no, yes, so the forest says yes. For probabilities it averages the trees: if they say 0.8, 0.4 and 0.7, the forest says about 0.63.`},
+connect:{heading:"How It Connects",body:String.raw`- From Chapter 5: a deep tree has low bias and high variance. Depth limits and minimum leaf sizes are its regularization.
+- From Chapter 4: out-of-bag error is a free version of validation, because each tree never saw about a third of the rows.
+- To Chapter 7: trees split on one feature at a time and ignore scale. The next chapters reason with distance, where scale matters a lot.
+- To Chapter 12: Random Forest is bagging applied to trees. Gradient boosting also uses trees, but grows small ones one after another, each fixing the last one's errors.`}
+},
+'distances':{
+first:{heading:"The Intuition — Turning Rows into Points",body:String.raw`Write each data row as a list of numbers and it becomes a point in space. A customer with age 30 and income 50,000 is the point (30, 50000). Once rows are points, "how similar are these two customers?" becomes "how far apart are these two points?"
+Different rulers measure distance differently:
+- Euclidean distance is the straight line, as the crow flies.
+- Manhattan distance adds up the gaps along each axis, like walking city blocks.
+- Cosine similarity ignores length and compares direction, which suits text, where a long and a short document about the same topic should count as similar.
+Two traps come with distances. If one feature is measured in large units (income in dollars) and another in small ones (age in years), the large one dominates every distance unless you scale the features. And as the number of features grows, all points start to look about equally far apart, which weakens every distance-based method.`},
+worked:{heading:"Worked Example — Why Scaling Changes the Answer",body:String.raw`Basic distances first, for $A = (1, 2)$ and $B = (4, 6)$:
+  - Euclidean: $\sqrt{(4-1)^2 + (6-2)^2} = \sqrt{9 + 16} = 5$
+  - Manhattan: $|4-1| + |6-2| = 3 + 4 = 7$
+  - Chebyshev (largest single gap): $\max(3, 4) = 4$
+Now scaling. Three customers as (age, income): $P = (30, 50000)$, $Q = (31, 52000)$ and $R = (60, 50000)$.
+STEP 1: Raw distances. $d(P, Q) = \sqrt{1^2 + 2000^2} \approx 2000$ and $d(P, R) = \sqrt{30^2 + 0^2} = 30$. So P looks far more like R, a person twice their age, than like Q, who is almost identical. Income's units swamp age completely.
+STEP 2: Standardise. Suppose age has a standard deviation of 10 years and income of 10,000. Divide each feature by its spread (subtracting the mean does not change distances, so it can be skipped here): $P = (3, 5)$, $Q = (3.1, 5.2)$, $R = (6, 5)$.
+STEP 3: Scaled distances. $d(P, Q) = \sqrt{0.1^2 + 0.2^2} \approx 0.22$ and $d(P, R) = \sqrt{3^2 + 0^2} = 3$. Now Q is the close neighbour, which matches common sense.
+Cosine on word counts. Count the words (data, model, recipe) in three documents: $a = (2, 1, 0)$, $b = (4, 2, 0)$, $c = (0, 1, 3)$.
+  - $\cos(a, b) = \frac{8 + 2 + 0}{\sqrt{5}\,\sqrt{20}} = 1$: the same topic, b is just twice as long.
+  - $\cos(a, c) = \frac{0 + 1 + 0}{\sqrt{5}\,\sqrt{10}} \approx 0.14$: different topics.
+  - Euclidean distance says $d(a, b) \approx 2.24$ and $d(a, c) \approx 3.61$, so it calls a and b fairly far apart because of length alone.`},
+connect:{heading:"How It Connects",body:String.raw`- From Chapter 1: features are the coordinates of each point. Choosing features is choosing the space distances live in.
+- From Chapter 6: trees ignore units. Everything from here on does not, so scale your features (for example with StandardScaler) before KNN, K-Means or an RBF SVM.
+- To Chapter 8: KNN classifies a point by the labels of its nearest points, using exactly these distances.
+- To Chapter 9: K-Means assigns each point to the nearest centre, again by distance.
+- To Chapter 11: the RBF kernel of an SVM turns Euclidean distance into a similarity score.`}
+},
+'knn':{
+first:{heading:"The Intuition — Ask the Neighbours",body:String.raw`To guess whether a new house is expensive, look at the houses next to it. KNN does exactly that: to classify a new point, find the K training points closest to it and take a majority vote of their labels. For regression, average their values instead.
+There is no training step beyond storing the data, which is why KNN is called a lazy learner. All the work happens at prediction time, when the distances are computed.
+K is the one big choice:
+- K = 1 follows the single nearest point. The boundary is jagged and one mislabeled point can flip predictions around it: high variance.
+- A very large K averages over so many points that local patterns disappear: high bias.
+- A moderate K, picked by cross-validation, usually works best. An odd K avoids ties in two-class problems.`},
+worked:{heading:"Worked Example — How K Changes the Answer",body:String.raw`Five labeled points and a new point at (3, 3):
+  - A (1, 1) red, B (2, 4) blue, C (4, 4) blue, D (5, 1) red, E (3, 5) red
+STEP 1: Distances from (3, 3).
+  - B: $\sqrt{1^2 + 1^2} \approx 1.41$ and C: $\approx 1.41$
+  - E: $\sqrt{0^2 + 2^2} = 2$
+  - A: $\sqrt{2^2 + 2^2} \approx 2.83$ and D: $\approx 2.83$
+STEP 2: Sort them: B and C (1.41), then E (2), then A and D (2.83).
+STEP 3: K = 3. The neighbours are B, C and E: blue, blue, red. Prediction: blue.
+STEP 4: K = 5. All points vote: 3 red, 2 blue. Prediction: red. The same point flipped class just by changing K.
+STEP 5: Distance-weighted K = 5. Weight each vote by $1/d$:
+  - Blue: $1/1.41 + 1/1.41 \approx 1.41$
+  - Red: $1/2 + 1/2.83 + 1/2.83 \approx 1.21$
+  - Prediction: blue. Close neighbours count more, so the two near blue points outweigh three farther red ones.
+In practice you would pick K by cross-validation: try K = 1, 3, 5, ... and keep the value with the best average validation score.`},
+connect:{heading:"How It Connects",body:String.raw`- From Chapter 7: KNN is only as good as its distance. Unscaled features or many irrelevant ones mislead the vote.
+- From Chapter 5: K is a complexity knob. Small K overfits, large K underfits.
+- From Chapter 4: use K-fold cross-validation to choose K and the distance metric.
+- To Chapter 9: clustering also groups points by closeness, but without any labels to vote with.
+- Compared with Chapter 2: linear regression compresses the data into a few weights. KNN keeps every row, so it can follow any shape but gets slow on large datasets.`}
+},
+'clustering':{
+first:{heading:"The Intuition — Finding Groups Nobody Labeled",body:String.raw`So far every example came with a label. Clustering works without one. Give it customer purchase histories and it finds groups of customers who behave alike, for example bargain hunters, loyal regulars and one-time buyers, without anyone telling it those groups exist.
+K-Means is the simplest method. You choose how many groups you want, K. The algorithm places K centres, assigns each point to its nearest centre, moves each centre to the average of its points, and repeats until nothing changes.
+Two honest warnings:
+- K-Means always returns K groups, even if the data has no real groups. Checking whether the clusters mean something is your job.
+- It assumes round, similar-sized groups. For odd shapes or noisy outliers, DBSCAN, which grows clusters from dense regions, often works better.`},
+worked:{heading:"Worked Example — K-Means by Hand",body:String.raw`Six points on a line: $1, 2, 3, 10, 11, 12$. Use K = 2, with the starting centres deliberately badly placed at 1 and 2.
+STEP 1: Assign each point to the nearest centre. Point 1 goes to centre 1. Points 2, 3, 10, 11 and 12 are all closer to 2, so they go to centre 2.
+STEP 2: Move the centres. Centre 1 = mean of {1} = 1. Centre 2 = mean of {2, 3, 10, 11, 12} = 38/5 = 7.6.
+STEP 3: Reassign. Point 2 is 1 away from centre 1 and 5.6 away from centre 2, so it moves to cluster 1. Point 3 (distances 2 and 4.6) also moves. Points 10, 11 and 12 stay with centre 2.
+STEP 4: Move the centres again. Centre 1 = mean of {1, 2, 3} = 2. Centre 2 = mean of {10, 11, 12} = 11.
+STEP 5: Reassign. Nobody changes cluster, so the algorithm has converged.
+STEP 6: Inertia, the total squared distance to each point's centre: $(1 + 0 + 1) + (1 + 0 + 1) = 4$. Lower is tighter.
+Even from a bad start, K-Means found the two obvious groups here. On harder data a bad start can get stuck in a poor answer, which is why scikit-learn runs several starts (n_init) and keeps the one with the lowest inertia.
+Choosing K: run K = 1, 2, 3, ... and plot inertia. It always falls as K grows, so look for the elbow where the drop flattens. The silhouette score compares each point's distance to its own cluster with its distance to the next cluster. It ranges from −1 to 1 and higher is better.`},
+connect:{heading:"How It Connects",body:String.raw`- From Chapter 1: this is unsupervised learning, the paradigm with no labels.
+- From Chapter 7: K-Means uses Euclidean distance, so scale your features first or the largest-unit feature decides the clusters.
+- From Chapter 8: KNN looks at nearest neighbours to predict a known label. K-Means looks at nearest centres to invent groups. The K means different things in each.
+- From Chapter 4: with no labels there is no accuracy. Inertia and silhouette are the internal yardsticks, and a domain expert's judgment is the final one.
+- To Chapter 10: the handbook now returns to labeled data, with a model built on probability instead of distance.`}
+},
+'naive-bayes':{
+first:{heading:"The Intuition — Updating a Belief with Evidence",body:String.raw`Before reading an email, you might guess that 40% of your mail is spam. That is your prior. Then you see the word "free". Spam uses "free" far more often than normal mail, so your belief that this email is spam goes up. Bayes' theorem is the exact rule for that update:
+$$P(\text{class} \mid \text{evidence}) = \frac{P(\text{evidence} \mid \text{class})\,P(\text{class})}{P(\text{evidence})}$$
+A famous example shows why the prior matters. A disease affects 1% of people. A test catches 90% of sick people, but also flags 9% of healthy people. If you test positive, the chance you are sick is
+$$\frac{0.9 \times 0.01}{0.9 \times 0.01 + 0.09 \times 0.99} = \frac{0.009}{0.0981} \approx 9\%$$
+Most positives come from the large healthy group. Ignoring the prior is the most common mistake in reasoning about probabilities.
+Naive Bayes applies this rule with many features at once and makes one bold simplification: it treats the features as independent within each class. That is rarely true, yet the classifier is fast, needs little data and works surprisingly well, especially for text.`},
+worked:{heading:"Worked Example — Classifying an Email",body:String.raw`From training data you counted:
+  - Priors: $P(\text{spam}) = 0.4$ and $P(\text{ham}) = 0.6$.
+  - "free": appears in spam with probability 0.5 and in ham with probability 0.05.
+  - "meeting": appears in spam with probability 0.05 and in ham with probability 0.3.
+A new email contains both "free" and "meeting". Looking only at these two words:
+STEP 1: Spam score. $0.4 \times 0.5 \times 0.05 = 0.010$
+STEP 2: Ham score. $0.6 \times 0.05 \times 0.3 = 0.009$
+STEP 3: Normalise. $P(\text{spam}) = \frac{0.010}{0.010 + 0.009} \approx 0.53$. Barely spam: the two words pull in opposite directions.
+STEP 4: If the email contained only "free", the scores would be $0.4 \times 0.5 = 0.20$ and $0.6 \times 0.05 = 0.03$, giving $0.20/0.23 \approx 0.87$ spam.
+STEP 5: The zero problem. Suppose "invoice" never appeared in any spam during training. Its estimated probability for spam is 0, and multiplying by 0 makes the spam score 0 whatever the other words say. Laplace smoothing adds 1 to every count. If the spam emails held 1,000 words in total and the vocabulary has 5,000 words, then $P(\text{invoice} \mid \text{spam}) = \frac{0 + 1}{1000 + 5000} \approx 0.00017$: small, but no longer fatal.
+In real code the probabilities are added as logarithms instead of multiplied, because multiplying hundreds of small numbers rounds to zero on a computer.`},
+connect:{heading:"How It Connects",body:String.raw`- From Chapter 3: logistic regression and Naive Bayes both output class probabilities. Logistic regression learns the boundary directly (discriminative), while Naive Bayes models how each class produces its features (generative).
+- From Chapter 4: Naive Bayes ranks well but its probabilities are often too extreme. Use ROC AUC for ranking, and calibrate before trusting a 0.99.
+- From Chapter 5: Laplace smoothing works like regularization, pulling estimates away from extreme values seen in small samples.
+- To Chapter 11: SVMs ignore probabilities entirely and focus on the widest gap between classes.`}
+},
+'svm':{
+first:{heading:"The Intuition — The Widest Street Between Two Groups",body:String.raw`Picture red points on one side and blue points on the other. Many straight lines separate them. An SVM picks the line that leaves the widest empty street between the two groups, with the line down the middle.
+Why the widest? A boundary that hugs one group will misclassify new points that land slightly off. A wide margin leaves room for that.
+Only the points on the edges of the street matter. They are the support vectors. Move any other point (without crossing the street) and the boundary does not change at all.
+Real data overlaps, so the soft-margin SVM allows some points inside the street or on the wrong side, at a price. The parameter C sets that price:
+- Large C: violations are expensive, so the street narrows to classify training points correctly. Risk of overfitting.
+- Small C: violations are cheap, so the street widens and tolerates a few mistakes. Smoother boundary.
+When no straight line works, the kernel trick lets the SVM draw curved boundaries, explained below with a small example.`},
+worked:{heading:"Worked Example — Finding the Margin, Then Bending It",body:String.raw`One feature. Class −1 at $x = -3$ and $x = -1$. Class +1 at $x = 2$ and $x = 4$.
+STEP 1: The closest points from each class are $-1$ and $2$. These are the support vectors.
+STEP 2: The widest gap puts the boundary halfway between them, at $x = 0.5$, with a street of width 3.
+STEP 3: In SVM form, the support vectors sit where $wx + b = \pm 1$: $w(2) + b = 1$ and $w(-1) + b = -1$. Subtracting gives $3w = 2$, so $w = 2/3$ and $b = -1/3$.
+STEP 4: Check. The boundary is where $wx + b = 0$, giving $x = 0.5$. The margin width is $2/|w| = 3$. Both match. The points at −3 and 4 play no part in the answer.
+Now a case no straight line can handle. Class +1 at $x = -3$ and $x = 3$, class −1 at $x = -1$, $0$ and $1$. The positives sit on both sides of the negatives.
+STEP 5: Add a feature: map each point to $(x, x^2)$. Positives become $(-3, 9)$ and $(3, 9)$. Negatives become $(-1, 1)$, $(0, 0)$ and $(1, 1)$.
+STEP 6: In this new space the flat line $x^2 = 5$ separates them perfectly. Back on the original line, that boundary is the pair of points $x = \pm\sqrt{5} \approx \pm 2.24$: a curved rule from a straight cut.
+The kernel trick does this without ever building the new features. It only needs similarities between pairs of points, which is why kernels like RBF can act as if there were infinitely many extra features.`},
+connect:{heading:"How It Connects",body:String.raw`- From Chapter 3: a linear SVM and logistic regression both draw a straight boundary $w \cdot x + b = 0$. Logistic regression uses log-loss on every point. The SVM uses hinge loss, which ignores points safely outside the margin.
+- From Chapter 5: C is inverse regularization strength, the same idea as $1/\alpha$ in Ridge or C in scikit-learn's LogisticRegression.
+- From Chapter 7: the RBF kernel is built from Euclidean distance, so feature scaling is essential.
+- From Chapter 4: tune C and the kernel's gamma together with cross-validation, usually on a grid.
+- To Chapter 12: instead of one carefully tuned model, ensembles combine many simpler ones.`}
+},
+'ensemble':{
+first:{heading:"The Intuition — The Wisdom of Many Models",body:String.raw`Ask one person to guess the number of sweets in a jar and they may be far off. Average the guesses of a hundred people and the answer is often close, because individual errors in different directions cancel out.
+Ensembles apply this to models, and there are two main strategies:
+- Bagging trains many models independently on random samples of the data and averages them. It reduces variance, so it helps most with models that overfit, such as deep trees. Random Forest is the famous example.
+- Boosting trains models one after another, each focusing on the mistakes of those before it. It reduces bias, turning many weak, simple models into one strong one. Gradient boosting, XGBoost and LightGBM work this way.
+The catch: averaging only helps when the models make different mistakes. A hundred copies of the same model give the same answer a hundred times.`},
+worked:{heading:"Worked Example — Voting and Boosting in Numbers",body:String.raw`Why voting helps. Three classifiers are each right 70% of the time, and their mistakes are independent. A majority vote is right when at least two of the three are right:
+$$P = 0.7^3 + 3 \times 0.7^2 \times 0.3 = 0.343 + 0.441 = 0.784$$
+The vote is right 78% of the time, better than any single member. With more independent members the gain grows, and with correlated members it shrinks toward 70%.
+How boosting fixes errors. Predict house prices (in hundreds of thousands) for three houses with true values $y = [3, 5, 7]$, using learning rate 0.1.
+STEP 1: Start simple. Predict the mean, 5, for every house. Residuals: $[-2, 0, 2]$.
+STEP 2: Fit a small tree to the residuals. Suppose it predicts them exactly: $[-2, 0, 2]$.
+STEP 3: Add a fraction of it. New predictions: $5 + 0.1 \times [-2, 0, 2] = [4.8, 5.0, 5.2]$.
+STEP 4: New residuals: $[-1.8, 0, 1.8]$. The next tree is fit to these, and so on.
+Each round removes 10% of the remaining error here, so after 50 rounds about $0.9^{50} \approx 0.5\%$ of it is left. The small learning rate makes each step cautious, which usually generalizes better than a few big steps. Early stopping on a validation set decides when to stop adding trees.`},
+connect:{heading:"How It Connects",body:String.raw`- From Chapter 6: Random Forest is bagging plus random feature choice, applied to the trees you learned to split by hand.
+- From Chapter 5: bagging cuts variance and boosting cuts bias. Boosting can still overfit, which is why learning rate, tree depth and early stopping matter.
+- From Chapter 2: each boosting round fits the residuals, the same errors you computed for linear regression.
+- From Chapter 4: stacking trains a final model on predictions made on held-out folds, so it never sees predictions on data it trained on.
+- Where to go next: on tabular data, a well-tuned gradient boosting model is the usual strong baseline. Start there, compare against a simple linear model, and use what this handbook taught you to evaluate both honestly.`}
+}
+};
+(function applyExpansions(){
+  topics.forEach(t=>{
+    const x=EXPANSIONS[t.id];if(!x) return;
+    const ex=t.content.explanation;
+    // Plain lines are separate paragraphs here, so give each its own blank line.
+    const para=b=>({heading:b.heading,body:b.body.replace(/\n(?=\S)/g,'\n\n')});
+    t.content.explanation=[para(x.first),...ex,para(x.worked),para(x.connect)];
+  });
+})();
+
+
+// ── LIBRARIES LOADED ON DEMAND ───────────────────────────────────────────
+// Python (Skulpt, about 1 MB) and Chart.js load only when a chapter needs them,
+// so the handbook opens fast on a phone.
+const LIB_SRC={
+  skulpt:[['https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js','https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js'],
+          ['https://skulpt.org/js/skulpt.min.js','https://skulpt.org/js/skulpt-stdlib.js']],
+  chart:[['https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js'],
+         ['https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js']]
+};
+const libPromise={};
+function libReady(name){
+  if(name==='skulpt') return !!(window.Sk&&window.Sk.builtinFiles&&window.Sk.importMainWithBody);
+  if(name==='chart') return !!window.Chart;
+  return false;
+}
+function loadScript(src){
+  return new Promise((res,rej)=>{
+    const el=document.createElement('script');el.src=src;el.async=false;
+    el.onload=()=>res();el.onerror=()=>{el.remove();rej(new Error('Could not load '+src));};
+    document.head.appendChild(el);
+  });
+}
+function loadLib(name){
+  if(libReady(name)) return Promise.resolve();
+  if(!libPromise[name]){
+    const tryFrom=k=>LIB_SRC[name][k].reduce((p,src)=>p.then(()=>loadScript(src)),Promise.resolve())
+      .then(()=>{if(!libReady(name)) throw new Error(name+' did not start');})
+      .catch(e=>{if(k+1<LIB_SRC[name].length) return tryFrom(k+1);throw e;});
+    libPromise[name]=tryFrom(0).catch(e=>{delete libPromise[name];throw e;});
+  }
+  return libPromise[name];
+}
+
 // ── PROGRESS (kept in this browser only) ─────────────────────────────────
 const STORE_KEY='mlHandbook.v1';
 function loadProgress(){
   try{
     const p=JSON.parse(localStorage.getItem(STORE_KEY)||'{}')||{};
-    return {best:p.best||{},passed:p.passed||{},code:p.code||{},last:p.last||null};
-  }catch(e){return {best:{},passed:{},code:{},last:null};}
+    return {best:p.best||{},passed:p.passed||{},code:p.code||{},last:p.last||null,seen:p.seen||{}};
+  }catch(e){return {best:{},passed:{},code:{},last:null,seen:{}};}
 }
 let progress=loadProgress();
 function saveProgress(){try{localStorage.setItem(STORE_KEY,JSON.stringify(progress));}catch(e){}}
 function topicById(id){return topics.find(t=>t.id===id);}
 function quizPassed(id){const t=topicById(id),b=progress.best[id];return t&&b!==undefined&&b/t.content.questions.length>=0.8;}
+
+// ── STEPS: every chapter is a short path: Learn, See it, Recap, Quiz, Code ─
+const STEPS=[['explain','Learn'],['viz','See it'],['review','Recap'],['practice','Quiz'],['coding','Code']];
+const NEXT_BLURB={viz:'Play with an interactive picture of the idea.',review:'Go over the key points and the classic mistakes.',practice:'Check what stuck with a short quiz.',coding:'Write the algorithm yourself in Python, right here in the page.'};
+function chapterSteps(id){return STEPS.filter(([k])=>tabAvailable(id,k));}
+function stepDone(id,k){
+  if(k==='practice') return quizPassed(id);
+  if(k==='coding'){const ch=codingChallenges[id]||[];return ch.length>0&&ch.every((_,i)=>progress.passed[`${id}-${i}`]);}
+  return !!(progress.seen[id]&&progress.seen[id][k]);
+}
+function chapterProgress(id){const st=chapterSteps(id);return {done:st.filter(([k])=>stepDone(id,k)).length,total:st.length};}
+function markSeen(id,k){
+  progress.seen[id]=progress.seen[id]||{};
+  if(progress.seen[id][k]) return;
+  progress.seen[id][k]=1;saveProgress();updateStepMarks();
+}
+function updateStepMarks(){
+  if(onHome) return;
+  const id=topics[currentTopic].id;
+  chapterSteps(id).forEach(([k],i)=>{
+    const b=document.getElementById('tabbtn-'+k);if(!b) return;
+    const d=stepDone(id,k);b.classList.toggle('done',d);
+    const n=b.querySelector('.step-n');if(n)n.innerHTML=d?'&#10003;':String(i+1);
+  });
+  const p=chapterProgress(id),el=document.getElementById('chapterProgress');
+  if(el) el.textContent=`${p.done} of ${p.total} steps done`;
+  renderNav();
+}
 
 // ── ROUTING (#chapter or #chapter/tab) ───────────────────────────────────
 const TAB_SLUG={explain:'learn',review:'review',practice:'practice',viz:'see',coding:'build'};
@@ -2362,7 +2826,7 @@ function accentHex(h){
 function accentStyle(t){const a=accentHex(t.color);return `--accent:${a};--accent-rgb:${hexToRgb(a)}`;}
 function shortDef(s){const m=s.match(/^(.{40,130}?[.;:\u2014])\s/);let d=(m?m[1]:s).replace(/[;:\u2014]$/,'').trim();if(d.length>140)d=d.slice(0,137).replace(/\s+\S*$/,'')+'…';return d.endsWith('.')||d.endsWith('…')?d:d+'.';}
 function goHome(focus){
-  onHome=true;renderNav();renderHome();closeSidebar();
+  vizTeardown();onHome=true;renderNav();renderHome();closeSidebar();
   if(location.hash){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
   if(focus){const h=document.querySelector('.hero-title');if(h)h.focus({preventScroll:true});}
 }
@@ -2376,6 +2840,7 @@ function renderHome(){
   const nB=ids.reduce((a,id)=>a+((codingChallenges[id]||[]).length),0);
   const nV=ids.filter(id=>vizRenderers[id]).length;
   const done=ids.filter(quizPassed).length;
+  const sp=ids.map(chapterProgress),stepsDone=sp.reduce((a,p)=>a+p.done,0),stepsAll=sp.reduce((a,p)=>a+p.total,0);
   const last=progress.last&&routeFrom(progress.last.id,progress.last.tab);
   const lt=last?topics[last.i]:null;
   const cta=lt
@@ -2388,7 +2853,7 @@ function renderHome(){
       <div class="hero-inner">
         <div class="hero-kicker">Interactive course &middot; free &middot; in your browser</div>
         <h1 class="hero-title" tabindex="-1">The Machine Learning Handbook</h1>
-        <p class="hero-sub">The core ideas of machine learning, one step at a time. Each chapter builds on the last: read it, review it, test yourself, watch it move, then write the code.</p>
+        <p class="hero-sub">The core ideas of machine learning, one step at a time. Each chapter builds on the last and walks you through five short steps: learn the idea, see it move, recap it, test yourself, then write the code.</p>
         <div class="hero-actions">${cta}</div>
         <div class="hero-stats">
           <div><b>${total}</b><span>chapters</span></div>
@@ -2396,7 +2861,7 @@ function renderHome(){
           <div><b>${nB}</b><span>coding exercises</span></div>
           <div><b>${nV}</b><span>live visuals</span></div>
         </div>
-        ${done?`<div class="hero-progress"><div class="hp-bar"><span style="width:${done/total*100}%"></span></div><div class="hp-label">${done} of ${total} quizzes passed</div></div>`:''}
+        ${stepsDone?`<div class="hero-progress"><div class="hp-bar"><span style="width:${stepsDone/stepsAll*100}%"></span></div><div class="hp-label">${stepsDone} of ${stepsAll} steps done${done?` &middot; ${done} of ${total} quizzes passed`:''}</div></div>`:''}
       </div>
     </section>
     <section class="path" aria-label="All chapters">
@@ -2417,6 +2882,7 @@ function renderHome(){
                 <span class="ch-title">${t.label}</span>
                 <span class="ch-def">${shortDef(c.definition)}</span>
                 <span class="ch-meta">${meta}</span>
+                ${(p=>`<span class="ch-steps" aria-label="${p.done} of ${p.total} steps done"><span style="width:${p.done/p.total*100}%"></span></span>`)(chapterProgress(id))}
               </a>`;}).join('')}
           </div>
         </div>`).join('')}
@@ -2457,9 +2923,25 @@ function renderNav(){
 
 
 // ── MAIN CONTENT ─────────────────────────────────────────────────────────
-function tabButton(key,label){
-  const on=currentTab===key;
-  return `<div class="tab${on?' active':''}" role="tab" id="tabbtn-${key}" aria-selected="${on}" aria-controls="tab-${key}" tabindex="${on?0:-1}" onclick="switchTab('${key}')">${label}</div>`;
+function tabButton(key,label,n){
+  const on=currentTab===key,id=topics[currentTopic].id,d=stepDone(id,key);
+  return `<div class="tab step${on?' active':''}${d?' done':''}" role="tab" id="tabbtn-${key}" aria-selected="${on}" aria-controls="tab-${key}" tabindex="${on?0:-1}" onclick="switchTab('${key}')"><span class="step-n" aria-hidden="true">${d?'&#10003;':n}</span><span class="step-l">${label}</span></div>`;
+}
+function nextStepCard(id,k){
+  const st=chapterSteps(id),i=st.findIndex(([x])=>x===k);
+  if(i<st.length-1){
+    const [nk,nl]=st[i+1];
+    return `<div class="next-step"><div class="ns-text"><span class="ns-kicker">Step ${i+1} of ${st.length}</span><span class="ns-title">${NEXT_BLURB[nk]}</span></div><button class="ns-btn" onclick="goStep('${nk}')">Next: ${nl} <span aria-hidden="true">&#8594;</span></button></div>`;
+  }
+  const pos=visibleTopicIds.indexOf(id),nid=visibleTopicIds[pos+1];
+  return `<div class="next-step final"><div class="ns-text"><span class="ns-kicker">${nid?'End of this chapter':'End of the handbook'}</span><span class="ns-title transition-next">${getNarrativeTransition(id)}</span></div>${nid
+    ?`<button class="ns-btn" onclick="selectTopic(${topics.findIndex(t=>t.id===nid)})">Next chapter: ${topicById(nid).label} <span aria-hidden="true">&#8594;</span></button>`
+    :`<button class="ns-btn" onclick="openHome()">Back to all chapters</button>`}</div>`;
+}
+function goStep(k){
+  const id=topics[currentTopic].id;
+  if(currentTab==='explain') markSeen(id,'explain');
+  switchTab(k);
 }
 function renderChapterNav(){
   const pos=visibleTopicIds.indexOf(topics[currentTopic].id);
@@ -2468,6 +2950,7 @@ function renderChapterNav(){
   return `<nav class="chapter-nav" aria-label="Previous and next chapter">${prevId?btn(prevId,'&#8592; Previous','prev'):''}${nextId?btn(nextId,'Next &#8594;','next'):''}</nav>`;
 }
 function renderMain(resetScroll){
+  vizTeardown();
   const t=topics[currentTopic],c=t.content;
   started[t.id]=true;
   if(!tabAvailable(t.id,currentTab)) currentTab='explain';
@@ -2487,6 +2970,7 @@ function renderMain(resetScroll){
         <h1 class="topic-title" tabindex="-1">${t.label}</h1>
         <div class="topic-def">${c.definition}</div>
         <ul class="topic-chips" aria-label="In this chapter">${getChapterSummary(t.id)}</ul>
+        <div class="chapter-progress" id="chapterProgress">${(p=>`${p.done} of ${p.total} steps done`)(chapterProgress(t.id))}</div>
       </div>
 
       <div class="chapter-panel">
@@ -2496,25 +2980,35 @@ function renderMain(resetScroll){
     </div>
     </div>
 
-    <div class="tabs" role="tablist" aria-label="Chapter sections">
-      ${tabButton('explain','Learn')}
-      ${tabButton('review','Review')}
-      ${tabButton('practice','Practice')}
-      ${hasViz?tabButton('viz','See'):''}
-      ${hasCode?tabButton('coding','Build'):''}
+    <div class="tabs steps" role="tablist" aria-label="Steps in this chapter">
+      ${chapterSteps(t.id).map(([k,l],n)=>tabButton(k,l,n+1)).join('')}
+      <div class="read-bar" aria-hidden="true"><span id="readBar"></span></div>
     </div>
-    <div id="tab-explain" role="tabpanel" aria-labelledby="tabbtn-explain" class="tab-content${currentTab==='explain'?' active':''}"><div class="content-shell">${renderExplain(c)}</div></div>
-    <div id="tab-review" role="tabpanel" aria-labelledby="tabbtn-review" class="tab-content${currentTab==='review'?' active':''}"><div class="content-shell">${renderReview(c)}</div></div>
-    <div id="tab-practice" role="tabpanel" aria-labelledby="tabbtn-practice" class="tab-content${currentTab==='practice'?' active':''}">${renderPractice(t.id,c)}</div>
-    ${hasViz?`<div id="tab-viz" role="tabpanel" aria-labelledby="tabbtn-viz" class="tab-content viz-tab${currentTab==='viz'?' active':''}" ></div>`:''}
-    ${hasCode?`<div id="tab-coding" role="tabpanel" aria-labelledby="tabbtn-coding" class="tab-content${currentTab==='coding'?' active':''}">${renderCoding(t.id)}</div>`:''}
+    <div id="tab-explain" role="tabpanel" aria-labelledby="tabbtn-explain" class="tab-content${currentTab==='explain'?' active':''}"><div class="content-shell">${renderExplain(c)}${nextStepCard(t.id,'explain')}</div></div>
+    ${hasViz?`<div id="tab-viz" role="tabpanel" aria-labelledby="tabbtn-viz" class="tab-content viz-tab${currentTab==='viz'?' active':''}"><div id="vizBox"></div>${nextStepCard(t.id,'viz')}</div>`:''}
+    <div id="tab-review" role="tabpanel" aria-labelledby="tabbtn-review" class="tab-content${currentTab==='review'?' active':''}"><div class="content-shell">${renderReview(c)}${nextStepCard(t.id,'review')}</div></div>
+    <div id="tab-practice" role="tabpanel" aria-labelledby="tabbtn-practice" class="tab-content${currentTab==='practice'?' active':''}"><div id="quizBox">${renderPractice(t.id,c)}</div>${nextStepCard(t.id,'practice')}</div>
+    ${hasCode?`<div id="tab-coding" role="tabpanel" aria-labelledby="tabbtn-coding" class="tab-content${currentTab==='coding'?' active':''}">${renderCoding(t.id)}${nextStepCard(t.id,'coding')}</div>`:''}
     ${renderChapterNav()}
     </div>`;
   if(resetScroll) document.getElementById('mainContent').scrollTop=0;
   syncHash();
-  setTimeout(()=>{const a=document.querySelector('.tab-content.active');if(a)renderMath(a);},20);
-  if(currentTab==='coding') setTimeout(()=>initEditors(t.id),50);
-  if(currentTab==='viz') setTimeout(()=>initViz(t.id),60);
+  const shell=document.querySelector('#mainContent .chapter');
+  setTimeout(()=>{if(document.body.contains(shell))activatePane(currentTab);},20);
+}
+// Draw what a tab needs the first time it is shown (math, editors, visual).
+function activatePane(tab){
+  const t=topics[currentTopic],pane=document.getElementById('tab-'+tab);
+  if(!pane) return;
+  if(!pane.dataset.math){renderMath(pane);pane.dataset.math='1';}
+  if(tab==='viz'||tab==='review') markSeen(t.id,tab);
+  updateReadBar();
+  if(tab==='coding'){
+    initEditors(t.id);
+    (codingChallenges[t.id]||[]).forEach((_,i)=>{const ed=editors[`${t.id}-${i}`];if(ed)ed.refresh();});
+    setTimeout(()=>loadLib('skulpt').catch(()=>{}),400); // get Python ready before the first Run
+  }
+  if(tab==='viz') initViz(t.id);
 }
 
 // ── TAB RENDERERS ────────────────────────────────────────────────────────
@@ -2606,7 +3100,7 @@ function formatBody(raw){
       const[tag,desc]=extractTag(t);i++;
       const body=[];
       while(i<lines.length&&/^  +/.test(lines[i])) body.push(lines[i++].trim());
-      html+=`<div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">${esc(tag)}</span>${desc?`<span class="sb-item-desc">${desc}</span>`:''}</div>${body.length?`<div class="sb-item-body">${body.join('\n')}</div>`:''}</div>`;
+      html+=`<div class="sb-item"><div class="sb-item-header"><span class="sb-item-tag">${esc(tag)}</span>${desc?`<span class="sb-item-desc">${desc}</span>`:''}</div>${body.length?`<div class="sb-item-body">${body.map(b=>b.replace(/^-\s+/,'\u2022 ')).join('\n')}</div>`:''}</div>`;
       continue;
     }
 
@@ -2707,16 +3201,16 @@ function formatBody(raw){
   return html;
 }
 
+function splitHeading(h){const k=h.indexOf(' \u2014 ');return k<0?[h,'']:[h.slice(0,k),h.slice(k+3)];}
 function renderExplain(c){
-  return`<div class="sections">${c.explanation.map((s,i)=>`
-    <div class="section" id="sec-${i}">
-      <div class="section-head" role="button" tabindex="0" aria-expanded="false" aria-controls="secbody-${i}" onclick="toggleSection(${i})">
-        <span class="section-heading"><span class="sec-num" aria-hidden="true">${i+1}</span>${s.heading}</span>
-        <span class="section-chevron" aria-hidden="true">&#9660;</span>
-      </div>
-      <div class="section-body" id="secbody-${i}">${formatBody(s.body)}</div>
-    </div>`).join('')}</div>
-<div class="transition-next"><strong>${topics[currentTopic].id==='ensemble'?'You made it':'Next Concept &#8594;'}</strong> ${getNarrativeTransition(topics[currentTopic].id)}</div>`;
+  const mins=Math.max(3,Math.round(c.explanation.reduce((a,s)=>a+s.body.split(/\s+/).length,0)/200));
+  return`<nav class="toc" aria-label="On this page"><div class="toc-head"><span class="toc-title">On this page</span><span class="toc-time">About ${mins} min read</span></div>
+    <ol>${c.explanation.map((s,i)=>`<li><button type="button" onclick="scrollToSec(${i})">${splitHeading(s.heading)[0]}</button></li>`).join('')}</ol></nav>
+  <div class="lesson">${c.explanation.map((s,i)=>{const [h,sub]=splitHeading(s.heading);return `
+    <section class="lesson-sec" id="sec-${i}" aria-labelledby="sech-${i}">
+      <h2 class="lesson-h" id="sech-${i}"><span class="sec-num" aria-hidden="true">${i+1}</span><span class="lesson-ht">${h}${sub?`<span class="lesson-sub">${sub}</span>`:''}</span></h2>
+      <div class="lesson-body">${formatBody(s.body)}</div>
+    </section>`;}).join('')}</div>`;
 }
 
 function renderReview(c){
@@ -2813,20 +3307,44 @@ function selectTopic(i){
   else location.hash=h;          // the hashchange handler renders it
 }
 function switchTab(tab){
-  currentTab=tab;renderMain(false);
-  const b=document.getElementById('tabbtn-'+tab);if(b&&document.activeElement!==b)b.focus({preventScroll:true});
-}
-function toggleSection(i){
-  const el=document.getElementById('sec-'+i),wasOpen=el.classList.contains('open');
-  document.querySelectorAll('.section').forEach(s=>{s.classList.remove('open');const h=s.querySelector('.section-head');if(h)h.setAttribute('aria-expanded','false');});
-  if(!wasOpen){
-    el.classList.add('open');
-    el.querySelector('.section-head').setAttribute('aria-expanded','true');
-    setTimeout(()=>{const b=el.querySelector('.section-body');if(b)renderMath(b);},20);
+  const t=topics[currentTopic];
+  if(onHome||!tabAvailable(t.id,tab)) return;
+  const b=document.getElementById('tabbtn-'+tab);
+  if(tab!==currentTab){
+    currentTab=tab;
+    document.querySelectorAll('.tabs [role="tab"]').forEach(x=>{const on=x.id==='tabbtn-'+tab;x.classList.toggle('active',on);x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;});
+    document.querySelectorAll('#mainContent .tab-content').forEach(p=>p.classList.toggle('active',p.id==='tab-'+tab));
+    // If you had scrolled down, start the new tab at its top, just under the tab bar.
+    const mc=document.getElementById('mainContent'),hero=document.querySelector('#mainContent .topic-hero');
+    if(mc&&hero){const top=hero.getBoundingClientRect().bottom-mc.getBoundingClientRect().top+mc.scrollTop;if(mc.scrollTop>top)mc.scrollTop=top;}
+    syncHash();
+    activatePane(tab);
   }
+  if(b&&document.activeElement!==b)b.focus({preventScroll:true});
 }
+function scrollToSec(i){
+  const el=document.getElementById('sec-'+i),mc=document.getElementById('mainContent'),tabs=document.querySelector('#mainContent .tabs');
+  if(!el||!mc) return;
+  const top=mc.scrollTop+el.getBoundingClientRect().top-mc.getBoundingClientRect().top-((tabs?tabs.offsetHeight:0)+12);
+  if(mc.scrollTo) mc.scrollTo({top,behavior:'smooth'}); else mc.scrollTop=top;
+}
+// Thin bar under the steps shows how far through the current step you are.
+let readQueued=false;
+function updateReadBar(){
+  const bar=document.getElementById('readBar'),mc=document.getElementById('mainContent'),pane=document.querySelector('#mainContent .tab-content.active');
+  if(!bar||!mc||!pane) return;
+  const top=pane.getBoundingClientRect().top-mc.getBoundingClientRect().top+mc.scrollTop;
+  const span=Math.max(1,pane.offsetHeight-mc.clientHeight*0.6);
+  const f=Math.min(1,Math.max(0,(mc.scrollTop-top+mc.clientHeight*0.4)/span));
+  bar.style.width=(f*100).toFixed(1)+'%';
+  if(currentTab==='explain'&&f>0.97&&!onHome) markSeen(topics[currentTopic].id,'explain');
+}
+document.getElementById('mainContent').addEventListener('scroll',()=>{
+  if(readQueued||onHome) return;readQueued=true;
+  requestAnimationFrame(()=>{readQueued=false;updateReadBar();});
+},{passive:true});
 function refreshPractice(id,focusSel){
-  const pane=document.getElementById('tab-practice');
+  const pane=document.getElementById('quizBox');
   if(!pane) return;
   pane.innerHTML=renderPractice(id,topicById(id).content);
   renderMath(pane);
@@ -2839,7 +3357,7 @@ function answerQuiz(id,qi,oi){
   if(oi===c.questions[qi].ans) st.score++;
   if(st.answers.filter(a=>a!==undefined).length===c.questions.length){
     if(progress.best[id]===undefined||st.score>progress.best[id]){progress.best[id]=st.score;saveProgress();}
-    renderNav();
+    updateStepMarks();
   }
   refreshPractice(id,'#quizNext');
 }
@@ -2869,34 +3387,53 @@ function editorValue(k){
   if(editors[k]&&document.body.contains(editors[k].getWrapperElement())) return editors[k].getValue();
   const ta=document.getElementById(`ed-${k}`);return ta?ta.value:'';
 }
-function runPython(code,onOut){
-  Sk.configure({output:onOut,execLimit:20000,read:f=>{if(Sk.builtinFiles?.files[f])return Sk.builtinFiles.files[f];throw new Error(`File not found: '${f}'`);}});
-  return Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true));
+let PY_TIME_LIMIT=10000;
+let pyBusy=false;
+function setPyButtons(disabled){document.querySelectorAll('.btn-run,.btn-check').forEach(b=>{b.disabled=disabled;});}
+// Runs Python in the page. yieldLimit hands control back to the browser every
+// 50 ms, so a slow or endless loop never freezes the page; it stops after 10 s.
+function runPython(code,onOut,onLoading){
+  if(pyBusy) return Promise.reject(new Error('Another program is still running. Wait for it to finish.'));
+  pyBusy=true;setPyButtons(true);
+  if(!libReady('skulpt')&&onLoading) onLoading();
+  return loadLib('skulpt').catch(()=>{throw new Error('Python could not load. Check your connection and try again.');})
+    .then(()=>{
+      Sk.configure({output:onOut,execLimit:PY_TIME_LIMIT,yieldLimit:50,read:f=>{if(Sk.builtinFiles?.files[f])return Sk.builtinFiles.files[f];throw new Error(`File not found: '${f}'`);}});
+      return Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true));
+    })
+    .finally(()=>{pyBusy=false;setPyButtons(false);});
+}
+function pyError(e){
+  const m=String(e);
+  if(/TimeLimitError/.test(m)) return 'Your code ran for more than 10 seconds and was stopped. Look for a loop that never ends.';
+  return m;
 }
 function runCode(id,i){
   const k=`${id}-${i}`,el=document.getElementById(`out-${k}`);
+  if(pyBusy) return;
   el.textContent='Running...';el.className='output-box';
   let out='';
-  runPython(editorValue(k),t=>{out+=t;el.textContent=out;})
+  runPython(editorValue(k),t=>{out+=t;el.textContent=out;},()=>{el.textContent='Loading Python (first run only)...';})
     .then(()=>{if(!out) el.textContent='(No output. Add a print() to see results.)';})
-    .catch(e=>{el.className='output-box error';el.textContent=(out?out+'\n\n':'')+String(e);});
+    .catch(e=>{el.className='output-box error';el.textContent=(out?out+'\n\n':'')+pyError(e);});
 }
 function checkCode(id,i){
   const k=`${id}-${i}`,ch=codingChallenges[id][i],el=document.getElementById(`out-${k}`);
+  if(pyBusy) return;
   el.textContent='Checking...';el.className='output-box';
   let out='';
   const code=editorValue(k)+'\n'+CHECK_HARNESS+'\n'+ch.tests;
-  runPython(code,t=>{out+=t;}).then(()=>{
+  runPython(code,t=>{out+=t;},()=>{el.textContent='Loading Python (first run only)...';}).then(()=>{
     const res=out.split('\n').filter(l=>l.startsWith('__T__')).map(l=>({ok:l[5]==='1',name:l.slice(7)}));
     const passed=res.filter(r=>r.ok).length,all=res.length&&passed===res.length;
     el.className='output-box'+(all?' ok':'');
     el.innerHTML=`<ul class="test-list">${res.map(r=>`<li class="${r.ok?'pass':'fail'}">${r.ok?'&#10003;':'&#10007;'} ${esc(r.name)}</li>`).join('')}</ul>
       <div class="test-summary">${all?'All checks passed. Nice work.':`${passed} of ${res.length} checks passed. Fix the ones marked &#10007; and check again.`}</div>`;
-    if(all&&!progress.passed[k]){progress.passed[k]=true;saveProgress();}
+    if(all&&!progress.passed[k]){progress.passed[k]=true;saveProgress();updateStepMarks();}
     const s=document.getElementById(`status-${k}`);if(s&&all)s.innerHTML='&#10003; All checks passed';
   }).catch(e=>{
     el.className='output-box error';
-    el.textContent='Your code stopped with an error before the checks could run:\n\n'+String(e);
+    el.textContent='Your code stopped with an error before the checks could run:\n\n'+pyError(e);
   });
 }
 function showSolution(id,i){
